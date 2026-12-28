@@ -28,13 +28,14 @@ const SIL = c => new THREE.MeshBasicMaterial({ color: c, depthFunc: THREE.Greate
 
 const HU = { hips: [0, .95, 0], spine: [0, 1.07, 0], chest: [0, 1.22, 0], head: [0, 1.53, -.015], uarmL: [.182, 1.435, -.012], farmL: [.352, 1.215, -.03], uarmR: [-.182, 1.435, -.012], farmR: [-.352, 1.215, -.03], thighL: [.093, .93, 0], shinL: [.105, .5, .012], footL: [.112, .085, -.025], thighR: [-.093, .93, 0], shinR: [-.105, .5, .012], footR: [-.112, .085, -.025], gun: [0, 0, 0] };
 const HN = Object.keys(HU), WRI = [.495, 1.012, .012], GEN = {};
-const ARMADO = { lince: 'cuchillo', buho: 'fusil', soldado: 'fusil', oficial: 'pistola', sombra: 'fusil', marea: 'cuchillo', rueda: 'pistola' };
+const ARMADO = { lince: 'cuchillo', buho: 'fusil', soldado: 'fusil', oficial: 'pistola', sombra: 'fusil', marea: 'cuchillo', rueda: 'pistola', gato: 'cuchillo' };
 function cuerpo(kind) {
-  if (GEN[kind]) return GEN[kind]; const D = CUERPOS[kind] || CUERPOS.piloto, raw = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < a.length; i++) a[i] = b.charCodeAt(i); return a.buffer; };
+  if (GEN[kind]) return GEN[kind]; const D = CUERPOS[kind === 'gato' ? 'chispa' : kind] || CUERPOS.piloto, raw = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < a.length; i++) a[i] = b.charCodeAt(i); return a.buffer; };
   const g = new THREE.BufferGeometry(), p = new Int16Array(raw(D.p)), P = new Float32Array(p.length); for (let i = 0; i < p.length; i++) P[i] = p[i] / 32767 * 2;
   const c = new Uint8Array(raw(D.c)), Cc = new Float32Array(c.length); for (let i = 0; i < c.length; i++) Cc[i] = (c[i] / 255) ** 2;
   if (kind === 'preso') { const mm = new Uint8Array(raw(D.m)); for (let i = 0; i < mm.length; i++) if (mm[i] === 0 || mm[i] === 4) { const l = (Cc[i * 3] + Cc[i * 3 + 1] + Cc[i * 3 + 2]) / 3; Cc[i * 3] = Cc[i * 3 + 1] = l * 1.1 + .03; Cc[i * 3 + 2] = l * 1.2 + .04; } } // ropa gris de prisionero
   if (kind === 'rueda') { const mm = new Uint8Array(raw(D.m)); for (let i = 0; i < mm.length; i++) if (mm[i] === 0 || mm[i] === 4) { const l = (Cc[i * 3] + Cc[i * 3 + 1] + Cc[i * 3 + 2]) / 3; Cc[i * 3] = l * .95 + .07; Cc[i * 3 + 1] = l * .6 + .035; Cc[i * 3 + 2] = l * .36 + .015; } } // chaqueta de cuero del conductor
+  if (kind === 'gato') { const mm = new Uint8Array(raw(D.m)); for (let i = 0; i < mm.length; i++) if (mm[i] !== 1) { const l = (Cc[i * 3] + Cc[i * 3 + 1] + Cc[i * 3 + 2]) / 3, k = .1 + l * .35; Cc[i * 3] = k * .9; Cc[i * 3 + 1] = k * .82; Cc[i * 3 + 2] = k * 1.05; } } // malla oscura de la ladrona
   if (kind === 'marea') { const mm = new Uint8Array(raw(D.m)); for (let i = 0; i < mm.length; i++) if (mm[i] !== 1) { const k = mm[i] === 3 ? 1 : .18 + .1 * (Cc[i * 3] + Cc[i * 3 + 1]); Cc[i * 3] = .028 * k * 4; Cc[i * 3 + 1] = .04 * k * 4; Cc[i * 3 + 2] = .05 * k * 4; } } // traje de neopreno del buzo
   g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(raw(D.n)), 3, true)); g.setAttribute('color', new THREE.BufferAttribute(Cc, 3)); g.setAttribute('mat', new THREE.BufferAttribute(new Float32Array(new Uint8Array(raw(D.m))), 1));
   g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint8Array(raw(D.s)), 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(new Uint8Array(raw(D.w)), 4, true)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(raw(D.i)), 1));
@@ -48,7 +49,7 @@ function person(kind, foe) {
   g.b = Object.fromEntries(HN.map((n, i) => [n, bones[i]])); g.sk = new THREE.Skeleton(bones, inv);
   const mk = (mat, ord) => { const m = new THREE.SkinnedMesh(geo, mat); m.bindMode = 'attached'; m.bind(g.sk, new THREE.Matrix4()); m.boundingSphere = new THREE.Sphere(new V3(0, .9, 0), 1.9); m.renderOrder = ord; g.pose.add(m); return m; };
   g.body = mk(matChar, 2); g.body.castShadow = g.body.receiveShadow = true; g.sil = mk(foe ? matSil.foe : matSil.men, 1); g.sil.geometry = geo.userData.lejos; g.geoC = geo; g.geoL = geo.userData.lejos;
-  Object.assign(g, { kind, arma: ARMADO[kind], fem: kind === 'chispa', ph: Math.random() * 6.28, sp: 0, cr: 0, dd: 0, bz: 0, am: 0, st: 0, th: 0, rec: 0, hd: 0, t: Math.random() * 50, seed: Math.random(), lx: 0 }); animate(g, 0, false, false, 0); return g;
+  Object.assign(g, { kind, arma: ARMADO[kind], fem: kind === 'chispa' || kind === 'gato', ph: Math.random() * 6.28, sp: 0, cr: 0, dd: 0, bz: 0, am: 0, st: 0, th: 0, rec: 0, hd: 0, t: Math.random() * 50, seed: Math.random(), lx: 0 }); animate(g, 0, false, false, 0); return g;
 }
 
 /* --- utilidades de pose (espacio del cuerpo, z hacia delante, izquierda = +x) --- */

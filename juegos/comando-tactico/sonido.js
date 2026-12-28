@@ -14,7 +14,7 @@ const GUARDIA = {
   nada: ['Habrá sido el viento.', 'Nada. Falsa alarma.', 'Me estoy poniendo nervioso.', 'Bah, no es nada.'],
   cuerpo: ['¡Un hombre caído!', '¡Han matado a uno de los nuestros!']
 };
-const TONO = { rueda: .88, marea: .95, sombra: 1.1, lince: 1.0, buho: .9, chispa: 1.15, soldado: .85, oficial: .8, piloto: 1.05 };
+const TONO = { gato: 1.12, rueda: .88, marea: .95, sombra: 1.1, lince: 1.0, buho: .9, chispa: 1.15, soldado: .85, oficial: .8, piloto: 1.05 };
 const Snd = {
   on: store.get('snd') !== false, ctx: null, raw: {}, buf: {}, loop: {}, off: {}, last: {},
   // volumen, variación de tono, envío a eco, alcance en metros
@@ -56,7 +56,7 @@ const Snd = {
   lastAck: 0,
   ack(id, tipo) {
     const c = this.ctx; if (!c || !this.on) return; const now = c.currentTime; if (now - this.lastAck < .3) return; this.lastAck = now;
-    const base = { rueda: 500, marea: 600, sombra: 700, lince: 640, buho: 540, chispa: 740, soldado: 470, oficial: 410, piloto: 580 }[id] || 500;
+    const base = { gato: 760, rueda: 500, marea: 600, sombra: 700, lince: 640, buho: 540, chispa: 740, soldado: 470, oficial: 410, piloto: 580 }[id] || 500;
     const notas = tipo === 'cuchillo' || tipo === 'pistola' || tipo === 'fusil' || tipo === 'bomba' ? [[0, 1], [.085, 1.25], [.17, 1.5]] : [[0, 1], [.09, 1.335]];
     for (const [dt, k] of notas) {
       const t = now + dt, o = c.createOscillator(), g = c.createGain(), bp = c.createBiquadFilter();

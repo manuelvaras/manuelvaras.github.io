@@ -63,68 +63,87 @@ const NOISE = `
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){return vn(p)*.5+vn(p*2.03+7.1)*.3+vn(p*4.1+3.7)*.2;}`;
+const RELIEVE = `
+vec3 relieve(vec3 n,vec3 vp,vec2 uv,vec3 m){vec3 a=dFdx(-vp),b=dFdy(-vp);vec2 s=dFdx(uv),t=dFdy(uv);vec3 q=cross(b,n),p=cross(n,a);vec3 T=q*s.x+p*t.x,B=q*s.y+p*t.y;float d=max(dot(T,T),dot(B,B));float k=d==0.?0.:inversesqrt(d);return normalize(T*(m.x*k)+B*(m.y*k)+n*max(m.z,.25));}`;
+/* Texturas fotográficas (Poly Haven, CC0) en dos atlas de 4x3 que se cargan como capas:
+   0 ladrillo, 1 tablas, 2 chapa, 3 hormigón, 4 tejas, 5 adobe, 6 corteza, 7 arena, 8 barro, 9 tierra, 10 pasto, 11 tela */
+const TEX = { color: { value: null }, relieve: { value: null } };
+function capas(url, srgb) {
+  return new Promise((ok, no) => { const im = new Image(); im.onload = () => {
+    const N = 512, c = document.createElement('canvas'), x = (c.width = c.height = N, c.getContext('2d', { willReadFrequently: true })), d = new Uint8Array(N * N * 4 * 12);
+    for (let i = 0; i < 12; i++) { x.drawImage(im, (i % 4) * N, (i / 4 | 0) * N, N, N, 0, 0, N, N); d.set(x.getImageData(0, 0, N, N).data, i * N * N * 4); }
+    const t = new THREE.DataArrayTexture(d, N, N, 12); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; ok(t); }; im.onerror = no; im.src = url; });
+}
+const cargaTex = () => Promise.all([capas('color.jpg', true), capas('relieve.jpg', false)]).then(([a, b]) => { TEX.color.value = a; TEX.relieve.value = b; });
 const U = { uSnow: { value: 0 }, uWet: { value: 0 }, uSand: { value: 0 }, uTime: { value: 0 }, uTop: { value: new C3(1, 1, 1) } };
 function solidMat() {
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .88, metalness: 0 });
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .88, metalness: 0, envMapIntensity: .6 });
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, U);
+    Object.assign(s.uniforms, U, { tC: TEX.color, tN: TEX.relieve });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float kind;uniform float uTime;varying float vK;varying vec3 vWP,vWN;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vK=kind; vWN=normalize(mat3(modelMatrix)*normal); vec4 wq=modelMatrix*vec4(position,1.); vWP=wq.xyz;
         if(kind>5.5&&kind<6.5){float s=sin(uTime*1.3+wq.x*.7+wq.z*.5)*.035*max(0.,position.y-.4)*.4;transformed.x+=s;transformed.z+=s*.6;}`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vK;varying vec3 vWP,vWN;uniform float uSnow,uWet,uSand;uniform vec3 uTop;float gH,gR;' + NOISE)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vK;varying vec3 vWP,vWN;uniform float uSnow,uWet,uSand;uniform vec3 uTop;uniform highp sampler2DArray tC,tN;float gH,gR,gMe;vec2 gQ;vec3 gN;' + NOISE + RELIEVE)
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 an=abs(vWN); vec2 q=an.y>.8?vWP.xz:(an.x>an.z?vec2(vWP.z,vWP.y):vec2(vWP.x,vWP.y));
         float n1=fb(q*1.7),n2=fb(q*9.); gH=0.; gR=.88; int k=int(vK+.5);
         float g=mix(.78,1.16,n1)*mix(.9,1.1,n2);
-        if(k==1){vec2 b=q*vec2(2.2,5.2);b.x+=.5*mod(floor(b.y),2.);vec2 f=fract(b);float e=smoothstep(0.,.09,f.x)*smoothstep(0.,.16,f.y);
-          g*=mix(.62,mix(.8,1.18,h21(floor(b))),e);gH=e*.02;}
-        else if(k==2){float b=q.x*4.;if(an.y>.8)b=q.y*4.;float e=smoothstep(0.,.1,fract(b))*smoothstep(1.,.9,fract(b));
-          g*=mix(.5,mix(.78,1.15,h21(vec2(floor(b),3.))),e)*mix(.85,1.1,vn(q*vec2(26.,2.)));gH=e*.015;}
-        else if(k==3){float w=sin(q.x*22.);g*=.9+.16*w;gH=w*.012;gR=.55;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.07,.03),smoothstep(.58,.8,n1)*.7);}
-        else if(k==4){gH=n2*.02;g*=mix(.85,1.1,smoothstep(.35,.6,fb(q*.6)));g*=1.-.35*smoothstep(.9,0.,vWP.y)*n1;}
-        else if(k==5){vec2 b=q*vec2(3.4,4.6);b.x+=.5*mod(floor(b.y),2.);vec2 f=fract(b);g*=mix(.55,1.1,smoothstep(0.,.3,f.y))*mix(.8,1.15,h21(floor(b)));gH=f.y*.014;}
+        gN=vec3(0.,0.,1.);gMe=0.;gQ=q;float ly=-1.,fz=1.;
+        if(k==1){ly=0.;gQ=q*.62;fz=1.5;}
+        else if(k==2){ly=1.;gQ=(an.y>.8?q.yx:q)*vec2(.62,.62);fz=1.6;}
+        else if(k==3){ly=2.;gQ=(an.y>.8?q.yx:q)*.55;fz=1.7;}
+        else if(k==4){ly=uSand>.5?5.:3.;gQ=q*(uSand>.5?.5:.36);fz=1.4;g*=1.-.35*smoothstep(.9,0.,vWP.y)*n1;}
+        else if(k==5){ly=4.;gQ=(an.y>.8?q.yx:q)*vec2(.55,.62);fz=1.7;}
         else if(k==6||k==9){g*=mix(.6,1.35,vn(vWP.xz*7.+vWP.y*5.));gH=n2*.05;gR=.95;}
-        else if(k==7){g*=.95+.05*sin(q.x*60.)*sin(q.y*60.);gH=n1*.05;}
-        else if(k==8){gR=.45;g*=mix(.8,1.1,n2);}
+        else if(k==7){ly=11.;gQ=q*2.6;fz=1.;gH=n1*.05;}
+        else if(k==8){gR=.42;gMe=.35;g*=mix(.8,1.1,n2);}
+        if(k==0||k==8){vec3 tw=vec3(q*.9,3.);diffuseColor.rgb*=mix(1.,texture(tC,tw).g*2.5,.5);gN=vec3((texture(tN,tw).xy*2.-1.)*.5,1.);float ru=smoothstep(.62,.85,fb(q*2.3+5.)+.12*smoothstep(.6,.0,vWP.y));if(k==8){diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.06,.03),ru*.6);gR=mix(gR,.9,ru);gMe*=1.-ru;}}
+        if(ly>=0.){vec3 tx=texture(tC,vec3(gQ,ly)).rgb*2.5;vec3 tn=texture(tN,vec3(gQ,ly)).xyz;g=mix(1.,g,.55);diffuseColor.rgb*=k==1||k==5?mix(vec3(dot(tx,vec3(.33))),tx,.55):tx;gR=mix(.35,1.,tn.b);gN=vec3((tn.rg*2.-1.)*fz,1.);if(k==3){gR*=.8;gMe=.3;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.07,.03),smoothstep(.55,.8,n1)*.75);}}
         diffuseColor.rgb*=g;
         float up=smoothstep(.35,.75,vWN.y+(n1-.5)*.35);
-        float top=up*max(uSnow,uSand*.55); if(k==8||k==0)top*=.75;if(k==9)top*=.3;
+        float top=up*max(uSnow,uSand*.55); if(k==8||k==0)top*=.75;if(k==9)top*=.3;gN.xy*=1.-top*.75;gMe*=1.-top;
         diffuseColor.rgb=mix(diffuseColor.rgb,uTop*mix(.88,1.05,n2),top); gH*=1.-top; gR=mix(gR,.8,top);
         diffuseColor.rgb*=1.-.28*uWet; gR=mix(gR,.5,uWet*(.5+.5*n1));`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gR;')
+      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=gMe;')
       .replace('#include <normal_fragment_maps>', `vec3 dx=dFdx(vViewPosition),dy=dFdy(vViewPosition);float hx=dFdx(gH),hy=dFdy(gH);
         vec3 r1=cross(dy,normal),r2=cross(normal,dx);float dt=dot(dx,r1);
-        normal=normalize(abs(dt)*normal-sign(dt)*(hx*r1+hy*r2)*1.);`);
+        normal=normalize(abs(dt)*normal-sign(dt)*(hx*r1+hy*r2)*1.);normal=relieve(normal,vViewPosition,gQ,gN);`);
   };
   return m;
 }
 const matSolid = solidMat();
-const matChar = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8 });
 const matGlow = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
 
 function groundMat(map) {
-  const m = new THREE.MeshStandardMaterial({ map, roughness: .95 });
+  const m = new THREE.MeshStandardMaterial({ map, roughness: .95, envMapIntensity: .55 });
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, U);
+    Object.assign(s.uniforms, U, { tC: TEX.color, tN: TEX.relieve });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWP=position;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;uniform float uSnow,uWet,uSand,uTime;float gH,gR;' + NOISE)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;uniform float uSnow,uWet,uSand,uTime;uniform highp sampler2DArray tC,tN;float gH,gR;vec2 gQ;vec3 gN;' + NOISE + RELIEVE)
       .replace('#include <map_fragment>', `#include <map_fragment>
         vec2 q=vWP.xz;float a=fb(q*1.1),b=fb(q*7.);
         float rip=sin((q.x*.8+q.y*2.+a*3.2)*3.2);
         gH=b*.045+a*.10+uSand*rip*.022; gR=.93;
-        diffuseColor.rgb*=mix(.84,1.13,b)*mix(.92,1.08,a);
+        gQ=q*.30;vec2 q2=mat2(.8,.6,-.6,.8)*q*.115;float road=smoothstep(.03,.12,distance(diffuseColor.rgb/max(.01,dot(diffuseColor.rgb,vec3(1.))),vec3(.333))*.0+smoothstep(.42,.62,fb(q*.55+3.)));
+        float la=uSnow>.5?7.:uSand>.5?7.:10.,lb=uSnow>.5?9.:uSand>.5?9.:8.;
+        vec3 ca=texture(tC,vec3(gQ,la)).rgb*2.5,cb=texture(tC,vec3(gQ*1.15,lb)).rgb*2.5;vec3 na=texture(tN,vec3(gQ,la)).xyz,nb=texture(tN,vec3(gQ*1.15,lb)).xyz;
+        vec3 cc=texture(tC,vec3(q2,la)).rgb*2.5;float mx=uSnow>.5?road*.35:road;vec3 tx=mix(ca*mix(vec3(1.),cc,.6),cb,mx);vec3 tn=mix(na,nb,mx);
+        float am=uSnow>.5?.38:.92;float pl=dot(diffuseColor.rgb,vec3(.33));if(uSnow>.5)am=mix(.95,.38,smoothstep(.12,.42,pl));diffuseColor.rgb*=mix(vec3(1.),tx,am);
+        gN=vec3((tn.xy*2.-1.)*(uSnow>.5?1.5:1.7),1.);gR=mix(.6,1.,tn.z);
+        diffuseColor.rgb*=mix(.92,1.06,b)*mix(.92,1.08,a);
         float lum=dot(diffuseColor.rgb,vec3(.33));
         float sp=step(.988,h21(floor(q*26.)));gR=mix(gR,.35,sp*uSnow*step(.3,lum));
         float pud=uWet*smoothstep(.56,.64,fb(q*.42+9.));
-        diffuseColor.rgb*=1.-.5*pud;gR=mix(gR,.62,pud);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.075,.095,.1),pud*.6);gH*=1.-pud;
+        diffuseColor.rgb*=1.-.5*pud;gR=mix(gR,.62,pud);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.075,.095,.1),pud*.6);gH*=1.-pud;gN.xy*=1.-pud;
         vec2 rc=floor(q*2.5),rf=fract(q*2.5)-.5;float rt=fract(uTime*1.4+h21(rc));float ring=sin((length(rf)-rt*.5)*42.)*smoothstep(.5,.1,length(rf))*(1.-rt);
         gH+=pud*ring*.0015;
         float shore=smoothstep(-.02,-.5,vWP.y)*step(vWP.y,0.);diffuseColor.rgb*=1.-.55*shore;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gR;')
       .replace('#include <normal_fragment_maps>', `vec3 dx=dFdx(vViewPosition),dy=dFdy(vViewPosition);float hx=dFdx(gH),hy=dFdy(gH);
         vec3 r1=cross(dy,normal),r2=cross(normal,dx);float dt=dot(dx,r1);
-        normal=normalize(abs(dt)*normal-sign(dt)*(hx*r1+hy*r2)*1.);`);
+        normal=normalize(abs(dt)*normal-sign(dt)*(hx*r1+hy*r2)*1.);normal=relieve(normal,vViewPosition,gQ,gN);`);
   };
   m.customProgramCacheKey = () => 'ground';
   return m;
@@ -225,50 +244,10 @@ class Post {
   }
 }
 
-/* ---------- personajes articulados ---------- */
-const matSil = { men: new THREE.MeshBasicMaterial({ color: '#7fd0a0', depthFunc: THREE.GreaterDepth, depthWrite: false }), foe: new THREE.MeshBasicMaterial({ color: '#8a2a1c', depthFunc: THREE.GreaterDepth, depthWrite: false }) };
-const LOOK = {
-  lince: { coat: '#3d4a33', pants: '#33382c', skin: '#c58f68', hat: 'gorro', hatC: '#1f2723', gun: 0, vest: '#23271f', scarf: '#8d3a28' },
-  buho: { coat: '#6a5a3c', pants: '#454231', skin: '#d8a883', hat: 'capucha', hatC: '#5b5438', gun: 2, vest: '#4b4229', scarf: '#5b5438' },
-  chispa: { coat: '#51606a', pants: '#3a4147', skin: '#8f5f42', hat: 'gorra', hatC: '#a4552c', gun: 0, vest: '#8a6a35', scarf: '#c8b073', pack: 1 },
-  piloto: { coat: '#6b4327', pants: '#5a5340', skin: '#dcb08c', hat: 'cuero', hatC: '#54341f', gun: -1, vest: '#54341f', scarf: '#e6dcc2' },
-  soldado: { coat: '#68707a', pants: '#4a4f57', skin: '#d0a07c', hat: 'casco', hatC: '#4d5560', gun: 1, vest: '#2c2b29', scarf: '#4d5560' },
-  oficial: { coat: '#39404c', pants: '#2c3039', skin: '#d0a07c', hat: 'plato', hatC: '#2a303b', gun: 0, vest: '#6b2a1d', scarf: '#a82f22' } };
-function person(kind, foe) {
-  const L = LOOK[kind], g = new THREE.Group(), b = new Builder(), leg = new Builder(), arm = new Builder(), knife = new Builder(), dark = '#23211e';
-  g.pose = new THREE.Group(); g.add(g.pose);
-  b.ball(0, .92, 0, .21, L.pants, 0, 1.05, .8, .85); b.cyl(0, .88, 0, .2, .25, .52, L.coat, 0, 12); b.ball(0, 1.38, 0, .26, L.coat, 0, 1.08, .62, .8, 12);
-  b.cyl(0, .9, 0, .225, .222, .08, dark, 0, 12); b.box(0, .91, .21, .08, .06, .04, '#b59a55');
-  b.cyl(0, .98, 0, .232, .262, .34, L.vest, 0, 12); b.box(-.13, .96, .22, .1, .12, .08, dark); b.box(.13, .96, .22, .1, .12, .08, dark); b.box(.2, .86, -.08, .08, .16, .12, dark);
-  b.cyl(0, 1.47, 0, .13, .1, .1, L.scarf, 0, 10); b.ball(0, 1.68, .01, .155, L.skin, 0, .95, 1.1, 1, 12); b.ball(0, 1.67, .165, .028, L.skin); b.box(-.055, 1.7, .148, .035, .02, .02, dark); b.box(.055, 1.7, .148, .035, .02, .02, dark);
-  b.limb([-.2, 1.42, .17], [.14, 1.0, .235], .022, .022, dark); if (L.gun > 0 || foe) b.limb([.2, 1.42, .17], [-.14, 1.0, .235], .022, .022, dark); b.limb([-.2, 1.43, -.12], [.16, 1.0, -.235], .022, .022, dark);
-  b.cyl(0, .7, 0, .285, .225, .24, L.coat, 0, 12); b.box(-.17, 1.24, .215, .13, .1, .03, L.coat); b.box(.17, 1.24, .215, .13, .1, .03, L.coat); for (const y of [1.05, 1.17, 1.29]) b.ball(0, y, .262, .014, '#b59a55', 0, 1, 1, 1, 6); for (const q of [-1, 1]) { b.ball(q * .152, 1.68, 0, .035, L.skin, 0, .5, 1, 1, 6); b.box(q * .27, 1.43, 0, .13, .03, .1, foe ? '#2c2b29' : L.vest); }
-  if (kind === 'lince' || kind === 'piloto') b.ball(0, 1.6, .06, .125, '#4a3527', 0, .95, .6, 1, 10); if (kind === 'buho') b.box(0, 1.9, .06, .2, .03, .1, '#46402a');
-  const hemi = (r, y, c, sy = 1, cut = .5) => b.add(new THREE.SphereGeometry(r, 14, 8, 0, 7, 0, Math.PI * cut), Builder.M(0, y, 0, 0, 0, 0, 1, sy, 1), c);
-  if (L.hat === 'casco') { hemi(.2, 1.7, L.hatC, 1, .55); b.cyl(0, 1.67, 0, .235, .2, .05, L.hatC, 0, 14); }
-  if (L.hat === 'gorro') { hemi(.175, 1.71, L.hatC, 1.05); b.cyl(0, 1.7, 0, .18, .18, .06, '#2e3a33', 0, 14); }
-  if (L.hat === 'capucha') { b.add(new THREE.SphereGeometry(.21, 14, 10), Builder.M(0, 1.7, -.055, 0, 0, 0, 1, 1.05, 1), L.hatC); b.cyl(0, 1.36, -.02, .33, .17, .18, L.hatC, 0, 12); }
-  if (L.hat === 'gorra') { hemi(.175, 1.71, L.hatC, .95); b.box(0, 1.71, .2, .24, .025, .16, L.hatC); b.ball(0, 1.62, -.16, .1, '#2b1a12'); }
-  if (L.hat === 'cuero') { hemi(.178, 1.7, L.hatC, 1.05, .6); b.box(0, 1.78, .13, .26, .07, .07, '#2c3a3e'); }
-  if (L.hat === 'plato') { b.cyl(0, 1.74, 0, .165, .165, .07, L.hatC, 0, 14); b.cyl(0, 1.8, 0, .17, .24, .06, L.hatC, 0, 14); b.box(0, 1.74, .19, .2, .02, .1, '#111'); b.ball(0, 1.79, .2, .03, '#c9a94e'); }
-  if (L.gun === 1 || L.gun === 2) {
-    b.limb([-.27, 1.4, 0], [-.3, 1.13, .12], .085, .07, L.coat); b.limb([-.3, 1.13, .12], [-.08, 1.16, .3], .07, .055, L.coat); b.limb([.27, 1.4, 0], [.33, 1.15, .1], .085, .07, L.coat); b.limb([.33, 1.15, .1], [.12, 1.2, .52], .07, .055, L.coat);
-    b.ball(-.08, 1.16, .32, .06, L.skin); b.ball(.12, 1.21, .54, .06, L.skin);
-    const q = Builder.M(-.02, 1.19, .42, -.12, .16, 0), old = b.base; b.base = q; b.box(0, -.05, -.3, .05, .13, .32, '#5a3a22'); b.box(0, 0, .1, .055, .07, .6, '#5a3a22'); b.cyl(0, -.31, .58, .017, .017, .7, '#1d1d1f', 0, 6, Math.PI / 2);
-    b.box(0, .07, 0, .03, .03, .2, '#1d1d1f'); if (L.gun === 2) b.cyl(0, 0, .04, .028, .028, .3, '#15161a', 0, 8, Math.PI / 2); b.base = old;
-    b.box(0, 1.02, -.27, .34, .34, .16, foe ? '#5a4a32' : L.vest); b.cyl(0, 1.3, -.27, .07, .07, .4, '#7b7255', 0, 8, 0, 0, Math.PI / 2);
-  } else { const body = b; { const b = arm; b.limb([0, 0, 0], [.04, -.28, .02], .085, .07, L.coat); b.limb([.04, -.28, .02], [.0, -.43, .2], .07, .055, L.coat); b.cyl(.0, -.47, .19, .06, .06, .05, L.vest); b.ball(0, -.45, .24, .06, L.skin); }
-    if (0) b.limb([-.27, 1.4, 0], [-.33, 1.12, .03], .085, .07, L.coat); if (kind === 'lince') { knife.box(0, -.48, .38, .025, .05, .26, '#c9d2d4'); knife.box(0, -.48, .27, .035, .045, .1, '#3a2a1c'); } if (kind === 'oficial') knife.box(0, -.42, .3, .05, .09, .2, '#1d1d1f');
-    if (L.pack) { b.box(0, .98, -.31, .42, .46, .24, '#7a5b30'); b.cyl(-.08, 1.44, -.3, .05, .05, .24, '#b5301b', 0, 8); b.cyl(.06, 1.44, -.3, .05, .05, .24, '#b5301b', 0, 8); b.box(0, 1.1, -.44, .3, .16, .06, '#5e4524'); }
-  }
-  leg.limb([0, 0, 0], [0, -.4, .03], .115, .09, L.pants); leg.limb([0, -.4, .03], [0, -.74, 0], .09, .075, L.pants); leg.cyl(0, -.84, 0, .085, .09, .22, dark, 0, 9); leg.box(0, -.9, .05, .15, .11, .3, dark);
-  const parts = [[b, 0], [leg, -.12], [leg, .12]].map(([q, x], i) => { const m = q.mesh(matChar); m.renderOrder = 2; if (i) m.position.set(x, .9, 0); m.receiveShadow = true; g.pose.add(m); if (!foe || !i) { const s = new THREE.Mesh(m.geometry, foe ? matSil.foe : matSil.men); s.renderOrder = 1; m.add(s); } return m; });
-  [g.body, g.l1, g.l2] = parts; if (arm.p.length) { g.arms = [-1, 1].map(q => { const m = arm.mesh(matChar); m.renderOrder = 2; m.position.set(q * .27, 1.4, 0); m.rotation.z = q * .12; if (q < 0 && knife.p.length) { const k = knife.mesh(matChar); k.renderOrder = 2; m.add(k); } if (!foe) { const s = new THREE.Mesh(m.geometry, matSil.men); s.renderOrder = 1; m.add(s); } g.body.add(m); return m; }); } g.pose.scale.setScalar(1.12); g.ph = Math.random() * 6; return g;
-}
-function animate(g, speed, crouch, dead, dt, busy) {
-  g.ph += dt * (3 + speed * 2.6); const s = speed > .05 ? Math.sin(g.ph) * Math.min(.85, .25 + speed * .14) : 0, k = Math.min(1, dt * 9);
-  g.cr = lerp(g.cr || 0, crouch ? 1 : 0, k); g.dd = lerp(g.dd || 0, dead ? 1 : 0, Math.min(1, dt * 7)); g.bz = lerp(g.bz || 0, busy ? 1 : 0, k);
-  const c = Math.max(g.cr, g.bz * .8); g.l1.rotation.x = s - c * 1.25 + g.dd * .12; g.l2.rotation.x = -s - c * .35 - g.dd * .2; g.l1.scale.y = 1 - c * .28; g.l2.scale.y = 1 - c * .34;
-  g.body.position.set(0, -c * .36 + Math.abs(s) * .05 + (speed < .05 ? Math.sin(g.ph * .5) * .008 : 0), -c * .12); g.body.rotation.x = c * .42 + Math.min(.16, speed * .03); g.body.rotation.y = -s * .14; g.l1.position.y = g.l2.position.y = .9 - c * .34;
-  if (g.arms) { g.arms[0].rotation.x = -s * .9 - g.bz * .6 - g.dd * .9; g.arms[1].rotation.x = s * .9 - g.bz * .7 + g.dd * .3; } g.pose.rotation.x = -g.dd * 1.5; g.pose.position.y = g.dd * .24; g.pose.position.z = g.dd * .6;
+/* ---------- cielo para reflejos suaves ---------- */
+let pm = null, envT = null;
+function cielo(ren, scene, T) {
+  pm ||= new THREE.PMREMGenerator(ren); const sc = new THREE.Scene(), d = new V3(...T.sol).normalize(), a = new C3(T.cielo).multiplyScalar(1.1), b = new C3(T.niebla).multiplyScalar(1.6), c = new C3(T.tierra).multiplyScalar(.5), k = new C3(T.solC).multiplyScalar(T.solI * 5);
+  const m = new THREE.Mesh(new THREE.SphereGeometry(20, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { d: { value: d }, a: { value: a }, b: { value: b }, c: { value: c }, k: { value: k } }, vertexShader: 'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 v;uniform vec3 d,a,b,c,k;void main(){vec3 n=normalize(v);vec3 q=n.y>0.?mix(b,a,pow(n.y,.55)):mix(b*.6,c,smoothstep(0.,.35,-n.y));q+=k*pow(max(dot(n,d),0.),90.);gl_FragColor=vec4(q,1.);}' }));
+  sc.add(m); const r = pm.fromScene(sc, .02, .1, 50); if (envT) envT.dispose(); envT = r; scene.environment = r.texture; m.geometry.dispose(); m.material.dispose();
 }

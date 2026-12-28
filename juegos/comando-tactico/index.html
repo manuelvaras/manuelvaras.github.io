@@ -2,9 +2,6 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="description" content="Dirige a un infiltrador, un tirador y una zapadora tras las líneas de la Legión Gris. Esquiva la vista de los guardias, coloca explosivos y escapa de un fiordo nevado, un desierto y un puerto bajo la lluvia.">
-<meta property="og:title" content="Comando Táctico"><meta property="og:description" content="Tres misiones de sigilo. Que nadie te vea."><meta property="og:type" content="website"><meta property="og:url" content="https://manuelvaras.github.io/juegos/comando-tactico/"><meta property="og:image" content="https://manuelvaras.github.io/juegos/comando-tactico/portada.jpg"><meta name="twitter:card" content="summary_large_image">
-<link rel="apple-touch-icon" href="icono.png"><link rel="icon" href="icono.png">
 <title>Comando Táctico</title>
 <meta name="claude:search" content="Juego táctico de sigilo en 3D con vista isométrica, en español, al estilo de los clásicos de comandos infiltrados de los años 90. Se dirige a tres especialistas (infiltrador, tirador y zapadora) por bases enemigas ficticias: esquivar conos de visión, neutralizar guardias, colocar explosivos y escapar. Tres misiones: fiordo nevado de noche, desierto al atardecer y puerto bajo la lluvia. Se juega con toques o con ratón y teclado.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -53,7 +50,6 @@ h1,h2{font-family:"Saira Stencil One","Arial Black",sans-serif;font-weight:400;m
     <button class="btn" id="resume" hidden>Continuar partida</button>
     <button class="btn" id="diff">Dificultad: Recluta</button>
     <button class="btn" id="snd1">Sonido: sí</button>
-    <a class="btn" id="salon" href="../" style="display:inline-flex;align-items:center;color:inherit;text-decoration:none">Más juegos</a>
   </div>
 </section>
 
@@ -115,6 +111,7 @@ h1,h2{font-family:"Saira Stencil One","Arial Black",sans-serif;font-weight:400;m
 .tag.exit{color:#2f6b2a;border-color:#2f6b2a}
 @media(min-width:900px) and (min-height:521px){#bar{height:150px;flex-direction:row;justify-content:center;gap:22px;padding-inline:400px 24px}#men,#acts{width:auto}.act{min-width:84px;height:74px}#mapw{z-index:1;right:auto;left:12px;top:auto;bottom:10px;width:374px;display:grid;grid-template-columns:200px 1fr;gap:0 10px;align-items:center;padding:9px 12px}#map{grid-row:1/3}#dial{margin:0}#top{max-width:none}#msg{bottom:170px}}
 /* Teléfono en horizontal: sin consola, todo flota en las esquinas */
+@media(min-width:900px) and (max-width:1240px) and (min-height:521px){#bar{padding-inline:298px 10px;gap:10px}#mapw{width:280px;grid-template-columns:140px 1fr;padding:9px}.act{min-width:0;width:66px;height:66px}.man{width:62px}.all{width:54px;height:54px}}
 @media(max-height:520px) and (orientation:landscape){
 #bar{position:static;display:contents}
 #men,#acts{position:absolute;bottom:calc(8px + var(--b));width:auto;max-width:none;gap:4px}
@@ -151,13 +148,14 @@ h1,h2{font-family:"Saira Stencil One","Arial Black",sans-serif;font-weight:400;m
   <div id="msg" role="status"></div>
 </div>
 
-<script src="three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="base.js"></script>
 <script src="mundo.js"></script>
+<script src="cuerpos.js"></script>
+<script src="personajes.js"></script>
 <script src="banco.js"></script>
 <script src="sonido.js"></script>
 <script src="misiones.js"></script>
 <script src="juego.js"></script>
-<script>(function(){var a=document.querySelector('#diff');if(!a)return;var b=document.createElement('button');b.type='button';b.id='bcomp';b.textContent='Compartir';if(a.classList.contains('go'))b.className='go sec';else if(a.classList.contains('btn'))b.className='btn';else b.className=a.className;b.onclick=function(){var u=location.href.split('#')[0],d={title:document.title,text:'Juega conmigo: '+document.title,url:u};if(navigator.share){navigator.share(d).catch(function(){})}else{navigator.clipboard.writeText(u).then(function(){b.textContent='¡Enlace copiado!';setTimeout(function(){b.textContent='Compartir'},2000)}).catch(function(){})}};a.parentNode.insertBefore(b,a.nextSibling)})();</script>
 </body>
 </html>

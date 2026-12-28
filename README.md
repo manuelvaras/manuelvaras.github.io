@@ -1,4 +1,4 @@
-# Juegos Mawel
+# Juegos WaR3n
 
 Pantalla de bienvenida: https://manuelvaras.github.io/juegos/
 

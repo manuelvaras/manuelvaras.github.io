@@ -238,7 +238,7 @@ const MISIONES = [
       L.reinf.push([38, 21], [30, 18]);
       L.foe('soldado', Math.PI, [35.5, 8], [35.5, 4]); L.foe('soldado', 0, [33, 8.6]); L.foe('oficial', -Math.PI / 2, [35.5, 12], [35.5, 19], [42.5, 20.5], [35.5, 19]); L.foe('soldado', Math.PI / 2, [27.5, 11.5], [27.5, 18], [32, 19]); L.foe('soldado', 0, [33.5, 28], [41, 28.5]);
       L.foe('soldado', 2.4, [21.7, 16.6]); L.foe('soldado', -.75, [20.3, 17.9]); L.foe('soldado', -Math.PI / 2, [49.5, 16.5], [49.5, 27], [44, 32]); L.foe('soldado', 0, [12, 28.5], [14, 20], [10, 15]);
-      L.perro(0, [18, 33], [22, 33], [34, 33.5], [45, 33], [34, 33.5], [22, 33]); L.perro(Math.PI, [50, 30], [50, 12], [42, 6.5], [50, 12]); L.perro(Math.PI / 2, [11, 18], [19, 10], [12, 7], [6, 14]); L.perro(0, [31, 14.5], [31, 19.5], [40, 18.5], [40, 25.5], [31, 23.5]);
+      L.perro(0, [18, 33], [22, 33], [34, 33.5], [45, 33], [34, 33.5], [22, 33]); L.perro(Math.PI, [50, 30], [50, 12], [42, 6.5], [50, 12]); L.perro(0, [31, 14.5], [31, 19.5], [40, 18.5], [40, 25.5], [31, 23.5]);
       L.scatter(75, (x, z) => L.pine(x, z), 0); L.scatter(10, (x, z) => L.rock(x, z, rr(.7, 1.3)), 1); L.rim(120, (x, z) => L.pine(x, z, rr(5, 9))); L.rim(18, (x, z) => L.rock(x, z, rr(1, 2.6)));
     } },
   { id: 'tren', nombre: 'El tren blindado', lugar: 'Estación de Valle Hondo, 06:10, niebla', semilla: 2718, salida: [56, 40, 'el camión'], fusil: 6, equipo: ['lince', 'buho', 'chispa', 'sombra'], inicio: [[4, 38], [5.5, 40], [3.5, 40.5], [6.5, 38.5]], camara: .78,

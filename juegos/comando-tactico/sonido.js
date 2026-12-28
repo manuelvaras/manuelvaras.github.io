@@ -14,7 +14,7 @@ const GUARDIA = {
   nada: ['Habrá sido el viento.', 'Nada. Falsa alarma.', 'Me estoy poniendo nervioso.', 'Bah, no es nada.'],
   cuerpo: ['¡Un hombre caído!', '¡Han matado a uno de los nuestros!']
 };
-const TONO = { marea: .95, sombra: 1.1, lince: 1.0, buho: .9, chispa: 1.15, soldado: .85, oficial: .8, piloto: 1.05 };
+const TONO = { rueda: .88, marea: .95, sombra: 1.1, lince: 1.0, buho: .9, chispa: 1.15, soldado: .85, oficial: .8, piloto: 1.05 };
 const Snd = {
   on: store.get('snd') !== false, ctx: null, raw: {}, buf: {}, loop: {}, off: {}, last: {},
   // volumen, variación de tono, envío a eco, alcance en metros
@@ -48,10 +48,15 @@ const Snd = {
     if (c.createStereoPanner) { const pn = c.createStereoPanner(); pn.pan.value = p; e.connect(pn); pn.connect(this.out); } else e.connect(this.out);
     o.start(t); o.stop(t + .06);
   },
+  bocina(x, z) { // bocina de jeep: dos notas cuadradas un poco desafinadas, filtradas como un claxon viejo
+    const c = this.ctx; if (!c || !this.on) return; const [d, p] = this.place(x, z), g = .16 / (1 + (d / 18) ** 2), t0 = c.currentTime;
+    for (const [dt, du] of [[0, .32], [.42, .5]]) for (const f0 of [392, 494]) { const t = t0 + dt, o = c.createOscillator(), e = c.createGain(), f = c.createBiquadFilter(); o.type = 'square'; o.frequency.value = f0 * (1 + Math.random() * .006); f.type = 'lowpass'; f.frequency.value = 1900; e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(g, t + .02); e.gain.setValueAtTime(g, t + du - .05); e.gain.linearRampToValueAtTime(0, t + du);
+      o.connect(f); f.connect(e); if (c.createStereoPanner) { const pn = c.createStereoPanner(); pn.pan.value = p; e.connect(pn); pn.connect(this.out); } else e.connect(this.out); o.start(t); o.stop(t + du + .02); }
+  },
   lastAck: 0,
   ack(id, tipo) {
     const c = this.ctx; if (!c || !this.on) return; const now = c.currentTime; if (now - this.lastAck < .3) return; this.lastAck = now;
-    const base = { lince: 640, buho: 540, chispa: 740, soldado: 470, oficial: 410, piloto: 580 }[id] || 500;
+    const base = { rueda: 500, marea: 600, sombra: 700, lince: 640, buho: 540, chispa: 740, soldado: 470, oficial: 410, piloto: 580 }[id] || 500;
     const notas = tipo === 'cuchillo' || tipo === 'pistola' || tipo === 'fusil' || tipo === 'bomba' ? [[0, 1], [.085, 1.25], [.17, 1.5]] : [[0, 1], [.09, 1.335]];
     for (const [dt, k] of notas) {
       const t = now + dt, o = c.createOscillator(), g = c.createGain(), bp = c.createBiquadFilter();
@@ -125,6 +130,7 @@ const Snd = {
     if (T) { if (w[T.clima]) w[T.clima][0] = { nieve: .5, polvo: .8, lluvia: .42 }[T.clima]; else w.polvo[0] = .3; // bruma: viento suave if (T.clima === 'lluvia') w.nieve[0] = .12;
       if (L.def.agua && L.def.id !== 'cobre') { let b = 99, bx = 0, bz = 0; for (let i = 0; i < 24; i++) { const a = i * .262, s = Math.sin(a), c = Math.cos(a); for (let d = 0; d < 26; d += 2) if (L.wat(view.x + s * d, view.z + c * d) > 0) { if (d < b) { b = d; bx = s * d; bz = c * d; } break; } } if (b < 99) w.mar = [.5 * smooth(1 - b / 28), this.place(view.x + bx, view.z + bz)[1]]; }
       let fd = 99, fo, md = 99, mo; for (const o of L.objs) { const d = Math.hypot(o.x - view.x, o.z - view.z); if (o.done && d < fd) { fd = d; fo = o; } if (!o.done && o.type === 'generador' && d < md) { md = d; mo = o; } } if (fo) w.fuego = [.6 * smooth(1 - fd / 24), this.place(fo.x, fo.z)[1]]; if (mo) w.motor = [.32 * smooth(1 - md / 20), this.place(mo.x, mo.z)[1]];
+      for (const j of G.jeeps || []) if (j.drv) { const d = Math.hypot(j.x - view.x, j.z - view.z); if (d < 32) { const v = (j.drv.path ? .42 : .2) * smooth(1 - d / 32); if (v > w.motor[0]) w.motor = [v, this.place(j.x, j.z)[1]]; } }
       if (G.alarm > 0 && !G.over) w.sirena = [.2, .2]; }
     for (const n of LOOPS) this.bed(n, w[n][0], w[n][1], n === 'sirena' ? .9 : .5);
   }

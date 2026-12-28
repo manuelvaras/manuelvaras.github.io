@@ -11,7 +11,8 @@
 <meta property="og:title" content="Mentira la Verdad"><meta property="og:description" content="Datos insólitos, mentiras creíbles y votación. Juego en línea para toda la familia, gratis y sin registro.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://manuelvaras.github.io/juegos/mentira-la-verdad/"><meta property="og:image" content="https://manuelvaras.github.io/juegos/mentira-la-verdad/portada.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@600;700;800;900&display=swap">
-<link rel="stylesheet" href="../comun/fiesta.css?v=2">
+<link rel="stylesheet" href="../comun/fiesta.css?v=3">
+<link rel="stylesheet" href="../comun/charla.css?v=1">
 <style>
 /* Diario popular: titulares gordos, recuadro rojo de "insólito" y la palabra clave tapada con tinta */
 :root{color-scheme:light;--bg:#19c8b9;--ink:#1b1030;--paper:#fff;--fuerte:#d81e4a;--alt:#5a2bd0;--foco:#5a2bd0;--dis:Anton,Impact,"Arial Narrow",sans-serif;--texto:Barlow,system-ui,sans-serif;--rad:10px}
@@ -35,10 +36,11 @@ body{font-size:18px}h1{text-transform:uppercase;line-height:.98!important}
 <header id="top"><span class="dis" id="brand"></span><span class="sp"></span><span id="clock" hidden aria-label="Segundos restantes"></span><button id="sale" aria-label="Salir de la sala" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5M10 12h10M16 8l4 4-4 4"/></svg></button><button id="voz" aria-label="Voz"></button><button id="snd" aria-label="Sonido"></button></header>
 <main id="app"></main>
 <script src="../comun/peerjs.min.js" async></script>
-<script src="../comun/fiesta.js?v=2"></script>
+<script src="../comun/charla.js?v=1"></script>
+<script src="../comun/fiesta.js?v=3"></script>
 <script src="datos.js?v=2"></script>
 <script>
-const PTS={acierto:300,engano:150},PASO=5200,FINAL=7200,SELLO=2.6;
+const PTS={acierto:300,engano:150};
 const igual=(a,b)=>norm(a)===norm(b);
 const tapado=()=>h('span',{cls:'tapa',role:'img','aria-label':'palabra tapada'});
 /* Tarjeta de diario con el dato; "puesta" llena el espacio tapado */
@@ -55,28 +57,29 @@ class Mentiras extends Anfitrion{
  revelar(){const S=this.S,Z=this.Z,t=Z.au.indexOf('*'),g={},add=(p,n)=>{if(this.suma(p,n*S.x))g[p]=(g[p]||0)+n*S.x};
   for(const p in Z.vt){const a=Z.au[Z.vt[p]];if(a==='*'){add(p,PTS.acierto);this.cuenta(p,'o')}else if(a!=='-'){add(a,PTS.engano);this.cuenta(a,'m')}}
   Z.au.forEach((a,i)=>{const v=Object.values(Z.vt).filter(x=>x===i).length;if(a.length>1&&v)Z.mj.push({q:S.q,ct:S.ct,t:S.op[i],p:a,v})});Z.mj=Z.mj.sort((a,b)=>b.v-a.v).slice(0,4);
-  const pa=S.op.map((_,i)=>Object.values(Z.va).filter(v=>v===i).length),e={op:S.op,rv:{t,au:Z.au,vt:Z.vt,g,pa}};return this.fase('reveal',((pasos(e).length-1)*PASO+FINAL)/1000,e)}
+  const pa=S.op.map((_,i)=>Object.values(Z.va).filter(v=>v===i).length),e={op:S.op,rv:{t,au:Z.au,vt:Z.vt,g,pa}};return this.fase('reveal',ritmo(pasos(e).length).tot/1000,e)}
  fin(){const aw=[['Mentiroso mayor','sus mentiras engañaron a más gente',this.mejores('m')],['Detector de mentiras','descubrió más veces la verdad',this.mejores('o')]].filter(a=>a[2].length);return this.fase('end',0,{aw,mj:this.Z.mj})}
  paso({now,act,val,bot,tarde,cerca,aud}){const S=this.S,Z=this.Z;let ch=0;
   if(S.ph==='lie'){const li=Z.li;for(const p of act)if(li[p.id]==null){let t=bot(p)?(Z.m.pop()??Z.d.m.find(x=>!Object.values(li).some(y=>igual(x,y)))):p.b?0:val(p.id);if(bot(p)&&!t){li[p.id]=undefined;this.bt[p.id]=Infinity;S.dn.push(p.id);p.nl=S.k;ch=1;continue}if(typeof t!=='string')continue;t=clean(t,45);const n=norm(t);if(!n)continue;
      const v=[Z.d.r,...Z.d.a].some(x=>igual(x,t))?'v':feo(t)?'f':Object.values(li).some(x=>x&&igual(x,t))?'r':0;
      if(v){if(S.rej[p.id]?.[0]!==t){S.rej[p.id]=[t,v];ch=1}}else{li[p.id]=t.replace(/[.\s]+$/,'');S.dn.push(p.id);ch=1}}
-   if(act.every(p=>S.dn.includes(p.id))||now>S.dl+(this.forza?0:900)){for(const k in li)if(!li[k])delete li[k];return this.votar()}}
+   if(act.every(p=>S.dn.includes(p.id))||now>S.dl+(this.forza?0:900)){for(const k in li)if(!li[k])delete li[k];this.falta(p=>S.dn.includes(p.id));return this.votar()}}
   else if(S.ph==='vote'){const vt=Z.vt,ok=v=>Number.isInteger(v)&&v>=0&&v<S.op.length;
    for(const p of act)if(vt[p.id]==null){let v=p.b?undefined:val(p.id);if(bot(p)){v=Math.random()<.35?Z.au.indexOf('*'):rnd(S.op.length);if(v===S.ow[p.id])continue}if(ok(v)&&v!==S.ow[p.id]){vt[p.id]=v;S.dn.push(p.id);ch=1}}
    for(const id in this.M)if(!this.jug(id)&&!this.M[id].sp&&cerca(id)&&Z.va[id]==null&&ok(val(id))){Z.va[id]=val(id);ch=1}
    if(!this.todos&&act.every(p=>vt[p.id]!=null)){this.todos=1;const m=aud>Object.keys(Z.va).length?6000:1200;if(S.dl>now+m){S.dl=now+m;ch=1}}
-   if(now>S.dl)return this.revelar()}
-  else if(S.ph==='reveal'){const b=S.pl.filter(p=>p.b);if(b.length&&now>(this.rx||0)){this.rx=now+1400+rnd(3000);const p=b[rnd(b.length)],x=rnd(5);this.net.fx(x,p.id);lanza(x,p.id)}if(tarde)return this.fase('scores',8,{g:S.rv.g,tx:S.op[S.rv.t]})}
+   if(now>S.dl){this.falta(p=>vt[p.id]!=null);return this.revelar()}}
+  else if(S.ph==='reveal'){const b=S.pl.filter(p=>p.b);if(b.length&&now>(this.rx||0)){this.rx=now+1400+rnd(3000);botHabla(this,b[rnd(b.length)])}if(tarde)return this.fase('scores',8,{g:S.rv.g,tx:S.op[S.rv.t]})}
   else if(S.ph==='scores'&&tarde)return this.otra();
   return ch}
 }
 
 const cuenta=()=>`Dato ${st.i} de ${st.n}`;
 const JUEGO={id:'mentira',nombre:'Mentira la Verdad',lema:'Un dato insólito con una palabra tapada. Inventa una mentira creíble y descubre la verdad.',min:2,max:8,Anfitrion:Mentiras,
-fijos:['i','n','x','q','ct'],conReloj:['lie','vote'],set:{n:8,t:60,p:[1,1,1,1,1,1]},
+fijos:['i','n','x','q','ct'],conReloj:['lie','vote'],set:{n:8,t:60,ch:1,p:[1,1,1,1,1,1]},
 musica:{bajo:[110,0,165,0,147,0,110,0,131,0,196,0,165,0,147,123],mel:[440,0,523,0,0,494,440,0,392,0,440,0,0,523,494,0],calla:['reveal']},
 conRisas:s=>s.ph==='reveal',
+dura:s=>s.set.n*(s.set.t*.6+22+ritmo(Math.min(s.pl.length,4)).tot/1000*.8),
 alEntrar:{lie(){SFX.fase();habla(st.q.replace('___','… mmm …'))}},
 marca:s=>['lie','vote','reveal','scores'].includes(s.ph)?cuenta():'',
 como:['Aparece un dato real y rarísimo con una palabra tapada.','Cada uno escribe una mentira que suene cierta.','Se mezclan todas con la respuesta verdadera y cada uno vota la que cree real.',`Descubrir la verdad da ${PTS.acierto} puntos. Cada persona que cae en tu mentira te da ${PTS.engano}.`,'La segunda mitad vale doble y el último dato, triple.','Juegan de 2 a 8 personas. Quien llega tarde queda en lista de espera, mira y vota por gusto.'],
@@ -95,12 +98,12 @@ vote(){const t=tira(),o=h('div',{cls:'opts'}),tit=h('h2',{cls:'frase'}),puede=!!
  upd=()=>{pintaTira(t);const vot=me.k===st.k&&Number.isInteger(me.v),ow=st.ow[me.pid];tit.textContent=!puede?'Están votando':vot?'Voto listo':'¿Cuál es la verdad?';const firma=[vot,me.v].join('|');if(firma===o.firma)return;o.firma=firma;
   o.replaceChildren(...st.op.map((x,i)=>h('button',{type:'button',cls:vot&&me.v===i?'mine':'',disabled:!puede||vot||i===ow,on:{click(){SFX.ok();act(i);upd()}}},x,i===ow?h('small',{},'la tuya'):vot&&me.v===i?h('small',{},'tu voto'):null)))};
  return h('div',{cls:'two juego'},diario(st.q,st.ct,st.x),h('div',{cls:'col'},tit,o,t,saltarB()))},
-reveal(){const izq=h('div',{}),s=h('div',{cls:'stage'}),P=pasos(st),tot=(P.length-1)*PASO+FINAL,K=st.k;let ya=-1;
- reloj=()=>{const i=Math.min(P.length-1,Math.floor((tot-left())/PASO));if(i<=ya||i<0)return;ya=i;const x=P[i],ver=x===st.rv.t,V=Object.keys(st.rv.vt).filter(v=>st.rv.vt[v]===x),au=st.rv.au[x],pb=st.rv.pa[x];
+reveal(){const P=pasos(st),R=ritmo(P.length),tot=R.tot,izq=h('div',{}),s=h('div',{cls:'stage',style:`--sello:${R.s}s`}),K=st.k;let ya=-1;
+ reloj=()=>{const i=Math.min(P.length-1,Math.floor((tot-left())/R.p));if(i<=ya||i<0)return;ya=i;const x=P[i],ver=x===st.rv.t,V=Object.keys(st.rv.vt).filter(v=>st.rv.vt[v]===x),au=st.rv.au[x],pb=st.rv.pa[x];
   izq.replaceChildren(diario(st.q,st.ct,st.x,st.op[x]));
   s.replaceChildren(h('p',{style:'font-weight:900'},V.length?(V.length===1?'Una persona lo creyó':V.length+' personas lo creyeron'):pb?'Solo el público lo creyó':'Nadie lo creyó'),h('div',{cls:'vs'},V.map((v,j)=>h('div',{style:`animation-delay:${.6+j*.13}s`},bicho(de(v).a),de(v).n)),pb?h('div',{cls:'pb',style:'animation-delay:1.2s'},h('b',{},'+'+pb),'público'):null),
    h('div',{cls:'stamp'+(ver?' v':'')},ver?'¡Es verdad!':'¡Mentira!',h('small',{},ver?'Dato real':au==='-'?'La inventó el juego':'La inventó '+de(au).n)));
-  habla(st.op[x]);V.forEach((_,j)=>nota(300+j*70,.12,'sine',.15,.6+j*.13));redoble(SELLO-1.45,1.4);setTimeout(()=>{if(st?.k!==K)return;(ver?SFX.verdad:SFX.enganio)();if(ver)confeti(V.length?130:50)},SELLO*1000)};
+  habla(st.op[x]);V.forEach((_,j)=>nota(300+j*70,.12,'sine',.15,.6+j*.13));redoble(Math.max(0,R.s-1.45),1.4);setTimeout(()=>{if(st?.k!==K)return;(ver?SFX.verdad:SFX.enganio)();if(ver)confeti(V.length?130:50)},R.s*1000)};
  upd=()=>reloj?.();return h('div',{cls:'two juego'},izq,h('div',{cls:'col'},s,saltarB()))},
 scores(){const q=st.i>=st.n?'Se acabó. Vamos al podio.':st.i+1===st.n&&st.n>2?'Viene el último dato y vale triple.':st.n>2&&st.i+1>st.n/2&&st.x===1?'Desde ahora todo vale doble.':'';return h('div',{cls:'two arriba'},h('div',{cls:'col'},diario(st.q,st.ct,1,st.tx),q?h('p',{cls:'note'},q):null),h('div',{cls:'col'},h('h2',{cls:'frase'},'Así va la cosa'),tabla(orden(),p=>st.g[p.id]),espera1(),saltarB()))}
 },

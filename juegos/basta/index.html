@@ -11,7 +11,8 @@
 <meta property="og:title" content="Basta"><meta property="og:description" content="El clásico Basta o Bachillerato: una letra, varias categorías y contra el reloj. En línea, gratis y sin registro.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://manuelvaras.github.io/juegos/basta/"><meta property="og:image" content="https://manuelvaras.github.io/juegos/basta/portada.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Patrick+Hand&family=Permanent+Marker&display=swap">
-<link rel="stylesheet" href="../comun/fiesta.css?v=2">
+<link rel="stylesheet" href="../comun/fiesta.css?v=3">
+<link rel="stylesheet" href="../comun/charla.css?v=1">
 <style>
 /* Hoja de cuaderno cuadriculado, lápiz pasta azul y corrección en rojo */
 :root{color-scheme:light;--bg:#eef4ff;--ink:#1c2f9c;--paper:#fff;--fuerte:#d3222f;--alt:#1c2f9c;--foco:#e58a00;--dis:"Permanent Marker","Comic Sans MS",cursive;--texto:Nunito,system-ui,sans-serif;--mano:"Patrick Hand","Comic Sans MS",cursive;--caja:2.5px solid var(--ink);--sombra:none;--rad:18px 9px 16px 8px/9px 17px 8px 18px;--raya:#c9d8f6}
@@ -45,7 +46,8 @@ body[data-p=giro] .stage{min-height:72dvh}
 <header id="top"><span class="dis" id="brand"></span><span class="sp"></span><span id="clock" hidden aria-label="Segundos restantes"></span><button id="sale" aria-label="Salir de la sala" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5M10 12h10M16 8l4 4-4 4"/></svg></button><button id="voz" aria-label="Voz"></button><button id="snd" aria-label="Sonido"></button></header>
 <main id="app"></main>
 <script src="../comun/peerjs.min.js" async></script>
-<script src="../comun/fiesta.js?v=2"></script>
+<script src="../comun/charla.js?v=1"></script>
+<script src="../comun/fiesta.js?v=3"></script>
 <script src="palabras.js?v=2"></script>
 <script>
 const LMAX=24,sinTilde=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/^[^a-z0-9]+/,'');
@@ -61,7 +63,7 @@ class Bastas extends Anfitrion{
  palabraBot(c){const W=(BOTS[c]||[]).filter(w=>empieza(w,this.S.L));return W.length&&Math.random()<.88?W[rnd(W.length)]:''}
  escribe(){const S=this.S,Z=this.Z;S.wk=S.k+1;Z.b={};for(const p of S.pl)if(p.b){const w=S.cats.map(c=>this.palabraBot(c));Z.b[p.id]={w,t:w.every(Boolean)?Date.now()+(.55+Math.random()*.5)*S.set.t*1000:Infinity}}return this.fase('escribe',S.set.t,{pr:{}})}
  corta(){return this.fase('basta',3)}
- junta(){const S=this.S,Z=this.Z;Z.r={};for(const p of S.pl){const w=p.b?Z.b?.[p.id]?.w:this.M[p.id]?.w?.k===S.wk?this.M[p.id].w.v:null;Z.r[p.id]=S.cats.map((_,i)=>clean(Array.isArray(w)&&typeof w[i]==='string'?w[i]:'',LMAX))}Z.c=0;return this.revisa()}
+ junta(){const S=this.S,Z=this.Z;Z.r={};for(const p of S.pl){const w=p.b?Z.b?.[p.id]?.w:this.M[p.id]?.w?.k===S.wk?this.M[p.id].w.v:null;Z.r[p.id]=S.cats.map((_,i)=>clean(Array.isArray(w)&&typeof w[i]==='string'?w[i]:'',LMAX))}Z.c=0;this.falta(p=>Z.r[p.id].some(Boolean));return this.revisa()}
  revisa(){const S=this.S,Z=this.Z;if(Z.c>=S.cats.length)return this.fase('scores',9,{g:Z.g});const an={},mal={};
   for(const p of S.pl){const t=Z.r[p.id]?.[Z.c]||'';an[p.id]=t;if(!norm(t))mal[p.id]='v';else if(feo(t))mal[p.id]='f',an[p.id]='···';else if(!empieza(t,S.L))mal[p.id]='l'}
   const e={ci:Z.c,an,mal,nv:{}};e.pt=this.puntos(e);return this.fase('revisa',Object.keys(mal).length===S.pl.length?4:30,e)}
@@ -79,7 +81,7 @@ class Bastas extends Anfitrion{
   else if(S.ph==='revisa'){const hum=act.filter(p=>!p.b),nv={},x={};for(const p of hum){const v=val(p.id);x[p.id]=Array.isArray(v?.x)?v.x:[];if(v?.ok&&!S.dn.includes(p.id)){S.dn.push(p.id);ch=1}else if(v&&!v.ok&&S.dn.includes(p.id)){S.dn=S.dn.filter(i=>i!==p.id);ch=1}}
    for(const i in S.an){const E=hum.filter(p=>p.id!==i),n=E.filter(p=>x[p.id].includes(i)).length;if(n)nv[i]=n;const auto=['v','f','l'].includes(S.mal[i]);if(!auto){if(n&&n*2>E.length)S.mal[i]='m';else delete S.mal[i]}}
    const pt=this.puntos(S);if(JSON.stringify([nv,pt])!==JSON.stringify([S.nv,S.pt])){S.nv=nv;S.pt=pt;ch=1}
-   if(tarde||hum.length&&hum.every(p=>S.dn.includes(p.id)))return this.cierraCat()}
+   if(tarde||hum.length&&hum.every(p=>S.dn.includes(p.id))){if(tarde&&S.pt&&Object.keys(S.mal).length<S.pl.length)this.falta(p=>S.dn.includes(p.id));return this.cierraCat()}}
   else if(S.ph==='scores'&&tarde)return this.ronda();
   return ch}
 }
@@ -87,9 +89,10 @@ class Bastas extends Anfitrion{
 let miW=store(SS,'basta_w');
 const POR={v:'No escribió nada',f:'Palabra no apta para el juego',l:'No empieza con la letra',m:'El grupo la rechazó'};
 const JUEGO={id:'basta',nombre:'Basta',titulo:'¡Basta!',lema:'Sale una letra. Llena todas las categorías antes que el resto y grita ¡basta!',min:2,max:8,Anfitrion:Bastas,
-fijos:['rd','n','L','cats','wk','bs'],conReloj:['escribe','revisa'],set:{n:5,t:90,g:0,d:0,c:CATS.map((_,i)=>[0,1,2,3,5,7].includes(i)?1:0)},
+fijos:['rd','n','L','cats','wk','bs'],conReloj:['escribe','revisa'],set:{n:5,t:90,g:0,d:0,ch:1,c:CATS.map((_,i)=>[0,1,2,3,5,7].includes(i)?1:0)},
 musica:{bajo:[147,0,220,0,175,0,220,0,131,0,196,0,165,0,196,0],mel:[587,0,0,698,0,587,0,440,523,0,0,659,0,523,0,392],calla:['basta','giro']},
-conRisas:()=>false,
+conRisas:s=>s.ph==='revisa',conChat:s=>s.ph==='revisa',
+dura:s=>s.set.n*(s.set.t*.75+18+s.set.c.filter(Boolean).length*11),
 alEntrar:{giro(){for(let i=0;i<14;i++)nota(300+(i%5)*90,.05,'square',.035,i*.13);setTimeout(()=>{SFX.ok();habla('Con la letra '+(st?.L||''))},2000)},basta(){[196,185,175,98].forEach((f,i)=>nota(f,.35,'sawtooth',.09,i*.1));habla('¡Basta!')},revisa:()=>SFX.pop()},
 marca:s=>s.ph==='escribe'?'Con '+s.L:['revisa','basta','giro','scores'].includes(s.ph)?`Ronda ${s.rd} de ${s.n}`:'',
 como:['Sale una letra al azar.','Escribe una palabra con esa letra en cada categoría.','El primero que las llena todas grita ¡basta! y se acaba el tiempo.','Entre todos revisan: toca una respuesta para marcar que no vale. Se anula si la mayoría la rechaza.','Una palabra única da 10 puntos, una repetida 5 y si nadie más tuvo respuesta, 20.','Juegan de 2 a 8 personas. Quien llega tarde queda en lista de espera y entra en la próxima partida.'],
@@ -102,7 +105,7 @@ escribe(){if(!yo()){const m=mira('Letra '+st.L,publico()?'La partida ya empezó.
  const I=st.cats.map((c,i)=>h('input',{value:miW.v[i],maxLength:LMAX,autocomplete:'off',autocapitalize:'sentences',spellcheck:false,enterKeyHint:i<st.cats.length-1?'next':'done',placeholder:st.L+'…',on:{input(e){miW.v[i]=e.target.value;ve();tm||=setTimeout(manda1,250)},keydown(e){if(e.key==='Enter'){e.preventDefault();const n=I.find((x,j)=>j>i&&!bien(j))||I.find((x,j)=>!bien(j));n?n.focus():e.target.blur()}}}}));
  const bien=i=>norm(miW.v[i])&&empieza(miW.v[i],st.L),bb=h('button',{type:'button',cls:'basta',on:{click(){manda1();act('basta');SFX.ok();ve()}}},'¡Basta!'),ay=h('p',{style:'text-align:center;font-size:15px;font-weight:700'});
  const ve=()=>{I.forEach((x,i)=>x.classList.toggle('mal',!!sinTilde(miW.v[i])&&!empieza(miW.v[i],st.L)));const f=st.cats.filter((_,i)=>!bien(i)).length;bb.disabled=!!f||!!st.bs||me.k===st.k&&me.v==='basta';ay.textContent=st.bs?'':f?`Te ${f>1?'faltan':'falta'} ${f} con la letra ${st.L}`:'¡Ya puedes gritar!'};
- upd=()=>{nota1.hidden=!st.bs;if(st.bs)nota1.textContent=(st.bs===me.pid?'¡Gritaste basta!':de(st.bs).n+' gritó ¡basta!')+' Quedan pocos segundos.';t.replaceChildren(...st.pl.map(p=>h('div',{cls:(st.pr[p.id]===st.cats.length?'ok ':'')+(p.on?'':'off')},bicho(p.a),h('span',{},(st.pr[p.id]||0)+' de '+st.cats.length))));ve()};
+ upd=()=>{nota1.hidden=!st.bs;if(st.bs)nota1.textContent=(st.bs===me.pid?'¡Gritaste basta!':de(st.bs).n+' gritó ¡basta!')+' Quedan pocos segundos.';t.replaceChildren(...st.pl.map(p=>sacable(h('div',{cls:(st.pr[p.id]===st.cats.length?'ok ':'')+(p.on?p.af?'af':'':'off')},bicho(p.a),h('span',{},p.on&&p.af?'ausente':(st.pr[p.id]||0)+' de '+st.cats.length)),p)));ve()};
  manda();setTimeout(()=>{if(matchMedia('(pointer:fine)').matches)I[0]?.focus()},50);
  return h('div',{},h('div',{cls:'lista'},I.map((x,i)=>h('label',{},h('span',{},CATS[st.cats[i]]),x))),h('div',{cls:'pie'},nota1,ay,bb),h('div',{cls:'angosto col'},t,saltarB()))},
 basta(){JUEGO.vacia?.();if(me.w)manda();const n=st.bs?(st.bs===me.pid?'Gritaste tú':'Gritó '+de(st.bs).n):'Se acabó el tiempo';return h('div',{cls:'stage',style:'min-height:70dvh'},h('div',{cls:'grito'},'¡Basta!'),h('h2',{cls:'frase'},n),st.bs?h('div',{style:'width:110px;animation:hop 1s infinite'},bicho(de(st.bs).a)):null,h('p',{},'Lápices arriba.'))},
@@ -110,7 +113,7 @@ revisa(){const L=h('div',{cls:'resp'}),j=!!yo();let x=me.k===st.k&&me.v?.x||[],o
  const F=st.pl.map(p=>{const b=h('button',{type:'button',on:{click(){if(ok){ok=false}x=x.includes(p.id)?x.filter(i=>i!==p.id):[...x,p.id];SFX.pop();env();upd()}}});L.append(b);return[p,b]});
  upd=()=>{for(const[p,b]of F){const m=st.mal[p.id],auto=['v','f','l'].includes(m),mio=p.id===me.pid,n=st.nv[p.id],pt=st.pt[p.id];b.disabled=!j||mio||auto;b.className=(m?'x ':'')+(x.includes(p.id)?'yo-no':'');b.setAttribute('aria-pressed',String(x.includes(p.id)));
    const f=[m,n,pt,x.includes(p.id)].join('|');if(b.f===f)continue;b.f=f;b.replaceChildren(bicho(p.a),h('span',{},h('span',{cls:'p'},st.an[p.id]||'—'),h('small',{},p.n+(mio?' (tú)':'')+'. '+(m?POR[m]:n?`${n} ${n>1?'dicen':'dice'} que no vale`:pt===20?'¡Nadie más tuvo!':pt===5?'Repetida':'Única'))),h('b',{},pt?'+'+pt:'0'))}
-  lis.textContent=ok?'Esperando a los demás':'Listo';lis.className=ok?'':'go';const h1=st.pl.filter(p=>!p.b&&p.on);q.textContent=`${st.dn.length} de ${h1.length} listos`};
+  lis.textContent=ok?'Esperando a los demás':'Listo';lis.className=ok?'':'go';const h1=st.pl.filter(p=>!p.b&&p.on&&!p.af);q.textContent=`${st.dn.length} de ${h1.length} listos`};
  return h('div',{cls:'angosto col'},h('h2',{cls:'frase'},`${CATS[st.cats[st.ci]]} con ${st.L}`),h('p',{},j?'¿Alguna no vale? Tócala para rechazarla.':'Los jugadores están revisando.'),L,j?lis:null,q,espera1(),saltarB())},
 scores(){return h('div',{cls:'angosto col'},h('h2',{cls:'frase'},'Así va la cosa'),h('p',{},st.rd>=st.n?'Esa fue la última letra. Vamos al podio.':`Terminó la letra ${st.L}. ${st.n-st.rd===1?'Queda una letra.':`Quedan ${st.n-st.rd} letras.`}`),tabla(orden(),p=>st.g[p.id]),espera1(),saltarB())}
 },

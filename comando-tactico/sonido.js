@@ -1,0 +1,41 @@
+'use strict';
+/* Sonido: banco de tomas reales (CC0) y ambientes en bucle, con distancia, dirección y eco.
+   Armas: The Free Firearm Sound Library. Pasos, telas, metales y golpes: Kenney. Ambos CC0 1.0. */
+const LOOPS = ['nieve', 'polvo', 'lluvia', 'mar', 'fuego', 'motor', 'sirena'];
+const Snd = {
+  on: store.get('snd') !== false, ctx: null, raw: {}, buf: {}, loop: {}, off: {}, last: {},
+  // volumen, variación de tono, envío a eco, alcance en metros
+  mix: { rifle: [.85, .05, .5, 34], pistola: [.85, .04, .45, 34], fusil: [.6, .04, .16, 22], knife: [.6, .06, .06, 14], cae: [.5, .08, .06, 14], dolor: [.6, .08, .06, 20], carga: [.5, .08, .04, 14], nieve: [.3, .12, .03, 11], barro: [.26, .12, .03, 11], arena: [.24, .12, .03, 11], madera: [.34, .1, .06, 12], piedra: [.5, .1, .22, 18], cut: [.4, .08, .08, 14], plant: [.5, .03, .05, 16], hey: [.34, .04, .4, 30], huh: [.36, .08, .06, 15], boom: [1, .05, .45, 60], trueno: [.55, .1, .1, 0], tap: [.12, .04, 0, 0], sel: [.26, .05, 0, 0], papel: [.7, .05, 0, 0], sello: [.5, .02, 0, 0], gana: [.6, 0, .2, 0], pierde: [.7, 0, .25, 0] },
+  load() { for (const n of ['banco', ...LOOPS]) this.raw[n] = fetch(n + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(() => null); },
+  init() {
+    if (this.ctx) { if (this.ctx.state !== 'running') this.ctx.resume(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+    const c = this.ctx = new A(); this.out = c.createGain(); this.out.gain.value = this.on ? .95 : 0; const k = c.createDynamicsCompressor(); k.threshold.value = -14; k.ratio.value = 5; k.attack.value = .002; k.release.value = .22; this.out.connect(k); k.connect(c.destination);
+    const n = c.sampleRate * 1.9 | 0, ir = c.createBuffer(2, n, c.sampleRate); for (let q = 0; q < 2; q++) { const d = ir.getChannelData(q); let y = 0; for (let i = 0; i < n; i++) { const t = i / c.sampleRate, a = clamp(.55 - t * .28, .06, .6); y += a * ((Math.random() * 2 - 1) - y); d[i] = y * Math.exp(-t * 3.1) * Math.min(1, t * 26) * .5; } for (const [t, g] of [[.11, .5], [.19, .38], [.33, .28], [.52, .18]]) { const s = (t + q * .013) * c.sampleRate | 0; for (let i = 0; i < 300; i++) d[s + i] += (Math.random() * 2 - 1) * g * Math.exp(-i / 70); } }
+    this.rev = c.createConvolver(); this.rev.buffer = ir; const rg = c.createGain(); rg.gain.value = .8; this.rev.connect(rg); rg.connect(this.out);
+    for (const n in this.raw) this.raw[n].then(b => b && new Promise((ok, no) => { const p = c.decodeAudioData(b, ok, no); p && p.catch && p.catch(no); })).then(b => { if (b) { this.buf[n] = b; if (n === 'banco') this.align(b); } }).catch(() => { });
+  },
+  align(b) { const d = b.getChannelData(0), r = b.sampleRate; for (const k in BANCO) this.off[k] = BANCO[k].map(([t, len]) => { let i = Math.max(0, (t - .07) * r | 0); const e = Math.min(d.length, (t + .16) * r | 0); let pk = 0; for (let j = i; j < e; j++) pk = Math.max(pk, Math.abs(d[j])); while (i < e && Math.abs(d[i]) < pk * .03) i++; return [Math.max(0, i / r - .002), len]; }); },
+  set(v) { this.on = v; store.set('snd', v); this.init(); if (this.ctx) this.out.gain.setTargetAtTime(v ? .95 : 0, this.ctx.currentTime, .05); },
+  place(x, z) { const dx = x - view.x, dz = z - view.z, d = Math.hypot(dx, dz), side = dx * Math.cos(view.yaw) - dz * Math.sin(view.yaw); return [d, clamp(side / 20, -.85, .85)]; },
+  play(k, x, z, vol = 1) {
+    const c = this.ctx, L0 = this.off[k], m = this.mix[k]; if (!c || !this.on || !L0 || !m) return; let i = Math.random() * L0.length | 0; if (L0.length > 1 && i === this.last[k]) i = (i + 1) % L0.length; this.last[k] = i;
+    let g = m[0] * vol, pan = 0, f = 20000, wet = m[2]; if (x !== undefined && m[3]) { const [d, p] = this.place(x, z), r = d / m[3]; pan = p; g *= 1 / (1 + r * r * 5); f = 20000 / (1 + r * r * 9); wet *= 1 + r; if (g < .006) return; }
+    const s = c.createBufferSource(), G0 = c.createGain(), [t, len] = L0[i]; s.buffer = this.buf.banco; s.playbackRate.value = 1 + (Math.random() * 2 - 1) * m[1]; G0.gain.value = g; let n = s;
+    if (f < 15000) { const q = c.createBiquadFilter(); q.type = 'lowpass'; q.frequency.value = f; n.connect(q); n = q; } n.connect(G0); let o = G0; if (pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; o.connect(p); o = p; } o.connect(this.out); if (wet) { const w = c.createGain(); w.gain.value = wet; G0.connect(w); w.connect(this.rev); }
+    s.start(0, t, len + .04);
+  },
+  bed(n, vol, pan = 0, tau = .4) { // enciende, mueve o apaga un ambiente
+    const c = this.ctx; let l = this.loop[n]; if (!c || (!l && (vol < .004 || !this.buf[n]))) return;
+    if (!l) { const s = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner ? c.createStereoPanner() : null; s.buffer = this.buf[n]; s.loop = true; s.loopStart = .25; s.loopEnd = 14.25; g.gain.value = 0; s.connect(g); if (p) { g.connect(p); p.connect(this.out); } else g.connect(this.out); s.start(0, .25 + Math.random() * 13); l = this.loop[n] = { s, g, p, v: 0 }; }
+    if (Math.abs(l.v - vol) > .002) { l.v = vol; l.g.gain.setTargetAtTime(vol, c.currentTime, tau); } if (l.p) l.p.pan.setTargetAtTime(pan, c.currentTime, .3); if (vol < .004 && !l.dying) { l.dying = c.currentTime; } else if (vol >= .004) l.dying = 0; if (l.dying && c.currentTime - l.dying > tau * 6) { l.s.stop(); delete this.loop[n]; }
+  },
+  scene(on) { // mezcla de ambientes según lo que rodea a la cámara
+    if (!this.ctx) return; const T = on && L ? L.th : null, w = {}; for (const n of LOOPS) w[n] = [0, 0];
+    if (T) { w[T.clima][0] = { nieve: .5, polvo: .8, lluvia: .42 }[T.clima]; if (T.clima === 'lluvia') w.nieve[0] = .12;
+      if (L.def.agua && L.def.id !== 'cobre') { let b = 99, bx = 0, bz = 0; for (let i = 0; i < 24; i++) { const a = i * .262, s = Math.sin(a), c = Math.cos(a); for (let d = 0; d < 26; d += 2) if (L.wat(view.x + s * d, view.z + c * d) > 0) { if (d < b) { b = d; bx = s * d; bz = c * d; } break; } } if (b < 99) w.mar = [.5 * smooth(1 - b / 28), this.place(view.x + bx, view.z + bz)[1]]; }
+      let fd = 99, fo, md = 99, mo; for (const o of L.objs) { const d = Math.hypot(o.x - view.x, o.z - view.z); if (o.done && d < fd) { fd = d; fo = o; } if (!o.done && o.type === 'generador' && d < md) { md = d; mo = o; } } if (fo) w.fuego = [.6 * smooth(1 - fd / 24), this.place(fo.x, fo.z)[1]]; if (mo) w.motor = [.32 * smooth(1 - md / 20), this.place(mo.x, mo.z)[1]];
+      if (G.alarm > 0 && !G.over) w.sirena = [.2, .2]; }
+    for (const n of LOOPS) this.bed(n, w[n][0], w[n][1], n === 'sirena' ? .9 : .5);
+  }
+};
+Snd.load();

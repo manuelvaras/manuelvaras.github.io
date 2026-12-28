@@ -14,7 +14,7 @@ const GUARDIA = {
   nada: ['Habrá sido el viento.', 'Nada. Falsa alarma.', 'Me estoy poniendo nervioso.', 'Bah, no es nada.'],
   cuerpo: ['¡Un hombre caído!', '¡Han matado a uno de los nuestros!']
 };
-const TONO = { sombra: 1.1, lince: 1.0, buho: .9, chispa: 1.15, soldado: .85, oficial: .8, piloto: 1.05 };
+const TONO = { marea: .95, sombra: 1.1, lince: 1.0, buho: .9, chispa: 1.15, soldado: .85, oficial: .8, piloto: 1.05 };
 const Snd = {
   on: store.get('snd') !== false, ctx: null, raw: {}, buf: {}, loop: {}, off: {}, last: {},
   // volumen, variación de tono, envío a eco, alcance en metros
@@ -111,6 +111,7 @@ const Snd = {
     o.connect(this.out); s.start(0, Math.max(0, t - .02), len + .1); return s;
   },
   hablar(id, tipo) {
+    if (id === 'preso') id = 'piloto';
     if (this.cur) { try { this.cur.stop(); } catch { } } const s = this.clip(id, tipo, undefined, undefined, 1.1); if (s) { this.cur = s; return; }
     const L = FRASES[tipo] || FRASES.ok; this.habla(L[Math.random() * L.length | 0], TONO[id] || 1);
   },
@@ -121,7 +122,7 @@ const Snd = {
   },
   scene(on) { // mezcla de ambientes según lo que rodea a la cámara
     if (!this.ctx) return; const T = on && L ? L.th : null, w = {}; for (const n of LOOPS) w[n] = [0, 0];
-    if (T) { w[T.clima][0] = { nieve: .5, polvo: .8, lluvia: .42 }[T.clima]; if (T.clima === 'lluvia') w.nieve[0] = .12;
+    if (T) { if (w[T.clima]) w[T.clima][0] = { nieve: .5, polvo: .8, lluvia: .42 }[T.clima]; else w.polvo[0] = .3; // bruma: viento suave if (T.clima === 'lluvia') w.nieve[0] = .12;
       if (L.def.agua && L.def.id !== 'cobre') { let b = 99, bx = 0, bz = 0; for (let i = 0; i < 24; i++) { const a = i * .262, s = Math.sin(a), c = Math.cos(a); for (let d = 0; d < 26; d += 2) if (L.wat(view.x + s * d, view.z + c * d) > 0) { if (d < b) { b = d; bx = s * d; bz = c * d; } break; } } if (b < 99) w.mar = [.5 * smooth(1 - b / 28), this.place(view.x + bx, view.z + bz)[1]]; }
       let fd = 99, fo, md = 99, mo; for (const o of L.objs) { const d = Math.hypot(o.x - view.x, o.z - view.z); if (o.done && d < fd) { fd = d; fo = o; } if (!o.done && o.type === 'generador' && d < md) { md = d; mo = o; } } if (fo) w.fuego = [.6 * smooth(1 - fd / 24), this.place(fo.x, fo.z)[1]]; if (mo) w.motor = [.32 * smooth(1 - md / 20), this.place(mo.x, mo.z)[1]];
       if (G.alarm > 0 && !G.over) w.sirena = [.2, .2]; }

@@ -28,11 +28,13 @@ const SIL = c => new THREE.MeshBasicMaterial({ color: c, depthFunc: THREE.Greate
 
 const HU = { hips: [0, .95, 0], spine: [0, 1.07, 0], chest: [0, 1.22, 0], head: [0, 1.53, -.015], uarmL: [.182, 1.435, -.012], farmL: [.352, 1.215, -.03], uarmR: [-.182, 1.435, -.012], farmR: [-.352, 1.215, -.03], thighL: [.093, .93, 0], shinL: [.105, .5, .012], footL: [.112, .085, -.025], thighR: [-.093, .93, 0], shinR: [-.105, .5, .012], footR: [-.112, .085, -.025], gun: [0, 0, 0] };
 const HN = Object.keys(HU), WRI = [.495, 1.012, .012], GEN = {};
-const ARMADO = { lince: 'cuchillo', buho: 'fusil', soldado: 'fusil', oficial: 'pistola', sombra: 'fusil' };
+const ARMADO = { lince: 'cuchillo', buho: 'fusil', soldado: 'fusil', oficial: 'pistola', sombra: 'fusil', marea: 'cuchillo' };
 function cuerpo(kind) {
-  if (GEN[kind]) return GEN[kind]; const D = CUERPOS[kind], raw = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < a.length; i++) a[i] = b.charCodeAt(i); return a.buffer; };
+  if (GEN[kind]) return GEN[kind]; const D = CUERPOS[kind] || CUERPOS.piloto, raw = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < a.length; i++) a[i] = b.charCodeAt(i); return a.buffer; };
   const g = new THREE.BufferGeometry(), p = new Int16Array(raw(D.p)), P = new Float32Array(p.length); for (let i = 0; i < p.length; i++) P[i] = p[i] / 32767 * 2;
   const c = new Uint8Array(raw(D.c)), Cc = new Float32Array(c.length); for (let i = 0; i < c.length; i++) Cc[i] = (c[i] / 255) ** 2;
+  if (kind === 'preso') { const mm = new Uint8Array(raw(D.m)); for (let i = 0; i < mm.length; i++) if (mm[i] === 0 || mm[i] === 4) { const l = (Cc[i * 3] + Cc[i * 3 + 1] + Cc[i * 3 + 2]) / 3; Cc[i * 3] = Cc[i * 3 + 1] = l * 1.1 + .03; Cc[i * 3 + 2] = l * 1.2 + .04; } } // ropa gris de prisionero
+  if (kind === 'marea') { const mm = new Uint8Array(raw(D.m)); for (let i = 0; i < mm.length; i++) if (mm[i] !== 1) { const k = mm[i] === 3 ? 1 : .18 + .1 * (Cc[i * 3] + Cc[i * 3 + 1]); Cc[i * 3] = .028 * k * 4; Cc[i * 3 + 1] = .04 * k * 4; Cc[i * 3 + 2] = .05 * k * 4; } } // traje de neopreno del buzo
   g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(raw(D.n)), 3, true)); g.setAttribute('color', new THREE.BufferAttribute(Cc, 3)); g.setAttribute('mat', new THREE.BufferAttribute(new Float32Array(new Uint8Array(raw(D.m))), 1));
   g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint8Array(raw(D.s)), 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(new Uint8Array(raw(D.w)), 4, true)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(raw(D.i)), 1));
   g.boundingSphere = new THREE.Sphere(new V3(0, .9, 0), 1.5); g.userData.fijo = true;

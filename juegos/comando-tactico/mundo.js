@@ -201,7 +201,7 @@ function weather(type, n) {                        // nieve, lluvia o polvo que 
   const g = new THREE.BufferGeometry(), rain = type === 'lluvia', p = [], e = [];
   for (let i = 0; i < n; i++) { const a = [Math.random() * 44, Math.random() * 22, Math.random() * 44]; p.push(...a); e.push(0); if (rain) { p.push(...a); e.push(1); } }
   g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('e', new THREE.Float32BufferAttribute(e, 1));
-  const vel = { nieve: '-.9,-1.9,.5', lluvia: '-2.,-24.,1.', polvo: '2.4,-.12,.7' }[type];
+  const vel = { nieve: '-.9,-1.9,.5', lluvia: '-2.,-24.,1.', polvo: '2.4,-.12,.7', bruma: '.45,-.05,.3' }[type];
   const m = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, uniforms: { t: U.uTime, px: Parts.px, o: { value: new V3() } },
     vertexShader: `attribute float e;uniform float t,px;uniform vec3 o;varying float a;void main(){vec3 b=vec3(44.,22.,44.),v=vec3(${vel});vec3 q=position+v*t;

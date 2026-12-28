@@ -24,7 +24,7 @@ function resize() { if (short() !== wasShort) { wasShort = short(); $('#note').c
 const DMAX = 88, home = () => innerHeight > innerWidth ? 60 : short() ? 38 : 44;
 function applyTheme(T) {
   scene.background.set(T.niebla); scene.fog.color.set(T.niebla); sun.color.set(T.solC); sun.intensity = T.solI; hemi.color.set(T.cielo); hemi.groundColor.set(T.tierra); hemi.intensity = T.hemi * 1.05; cielo(ren, scene, T);
-  U.uSnow.value = T.nieve; U.uSand.value = T.arena; U.uWet.value = T.mojado; U.uTop.value.set(T.top); post.fin.uniforms.tint.value.setRGB(...T.tinte); post.fin.uniforms.ex.value = T.ex; post.fin.uniforms.sat.value = T.sat;
+  U.uSnow.value = T.nieve; U.uSand.value = T.arena; U.uWet.value = T.mojado; U.uTop.value.set(T.top); post.fin.uniforms.tint.value.setRGB(...T.tinte); post.fin.uniforms.ex.value = T.ex; post.fin.uniforms.sat.value = T.sat; { const nz = (h, k) => { const c = new C3(h), l = c.r * .25 + c.g * .65 + c.b * .1 || 1; return new C3(1, 1, 1).lerp(c.multiplyScalar(1 / l), k); }; post.fin.uniforms.tS.value.copy(nz(T.cielo, .16)); post.fin.uniforms.tH.value.copy(nz(T.solI > 2.5 ? T.solC : T.lampara, .12)); } // corrección de color: sombras hacia el cielo, luces hacia el sol o los faroles
   if (wx) { scene.remove(wx); wx.geometry.dispose(); } wx = weather(T.clima, { nieve: 1300, lluvia: 1500, polvo: 500, bruma: 380 }[T.clima]); scene.add(wx);
 }
 const ring = (r, c, o = .9, w = .09) => { const m = new THREE.Mesh(new THREE.RingGeometry(r - w, r, 40), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = .07; m.renderOrder = 4; return m; };
@@ -318,7 +318,11 @@ function present(dt) {
   if (!L.lampSort || U.uTime.value - L.lampSort > .2) { L.lampSort = U.uTime.value; L.near = L.lamps.map(l => [Math.hypot(l.x - view.x, l.z - view.z) * (l.pool ? .75 : 1.25), l]).sort((a, b) => a[0] - b[0]).slice(0, 6); } pool.forEach((q, i) => { const e = L.near[i]; if (!e) { q.intensity = 0; return; } const l = e[1]; if (L.objs.some(o => o.done && o.type === 'generador') && l.i >= 1) { q.intensity = 0; return; } q.position.set(l.x, l.y, l.z); q.color.set(l.c); q.intensity = l.i * (T.nieve ? 26 : 17) * smooth((30 - e[0]) / 8); });
   wx.material.uniforms.o.value.set(view.x, 0, view.z); G.red = Math.max(0, (G.red || 0) - dt * 1.4); post.fin.uniforms.red.value = G.red + (G.alarm > 0 ? .28 + .2 * Math.sin(U.uTime.value * 5) : 0); post.fin.uniforms.sat.value = T.sat * (G.over === -1 ? .25 : 1);
 }
-const render = () => post.render(scene, cam);
+let lampT = 0;
+const render = () => {
+  if (L && L.water) { if ((lampT -= 1 / 60) <= 0 && L.lamps) { lampT = .3; const q = L.lamps.filter(l => l.i >= .5).map(l => [l, (l.x - view.x) ** 2 + (l.z - view.z) ** 2]).sort((a, b) => a[1] - b[1]).slice(0, 10); RF.nl.value = q.length; q.forEach(([l], i) => { RF.lp.value[i].set(l.x, l.y + .3, l.z); RF.lc.value[i].set(l.c).multiplyScalar(Math.min(1.4, l.i) * .55); }); }
+    if (store.get('alta') && playing) reflejo(ren, scene, cam, L.water, -.42); else RF.on.value = 0; }
+  post.render(scene, cam); };
 
 /* ---------- interfaz ---------- */
 function objUI() { $('#obj').innerHTML = ''; const it = [...G.metas]; if (G.metas.every(m => m.ok)) it.push({ t: 'Reúne a todos en ' + L.def.salida[2] }); for (const m of it) { const li = document.createElement('li'); li.textContent = m.t; if (m.ok) li.className = 'ok'; $('#obj').append(li); }

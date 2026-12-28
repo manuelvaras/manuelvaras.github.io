@@ -28,7 +28,7 @@ const SIL = c => new THREE.MeshBasicMaterial({ color: c, depthFunc: THREE.Greate
 
 const HU = { hips: [0, .95, 0], spine: [0, 1.07, 0], chest: [0, 1.22, 0], head: [0, 1.53, -.015], uarmL: [.182, 1.435, -.012], farmL: [.352, 1.215, -.03], uarmR: [-.182, 1.435, -.012], farmR: [-.352, 1.215, -.03], thighL: [.093, .93, 0], shinL: [.105, .5, .012], footL: [.112, .085, -.025], thighR: [-.093, .93, 0], shinR: [-.105, .5, .012], footR: [-.112, .085, -.025], gun: [0, 0, 0] };
 const HN = Object.keys(HU), WRI = [.495, 1.012, .012], GEN = {};
-const ARMADO = { lince: 'cuchillo', buho: 'fusil', soldado: 'fusil', oficial: 'pistola' };
+const ARMADO = { lince: 'cuchillo', buho: 'fusil', soldado: 'fusil', oficial: 'pistola', sombra: 'fusil' };
 function cuerpo(kind) {
   if (GEN[kind]) return GEN[kind]; const D = CUERPOS[kind], raw = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < a.length; i++) a[i] = b.charCodeAt(i); return a.buffer; };
   const g = new THREE.BufferGeometry(), p = new Int16Array(raw(D.p)), P = new Float32Array(p.length); for (let i = 0; i < p.length; i++) P[i] = p[i] / 32767 * 2;
@@ -40,7 +40,7 @@ function cuerpo(kind) {
   return GEN[kind] = g;
 }
 function person(kind, foe) {
-  const g = new THREE.Group(), geo = cuerpo(kind); g.pose = new THREE.Group(); g.add(g.pose); g.pose.scale.setScalar(1.08);
+  const g = new THREE.Group(), geo = cuerpo(kind === 'sombra' ? 'soldado' : kind); /* la espía viste el uniforme enemigo */ g.pose = new THREE.Group(); g.add(g.pose); g.pose.scale.setScalar(1.08);
   const bones = HN.map(n => { const b = new THREE.Bone(); b.position.fromArray(HU[n]); g.pose.add(b); return b; }), inv = HN.map(n => new THREE.Matrix4().makeTranslation(-HU[n][0], -HU[n][1], -HU[n][2]));
   g.b = Object.fromEntries(HN.map((n, i) => [n, bones[i]])); g.sk = new THREE.Skeleton(bones, inv);
   const mk = (mat, ord) => { const m = new THREE.SkinnedMesh(geo, mat); m.bindMode = 'attached'; m.bind(g.sk, new THREE.Matrix4()); m.boundingSphere = new THREE.Sphere(new V3(0, .9, 0), 1.9); m.renderOrder = ord; g.pose.add(m); return m; };

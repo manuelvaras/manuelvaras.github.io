@@ -14,7 +14,7 @@ const GUARDIA = {
   nada: ['Habrá sido el viento.', 'Nada. Falsa alarma.', 'Me estoy poniendo nervioso.', 'Bah, no es nada.'],
   cuerpo: ['¡Un hombre caído!', '¡Han matado a uno de los nuestros!']
 };
-const TONO = { lince: 1.0, buho: .9, chispa: 1.15, soldado: .85, oficial: .8, piloto: 1.05 };
+const TONO = { sombra: 1.1, lince: 1.0, buho: .9, chispa: 1.15, soldado: .85, oficial: .8, piloto: 1.05 };
 const Snd = {
   on: store.get('snd') !== false, ctx: null, raw: {}, buf: {}, loop: {}, off: {}, last: {},
   // volumen, variación de tono, envío a eco, alcance en metros

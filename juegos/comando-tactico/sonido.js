@@ -19,13 +19,13 @@ const Snd = {
   on: store.get('snd') !== false, ctx: null, raw: {}, buf: {}, loop: {}, off: {}, last: {},
   // volumen, variación de tono, envío a eco, alcance en metros
   mix: { rifle: [.85, .05, .5, 34], pistola: [.85, .04, .45, 34], fusil: [.6, .04, .16, 22], knife: [.6, .06, .06, 14], cae: [.5, .08, .06, 14], dolor: [.6, .08, .06, 20], carga: [.5, .08, .04, 14], nieve: [.3, .12, .03, 11], barro: [.26, .12, .03, 11], arena: [.24, .12, .03, 11], madera: [.34, .1, .06, 12], piedra: [.5, .1, .22, 18], cut: [.4, .08, .08, 14], plant: [.5, .03, .05, 16], hey: [.34, .04, .4, 30], huh: [.36, .08, .06, 15], boom: [1, .05, .45, 60], trueno: [.55, .1, .1, 0], tap: [.12, .04, 0, 0], sel: [.26, .05, 0, 0], papel: [.7, .05, 0, 0], sello: [.5, .02, 0, 0], gana: [.6, 0, .2, 0], pierde: [.7, 0, .25, 0] },
-  load() { for (const n of ['banco', ...LOOPS]) this.raw[n] = fetch(n + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(() => null); },
+  load() { for (const n of ['banco', 'voces', ...LOOPS]) this.raw[n] = fetch(n + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(() => null); },
   init() {
     if (this.ctx) { if (this.ctx.state !== 'running') this.ctx.resume(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
     const c = this.ctx = new A(); this.out = c.createGain(); this.out.gain.value = this.on ? .95 : 0; const k = c.createDynamicsCompressor(); k.threshold.value = -14; k.ratio.value = 5; k.attack.value = .002; k.release.value = .22; this.out.connect(k); k.connect(c.destination);
     const n = c.sampleRate * 1.9 | 0, ir = c.createBuffer(2, n, c.sampleRate); for (let q = 0; q < 2; q++) { const d = ir.getChannelData(q); let y = 0; for (let i = 0; i < n; i++) { const t = i / c.sampleRate, a = clamp(.55 - t * .28, .06, .6); y += a * ((Math.random() * 2 - 1) - y); d[i] = y * Math.exp(-t * 3.1) * Math.min(1, t * 26) * .5; } for (const [t, g] of [[.11, .5], [.19, .38], [.33, .28], [.52, .18]]) { const s = (t + q * .013) * c.sampleRate | 0; for (let i = 0; i < 300; i++) d[s + i] += (Math.random() * 2 - 1) * g * Math.exp(-i / 70); } }
     this.rev = c.createConvolver(); this.rev.buffer = ir; const rg = c.createGain(); rg.gain.value = .8; this.rev.connect(rg); rg.connect(this.out);
-    for (const n in this.raw) this.raw[n].then(b => b && new Promise((ok, no) => { const p = c.decodeAudioData(b, ok, no); p && p.catch && p.catch(no); })).then(b => { if (b) { this.buf[n] = b; if (n === 'banco') this.align(b); } }).catch(() => { });
+    for (const n in this.raw) this.raw[n].then(b => b && new Promise((ok, no) => { const p = c.decodeAudioData(b, ok, no); p && p.catch && p.catch(no); })).then(b => { if (b) { this.buf[n] = b; if (n === 'banco') this.align(b); if (n === 'voces' && typeof VOCES !== 'undefined') { const d = b.getChannelData(0), r = b.sampleRate; for (const w in VOCES) for (const k in VOCES[w]) VOCES[w][k] = VOCES[w][k].map(([t, len]) => { let i = Math.max(0, (t - .08) * r | 0); const e = Math.min(d.length, (t + .2) * r | 0); while (i < e && Math.abs(d[i]) < .012) i++; return [i / r + .02, len]; }); } } }).catch(() => { });
   },
   align(b) { const d = b.getChannelData(0), r = b.sampleRate; for (const k in BANCO) this.off[k] = BANCO[k].map(([t, len]) => { let i = Math.max(0, (t - .07) * r | 0); const e = Math.min(d.length, (t + .16) * r | 0); let pk = 0; for (let j = i; j < e; j++) pk = Math.max(pk, Math.abs(d[j])); while (i < e && Math.abs(d[i]) < pk * .03) i++; return [Math.max(0, i / r - .002), len]; }); },
   set(v) { this.on = v; store.set('snd', v); this.init(); if (this.ctx) this.out.gain.setTargetAtTime(v ? .95 : 0, this.ctx.currentTime, .05); },
@@ -82,8 +82,9 @@ const Snd = {
   },
   vozG: null,
   guardia(f, tipo) { // los guardias hablan con otra voz, más grave, solo si están cerca de la cámara
-    if (!this.on || !('speechSynthesis' in window)) return; const [d] = this.place(f.x, f.z); if (d > 24) return;
-    const now = performance.now(); if (now - (this.tG || 0) < (tipo === 'hey' ? 1500 : 5000)) return; if (tipo !== 'hey' && speechSynthesis.speaking) return; this.tG = now;
+    if (!this.on) return; const [d] = this.place(f.x, f.z); if (d > 24) return;
+    const now = performance.now(); if (now - (this.tG || 0) < (tipo === 'hey' ? 1500 : 5000)) return; this.tG = now;
+    if (this.clip(f.kind === 'oficial' ? 'oficial' : 'soldado', tipo, f.x, f.z, .95)) return; if (!('speechSynthesis' in window) || (tipo !== 'hey' && speechSynthesis.speaking)) return;
     if (!this.vozG) { const vs = speechSynthesis.getVoices().filter(v => /^es/i.test(v.lang)); this.vozG = vs.find(v => v !== this.voces() && /-ES/i.test(v.lang)) || vs.find(v => v !== this.voces()) || this.voces(); }
     const v = this.vozG; if (!v) return; const L0 = GUARDIA[tipo], u = new SpeechSynthesisUtterance(L0[Math.random() * L0.length | 0]); u.voice = v; u.lang = v.lang; u.pitch = f.kind === 'oficial' ? .6 : .72; u.rate = tipo === 'hey' ? 1.2 : .98; u.volume = clamp(1.1 - d / 26, .3, 1);
     if (tipo === 'hey') speechSynthesis.cancel(); speechSynthesis.speak(u);
@@ -102,7 +103,15 @@ const Snd = {
     else M.next = Math.max(M.next, T);
     if (k < 0 && M.g.gain.value < .002) { M.o.forEach(o => o.stop()); M.g.disconnect(); this.mus = null; }
   },
+  clip(who, tipo, x, z, vol = 1) { // frase grabada desde voces.mp3; devuelve false si no hay
+    const c = this.ctx, b = this.buf.voces, L0 = typeof VOCES !== 'undefined' && VOCES[who] && VOCES[who][tipo]; if (!c || !b || !L0 || !this.on) return false;
+    const k = who + tipo; let i = Math.random() * L0.length | 0; if (L0.length > 1 && i === this.last[k]) i = (i + 1) % L0.length; this.last[k] = i; const [t, len] = L0[i];
+    const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; g.gain.value = vol; s.connect(g); let o = g;
+    if (x !== undefined) { const [d, p] = this.place(x, z); g.gain.value = vol * clamp(1.15 - d / 26, .15, 1); if (c.createStereoPanner) { const pn = c.createStereoPanner(); pn.pan.value = p; g.connect(pn); o = pn; } const w = c.createGain(); w.gain.value = .25; g.connect(w); w.connect(this.rev); }
+    o.connect(this.out); s.start(0, Math.max(0, t - .02), len + .1); return s;
+  },
   hablar(id, tipo) {
+    if (this.cur) { try { this.cur.stop(); } catch { } } const s = this.clip(id, tipo, undefined, undefined, 1.1); if (s) { this.cur = s; return; }
     const L = FRASES[tipo] || FRASES.ok; this.habla(L[Math.random() * L.length | 0], TONO[id] || 1);
   },
   bed(n, vol, pan = 0, tau = .4) { // enciende, mueve o apaga un ambiente

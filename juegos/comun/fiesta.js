@@ -155,7 +155,7 @@ const conChat=s=>!!s&&s.set?.ch!==0&&(['reveal','scores','end'].includes(s.ph)||
 const charla=creaCharla({h,bicho,feo,clean,nota,barra:reac,permite:()=>conChat(st),veta:t=>JUEGO.veta?.(t),quien:id=>{const p=st?.pl.find(q=>q.id===id),e=st?.esp?.find(q=>q.id===id);return p||(e?{n:e.n,a:(id.charCodeAt(0)+id.charCodeAt(1))&7}:null)},
  envia:t=>{if(!net||!charla.pasa(me.pid,t))return false;charla.recibe(me.pid,t);net.fx(t,me.pid);return true}});
 const FR_BOT=['¡Jajaja!','¡Nooo!','¡Lo sabía!','¡Qué buena!'],botHabla=(j,p)=>{const x=Math.random()<.22&&conChat(j.S)?FR_BOT[rnd(4)]:rnd(5);if(typeof x==='string')charla.recibe(p.id,x);else lanza(x,p.id);j.net.fx(x,p.id)};
-function llega(i,s){if(typeof i==='string'&&typeof s==='string'&&i[0]==='z'&&!game)try{resp.z=dez(s)}catch(e){}}
+function llega(i,s){if(typeof i!=='string'||typeof s!=='string')return;if(i[0]==='z'){if(!game)try{resp.z=dez(s)}catch(e){}}else JUEGO.llega?.(i,s)}
 function recibe(s){if(!s||!Array.isArray(s.pl)||typeof s.ph!=='string')return;if(s.out?.includes(me.pid)){cierra();me.pid=uid();me.ac=0;store(SS,'gb_pid',me.pid);inicio('El anfitrión te sacó de la sala.');return}const g=s.gen||0;if(st&&g<st.gen)return;if(!st||g!==st.gen)off=Infinity;off=Math.min(off,Date.now()-s.now);ultimo=Date.now();st=s;render()}
 /* Relevo: si el anfitrión desaparece, el primer jugador conectado de la lista toma el control */
 function vigila(){if(game||!net?.listo||!st||promo)return;const q=Date.now()-ultimo;const lob=st.ph==='lobby',lim=lob?45000:net.perdido()?7500:13000;aviso(q>9000?lob?'El anfitrión salió un momento. Esperando que vuelva…':'Se fue el anfitrión. Buscando quién sigue…':'');if(q>9000&&Date.now()-(net.corte||0)>9000){net.corte=Date.now();net.cae()}if(q<lim||!resp.z)return;

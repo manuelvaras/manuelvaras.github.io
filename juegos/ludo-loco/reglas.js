@@ -10,6 +10,16 @@ const POD=[
  {n:'Rayo',c:[6,6],d:'Manda una ficha rival de vuelta a su casa.',p:'¿Qué ficha rival recibe el rayo?'},
  {n:'Cáscaras',c:[1,2],d:'Deja 3 cáscaras de plátano detrás de tu ficha. Quien pise una resbala 5 atrás.',p:'¿Detrás de qué ficha tuya las dejas?'},
  {n:'Turbo',c:[1,6],d:'Tu próximo tiro vale el doble.'}];
+/* Casillas sorpresa: w es cuántas papeletas tiene cada una en el sorteo; b marca las bromas */
+const SOR=[
+ {n:'Regalo',w:3,d:'Trae un poder al azar.'},
+ {n:'Trampolín',w:2,d:'La ficha salta 4 casillas adelante.'},
+ {n:'Otro tiro',w:2,d:'Se tira de nuevo.'},
+ {n:'Escudo gratis',w:1,d:'La ficha queda protegida por dos vueltas.'},
+ {n:'Guante de resorte',w:2,b:1,d:'¡Paf! La ficha retrocede 4 casillas.'},
+ {n:'Mareo',w:1,b:1,d:'La ficha cambia de lugar con una rival al azar.'},
+ {n:'Mono ladrón',w:1,b:1,d:'Un mono se lleva un poder.'},
+ {n:'¡A bailar!',w:1,b:1,d:'No pasa nada, pero todos bailan.'}],BRINCO=4;
 const MANO=3,VUELO=10,SOPLO=6,RESBALON=5;
 const combo=(a,b)=>POD.findIndex(p=>p.c[0]===Math.min(a,b)&&p.c[1]===Math.max(a,b));
 /* Medidas del recorrido: A casillas por brazo, T en total, M es la meta */
@@ -47,14 +57,14 @@ function blancos(S,id,x,f){const o=[],{M}=med(S);id=dueno(S,id);const mias=ok=>S
  else if(x===5)riv((pr,i,q)=>libre(pr,i,q)&&!segura(S,celda(S,q,pr)));
  else if(x===6)mias(pr=>enPista(S,pr)&&cascaras(S,id,pr).length>0);
  return o}
-const cascaras=(S,id,pr)=>{const{T}=med(S),o=[];for(let k=1;k<4;k++){const c=(celda(S,id,pr)-k+T)%T;if(!segura(S,c)&&!S.tr.some(t=>t[0]===c))o.push(c)}return o};
+const cascaras=(S,id,pr)=>{const{T}=med(S),o=[];for(let k=1;k<4;k++){const c=(celda(S,id,pr)-k+T)%T;if(!segura(S,c)&&!S.tr.some(t=>t[0]===c)&&!S.so?.includes(c))o.push(c)}return o};
 const avance=(S,id)=>{const{M}=med(S);return Math.round(100*S.t[id].reduce((a,p)=>a+Math.max(0,p),0)/(M*S.t[id].length))};
 /* Cuántos rivales podrían alcanzar esa posición con un tiro */
 function peligro(S,id,pr){if(!enPista(S,pr))return 0;const{T}=med(S),c=celda(S,id,pr);if(segura(S,c))return 0;let n=0;for(const q of vivos(S))if(q!==id&&!aliado(S,id,q))for(const x of S.t[q])if(enPista(S,x)){const d=(c-celda(S,q,x)+T)%T;if(d>0&&d<7&&x+d<=T-2)n++}return n}
 
 /* ───────── Bots ───────── */
 function pesa(S,id,m){const pr=S.t[id][m.f],{T,M}=med(S);let v=(m.a-Math.max(0,pr))*.8;if(pr<0)v+=38;if(m.a===M)v+=45;if(pr<=T-2&&m.a>T-2)v+=26;
- for(const[q,f]of presas(S,id,m.a))v+=40+S.t[q][f]*.6;const c=enPista(S,m.a)&&celda(S,id,m.a);if(c!==false){if(segura(S,c))v+=12;if(S.tr.some(t=>t[0]===c&&t[1]!==id&&!aliado(S,id,t[1]))&&!cubierta(S,id,m.f))v-=22}
+ for(const[q,f]of presas(S,id,m.a))v+=40+S.t[q][f]*.6;const c=enPista(S,m.a)&&celda(S,id,m.a);if(c!==false){if(segura(S,c))v+=12;if(S.so?.includes(c))v+=7;if(S.tr.some(t=>t[0]===c&&t[1]!==id&&!aliado(S,id,t[1]))&&!cubierta(S,id,m.f))v-=22}
  if(!cubierta(S,id,m.f))v+=(peligro(S,id,pr)-peligro(S,id,m.a))*(8+Math.max(0,pr)*.25);return v}
 function botMueve(S,id,niv){const J=jugadas(S,id);if(!J.length)return null;if(Math.random()<[.55,.15,0][niv])return J[Math.floor(Math.random()*J.length)];return J.map(m=>[pesa(S,id,m),m]).sort((a,b)=>b[0]-a[0])[0][1]}
 /* Elige si conviene usar un poder ahora: devuelve {x,f,q,g} o null */
@@ -82,7 +92,9 @@ class Ludo extends Anfitrion{
   const as={},t={},po={},lib=POD.map((_,i)=>i).filter(i=>S.set.p[i]);
   J.forEach((id,i)=>{as[id]=n===2?i*2:i;t[id]=Array.from({length:S.set.f},(_,f)=>S.set.ini&&!f?0:-1);po[id]=S.set.reg&&lib.length?[lib[rnd(lib.length)]]:[]});
   this.esp=Date.now()+1500;
-  this.fase('juego',0,{N,L:N>6?5:6,eq,as,t,po,or:J,tu:-1,es:{},fr:{},tr:[],ev:[],en:0,sq:0,fn:S.set.lim?Date.now()+S.set.lim*6e4:0,d:null,us:[0,0],x2:0,tp:'tira'});this.sigue();this.pub(1)}
+  this.fase('juego',0,{N,L:N>6?5:6,so:null,eq,as,t,po,or:J,tu:-1,es:{},fr:{},tr:[],ev:[],en:0,sq:0,fn:S.set.lim?Date.now()+S.set.lim*6e4:0,d:null,us:[0,0],x2:0,tp:'tira'});if(S.set.so){const Q=this.S;Q.so=[];for(let a=0;a<N;a++)Q.so.push(this.hueco(a))}this.sigue();this.pub(1)}
+ /* Casilla libre para una sorpresa, en un brazo o en todo el recorrido */
+ hueco(a){const S=this.S,{A,T}=med(S),oc=new Set([...S.so,...S.tr.map(t=>t[0])]);for(const q of S.or)for(const p of S.t[q])if(enPista(S,p))oc.add(celda(S,q,p));const L=[];for(let c=a==null?0:a*A;c<(a==null?T:(a+1)*A);c++)if(!segura(S,c)&&!oc.has(c))L.push(c);return L[rnd(L.length)]}
  ev(o,ms){const S=this.S;S.ev=[...S.ev,{i:++S.en,...o}].slice(-26);this.esp=Math.max(Date.now(),this.esp||0)+ms}
  /* Nuevo punto de decisión: se reinicia el reloj del jugador y el tiempo de "pensar" de los bots */
  decide(tp){const S=this.S;this.esp=Math.max(Date.now(),this.esp||0);S.tp=tp;S.sq++;S.dl=this.esp+S.set.t*1000;this.pi=this.esp+150+rnd(450)}
@@ -98,9 +110,17 @@ class Ludo extends Anfitrion{
  casa(id,q,f){const S=this.S;S.t[q][f]=-1;delete S.es[q+':'+f];this.ev({t:'come',p:id,q,f},1200);this.cuenta(id,'c');this.cuenta(q,'r');
   const V=this.jug(q),A=this.jug(id);if(V?.b&&Math.random()<.65)this.gesto(V,[1,5,6][rnd(3)],id);if(A?.b&&Math.random()<.4)this.gesto(A,[0,8,9][rnd(3)])}
  gesto(p,g,a){const T=this.esp-Date.now()+300;setTimeout(()=>{if(game!==this)return;const x=g+10*(a?this.S.pl.findIndex(q=>q.id===a)+1:0);lanza(x,p.id);this.net.fx(x,p.id)},Math.max(0,T))}
- aterriza(yo,f,id=yo){const S=this.S,o=id===yo?{}:{o:id},pr=S.t[id][f],{M}=med(S);if(pr===M){S.ex=1;this.ev({t:'meta',p:yo,f,...o},1000);return}if(!enPista(S,pr))return;
+ aterriza(yo,f,id=yo,sinCaja=0){const S=this.S,o=id===yo?{}:{o:id},pr=S.t[id][f],{M}=med(S);if(pr===M){S.ex=1;this.ev({t:'meta',p:yo,f,...o},1000);return}if(!enPista(S,pr))return;
   const c=celda(S,id,pr),k=S.tr.findIndex(t=>t[0]===c&&t[1]!==id&&!aliado(S,id,t[1]));if(k>=0&&!cubierta(S,id,f)){const de=pr,a=Math.max(0,pr-RESBALON);this.cuenta(S.tr[k][1],'k');S.tr.splice(k,1);S.t[id][f]=a;this.ev({t:'resbala',p:yo,f,de,a,...o},1100);return}
-  for(const[q,g]of presas(S,id,pr)){S.ex=1;this.casa(yo,q,g)}}
+  for(const[q,g]of presas(S,id,pr)){S.ex=1;this.casa(yo,q,g)}
+  if(!sinCaja&&S.so?.includes(c))this.sorpresa(yo,f,id,c)}
+ sorpresa(yo,f,id,c){const S=this.S,o=id===yo?{}:{o:id},{M}=med(S),lib=POD.map((_,i)=>i).filter(i=>S.set.p[i]),riv=blancos(S,yo,2,f).filter(([q])=>q!==id);
+  let k=shuf(SOR.flatMap((s,i)=>Array(s.w).fill(i)))[0],x;if(k===0&&(!lib.length||S.po[yo].length>=MANO))k=2;if(k===5&&!riv.length||k===6&&!S.po[yo].length)k=7;if(k===4&&S.t[id][f]===0)k=7;
+  if(k===0)S.po[yo].push(x=lib[rnd(lib.length)]);if(k===6)x=S.po[yo].splice(rnd(S.po[yo].length),1)[0];if(k===2)S.ex=1;if(k===3)S.es[id+':'+f]=2;
+  const n=this.hueco();S.so=S.so.filter(z=>z!==c);if(n!=null)S.so.push(n);this.cuenta(yo,'j');this.ev({t:'caja',p:yo,f,k,x,c,...o},2100);const de=S.t[id][f];
+  if(k===1){const a=Math.min(M,de+BRINCO);S.t[id][f]=a;this.ev({t:'vuela',p:yo,f,de,a,...o},1150);this.aterriza(yo,f,id,1)}
+  if(k===4){const a=Math.max(0,de-BRINCO);S.t[id][f]=a;this.ev({t:'vuelve',p:id,f,de,a},600)}
+  if(k===5){const[q,g]=riv[rnd(riv.length)],a=desde(S,id,celda(S,q,S.t[q][g])),b=desde(S,q,celda(S,id,de));S.t[id][f]=a;S.t[q][g]=b;this.ev({t:'cambia',p:yo,o:id,f,a,q,g,b},1050)}}
  mueve(id,i,f){const S=this.S,o=dueno(S,id),de=S.t[o][f],a=destino(S,o,f,i);S.us[i]=1;S.t[o][f]=a;this.ev({t:'mueve',p:id,f,de,a,...(o===id?{}:{o})},de<0?520:(a-de)*100+150);this.aterriza(id,f,o);this.cuentaS();
   if(gano(S,id)||!jugadas(S,dueno(S,id)).length)this.cierra(id);else this.decide('mueve')}
  poder(id,o){const S=this.S,{x,f,q,g}=o,D=dueno(S,id),k=S.po[id].indexOf(x);if(k<0||S.up||S.tp!=='tira'||S.x2)return false;const en=(L,a,b)=>L.some(z=>z[0]===a&&z[1]===b);
@@ -117,7 +137,7 @@ class Ludo extends Anfitrion{
   this.cuentaS();if(gano(S,id))this.final();else this.decide('tira');return true}
  cuentaS(){for(const p of this.S.pl)if(this.S.t[p.id])p.s=avance(this.S,p.id)}
  final(){this.cuentaS();this.S.fz=1;this.S.dl=0}
- premios(){return[['Terror del tablero','se comió más fichas','c'],['Hechicero','usó más poderes','w'],['Imán de desgracias','volvió más veces a casa','r'],['Rey del plátano','hizo resbalar a más rivales','k']].map(([a,b,c])=>[a,b,this.mejores(c)]).filter(a=>a[2].length)}
+ premios(){return[['Terror del tablero','se comió más fichas','c'],['Hechicero','usó más poderes','w'],['Imán de desgracias','volvió más veces a casa','r'],['Curioso','abrió más sorpresas','j'],['Rey del plátano','hizo resbalar a más rivales','k']].map(([a,b,c])=>[a,b,this.mejores(c)]).filter(a=>a[2].length)}
  paso({now,val}){const S=this.S;if(now<(this.esp||0))return 0;if(S.fz)return this.fase('end',0,{aw:this.premios(),fz:0,eq:S.eq});
   const id=S.or[S.tu],p=this.jug(id);if(!p||p.fu){this.sigue();return 1}
   const v=p.b?null:val(id),D=dueno(S,id),solo=S.tp==='mueve'&&jugadas(S,D),auto=p.b||!p.on||p.af,niv=p.b?S.set.b:1;

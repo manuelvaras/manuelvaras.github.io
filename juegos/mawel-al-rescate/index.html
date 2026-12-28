@@ -40,7 +40,7 @@ button:focus-visible{outline:3px solid var(--papel);outline-offset:2px}
 #cruz .base{fill:#352e70}#cruz .brazo{fill:transparent}#cruz .on .brazo{fill:var(--tur)}#cruz .fl{fill:var(--papel)}
 #pad svg{width:28px;height:28px;fill:var(--papel);pointer-events:none}
 @media(pointer:coarse){#pad{display:flex}}
-@media(pointer:coarse) and (orientation:landscape){#pad{position:absolute;inset:auto 0 0;background:none;z-index:2;pointer-events:none}#pad button,#cruz{pointer-events:auto;opacity:.78}#cruz{width:min(150px,40vh)}}
+@media(pointer:coarse) and (orientation:landscape){#pad{position:absolute;inset:auto 0 0;background:none;z-index:2;pointer-events:none}#pad button,#cruz{pointer-events:auto;opacity:.6}#pad button:active{opacity:.85}#cruz{width:min(130px,33vh)}#pad .col{flex-direction:row;align-items:center}#pad{align-items:flex-end;padding-top:0;padding-bottom:max(6px,calc(env(safe-area-inset-bottom) - 4px))}#pad>div{align-items:flex-end}}
 .panel{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:20px 16px 26px;text-align:center;overflow:auto;gap:12px}
 .panel{touch-action:pan-y}.panel[hidden]{display:none}
 .panel.mid{justify-content:safe center;background:rgba(20,16,52,.8)}
@@ -768,7 +768,7 @@ const Bo=(x,y,w,h,f,r=0)=>{B(x,y,w,h,f,r);c.strokeStyle=OUT;c.lineWidth=1.8;c.st
 const rnd=n=>{const v=Math.sin(n*127.1+11.7)*43758.5453;return v-Math.floor(v)};
 const glow=(x,y,r,col)=>{c.save();c.translate(x,y);O(0,0,r,r,rg(0,0,r,`rgba(${col},.5)`,`rgba(${col},.16)`,`rgba(${col},0)`));c.restore()};
 function star(x,y,r,f,n=4,k=.38){c.fillStyle=f;c.beginPath();for(let i=0;i<n*2;i++){const a=i/n*Math.PI-Math.PI/2,q=i%2?r*k:r;c.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}c.closePath();c.fill()}
-function size(){const r=cv.getBoundingClientRect(),d=Math.min(calidad,devicePixelRatio||1);cv.width=Math.max(1,r.width*d);cv.height=Math.max(1,r.height*d);V.s=Math.max(cv.height/(ROWS*S),Math.min(cv.width/(13*S),cv.height/(11*S)));V.w=cv.width/V.s;V.h=cv.height/V.s;V.d=d;V.x=matchMedia('(pointer:coarse) and (orientation:landscape)').matches?84*d/V.s:0;chunks.clear();sky=null}
+function size(){const r=cv.getBoundingClientRect(),d=Math.min(calidad,devicePixelRatio||1);cv.width=Math.max(1,r.width*d);cv.height=Math.max(1,r.height*d);const ac=matchMedia('(pointer:coarse) and (orientation:landscape)').matches;V.s=Math.max(cv.height/(ROWS*S),Math.min(cv.width/(13*S),cv.height/((ac?12.6:11)*S)));V.w=cv.width/V.s;V.h=cv.height/V.s;V.d=d;V.x=ac?84*d/V.s:0;V.k=ac?.63:.67;chunks.clear();sky=null}
 const chunks=new Map();const franjas={};let strips=null,stripL=-1,sky=null,lamp=null;
 const off=(w,h,s,f)=>{const m=document.createElement('canvas');m.width=Math.ceil(w*s);m.height=Math.ceil(h*s);const o=c;c=m.getContext('2d');c.scale(s,s);f();c=o;return m};
 new ResizeObserver(size).observe(cv);
@@ -1213,9 +1213,9 @@ function luces(){ // oscuridad con focos de luz en la mina y el observatorio
  c.fillStyle=(()=>{const r=Math.round(Math.hypot(V.w,V.h)*.56),k='v'+r+V.w;let g=memo.get(k);if(!g){g=c.createRadialGradient(V.w/2,V.h/2,r*.55,V.w/2,V.h/2,r);g.addColorStop(0,'rgba(20,8,40,0)');g.addColorStop(1,'rgba(20,8,40,.38)');memo.set(k,g)}return g})();c.fillRect(0,0,V.w,V.h)}
 const borde=()=>L.in===2?[L.as*S,L.w*S]:L.in?[L.cs*S,(L.cs+32)*S]:[0,L.main*S];
 function camara(){const p=P,[mnX,fin]=borde(),mxX=Math.max(mnX,fin-V.w),mxY=Math.max(0,ROWS*S-V.h+V.x);let tx,ty;
- if(mode==='ini'){tx=(t*.6)%2600;ty=1e4}else{cam.lk=(cam.lk||0)+(p.f*V.w*(Math.abs(p.vx)>5?.17:.09)-(cam.lk||0))*.045;tx=p.x+10-V.w/2+cam.lk;
+ if(mode==='ini'){tx=(t*.6)%2600;ty=1e4}else{cam.lk=(cam.lk||0)+(p.f*V.w*(Math.abs(p.vx)>5?.2:.14)-(cam.lk||0))*.045;tx=p.x+10-V.w/2+cam.lk;
   // en vertical solo sigue al pisar suelo o al acercarse al borde, para que los saltos no mareen
-  const y=p.y-cam.y;if(p.gr||p.on||p.na||cam.cut||cam.ty===undefined)cam.ty=p.y-V.h*.52;else if(y<V.h*.2||y>V.h*.66)cam.ty=p.y-V.h*(y<V.h*.2?.3:.6);ty=cam.ty}
+  const y=p.y-cam.y;if(p.gr||p.on||p.na||cam.cut||cam.ty===undefined)cam.ty=p.y-V.h*V.k;else if(y<V.h*.2||y>V.h*.78)cam.ty=p.y-V.h*(y<V.h*.2?.32:.7);ty=cam.ty}
  tx=Math.max(mnX,Math.min(mxX,tx));ty=Math.max(0,Math.min(mxY,ty));if(cam.cut){cam.x=cam._x=tx;cam.y=cam._y=ty;cam.cut=0}
  cam.x+=(tx-cam.x)*.12;cam.y+=(ty-cam.y)*.1}
 const moviles=()=>[cam,P,boss,...L.foes,...L.mov,...shots,...embers].filter(Boolean);

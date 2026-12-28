@@ -20,6 +20,8 @@ const SOR=[
  {n:'Mareo',w:1,b:1,d:'La ficha cambia de lugar con una rival al azar.'},
  {n:'Mono ladrón',w:1,b:1,d:'Un mono se lleva un poder.'},
  {n:'¡A bailar!',w:1,b:1,d:'No pasa nada, pero todos bailan.'}],BRINCO=4;
+/* Ritmo rápido: cuánto duran las animaciones respecto del normal */
+const RAPIDO=.55;
 const MANO=3,VUELO=10,SOPLO=6,RESBALON=5;
 const combo=(a,b)=>POD.findIndex(p=>p.c[0]===Math.min(a,b)&&p.c[1]===Math.max(a,b));
 /* Medidas del recorrido: A casillas por brazo, T en total, M es la meta */
@@ -95,14 +97,14 @@ class Ludo extends Anfitrion{
   this.fase('juego',0,{N,L:N>6?5:6,so:null,eq,as,t,po,or:J,tu:-1,es:{},fr:{},tr:[],ev:[],en:0,sq:0,fn:S.set.lim?Date.now()+S.set.lim*6e4:0,d:null,us:[0,0],x2:0,tp:'tira'});if(S.set.so){const Q=this.S;Q.so=[];for(let a=0;a<N;a++)Q.so.push(this.hueco(a))}this.sigue();this.pub(1)}
  /* Casilla libre para una sorpresa, en un brazo o en todo el recorrido */
  hueco(a){const S=this.S,{A,T}=med(S),oc=new Set([...S.so,...S.tr.map(t=>t[0])]);for(const q of S.or)for(const p of S.t[q])if(enPista(S,p))oc.add(celda(S,q,p));const L=[];for(let c=a==null?0:a*A;c<(a==null?T:(a+1)*A);c++)if(!segura(S,c)&&!oc.has(c))L.push(c);return L[rnd(L.length)]}
- ev(o,ms){const S=this.S;S.ev=[...S.ev,{i:++S.en,...o}].slice(-26);this.esp=Math.max(Date.now(),this.esp||0)+ms}
+ ev(o,ms){const S=this.S;S.ev=[...S.ev,{i:++S.en,...o}].slice(-26);this.esp=Math.max(Date.now(),this.esp||0)+ms*(S.set.vel?RAPIDO:1)}
  /* Nuevo punto de decisión: se reinicia el reloj del jugador y el tiempo de "pensar" de los bots */
- decide(tp){const S=this.S;this.esp=Math.max(Date.now(),this.esp||0);S.tp=tp;S.sq++;S.dl=this.esp+S.set.t*1000;this.pi=this.esp+150+rnd(450)}
+ decide(tp){const S=this.S;this.esp=Math.max(Date.now(),this.esp||0);S.tp=tp;S.sq++;S.dl=this.esp+S.set.t*1000;this.pi=this.esp+(150+rnd(450))*(S.set.vel?RAPIDO:1)}
  sigue(){const S=this.S;if(S.fn&&Date.now()>S.fn){this.ev({t:'tiempo'},1200);return this.final()}for(let v=0;v<40;v++){S.tu=(S.tu+1)%S.or.length;const id=S.or[S.tu];if(this.jug(id)?.fu||!this.jug(id))continue;
    for(let f=0;f<S.t[id].length;f++){const k=id+':'+f;if(S.es[k]&&--S.es[k]<=0)delete S.es[k]}
    if(S.fr[id]){delete S.fr[id];this.ev({t:'salta',p:id},1200);continue}break}
   S.d=null;S.us=[0,0];S.x2=0;S.re=0;S.ex=0;S.up=0;this.decide('tira')}
- tira(id){const S=this.S,a=1+rnd(6),b=1+rnd(6),x=combo(a,b);let g=-1;if(x>=0&&S.set.p[x]){if(S.po[id].length<MANO){S.po[id].push(x);g=x;this.cuenta(id,'g')}else g=-2}
+ tira(id){const S=this.S,[a,b]=this.fijos?.shift()||[1+rnd(6),1+rnd(6)],x=combo(a,b);let g=-1;if(x>=0&&S.set.p[x]){if(S.po[id].length<MANO){S.po[id].push(x);g=x;this.cuenta(id,'g')}else g=-2}
   S.d=[a,b];S.us=[0,0];S.x2=S.x2===1?2:0;if(a===b&&S.set.dob)S.ex=1;this.ev({t:'tira',p:id,d:[a,b],g,x2:S.x2},g>=0?2250:1250);
   if(!jugadas(S,dueno(S,id)).length){this.ev({t:'nada',p:id},900);this.cierra(id)}else this.decide('mueve')}
  /* Terminó el tiro: con dobles, al comer o al llegar a la meta se tira de nuevo (hasta 2 veces) */
@@ -145,8 +147,25 @@ class Ludo extends Anfitrion{
    if(v.a==='tira'&&S.tp==='tira'){this.tira(id);return 1}
    if(v.a==='mueve'&&S.tp==='mueve'&&solo.some(m=>m.a===destino(S,D,v.f,v.i))&&(v.i===0||v.i===1)&&destino(S,D,v.f,v.i)!=null){this.mueve(id,v.i,v.f);return 1}
    if(v.a==='poder'&&this.poder(id,v))return 1}
-  if(solo&&solo.length===1&&now>this.esp+250){this.mueve(id,solo[0].i,solo[0].f);return 1}
-  const tarde=now>S.dl+400;if(!(auto?now>(this.pi||0):tarde))return 0;
+  if(solo&&solo.length===1&&!this.tuto&&now>this.esp+250){this.mueve(id,solo[0].i,solo[0].f);return 1}
+  const tarde=!this.tuto&&now>S.dl+400;if(!(auto?now>(this.pi||0):tarde))return 0;
   if(!auto){p.mi=(p.mi||0)+1;if(p.mi>1)p.af=1}
   if(S.tp==='tira'){const o=auto&&!S.up&&!S.x2?botPoder(S,id,niv):null;if(!o||!this.poder(id,o))this.tira(id)}else{const m=botMueve(S,D,niv);this.mueve(id,m.i,m.f)}return 1}
+}
+
+/* ───────── Tutorial: una partida corta con dados arreglados y un rival que espera ───────── */
+class Tutorial extends Ludo{
+ get tuto(){return 1}
+ inicia(){this.et=0;this.fijos=[];super.inicia()}
+ yoT(){return this.yo}rival(){return this.S.or.find(i=>i!==this.yo)}
+ /* Siempre le toca a quien aprende */
+ sigue(){const S=this.S;if(!this.et){S.t[this.yo]=[3,-1];S.t[this.rival()]=[10,-1]}S.tu=(S.or.indexOf(this.yo)+S.or.length-1)%S.or.length;super.sigue()}
+ decide(tp){const S=this.S;if(tp==='tira'){this.et++;const y=this.yo,r=this.rival();this.meta_=null;
+   if(this.et===1)this.fijos=[[6,3]];
+   if(this.et===2){let ok=0;const L=S.t[y].map((p,f)=>[p,f]).sort((a,b)=>b[0]-a[0]);for(const[p,f]of L){for(const d of[4,5,3]){const c=celda(S,y,p+d),q=desde(S,r,c);if(enPista(S,p+d)&&!segura(S,c)&&q!=null){S.t[r]=[q,-1];this.fijos=[[d,d===3?4:3]];this.meta_=[0,f];ok=1;break}}if(ok)break}}
+   if(this.et===3)this.fijos=[[6,6]];
+   if(this.et===4&&S.po[y].includes(5)){for(let q=20;q<med(S).T-2;q++){const c=celda(S,r,q);if(!segura(S,c)&&!S.t[y].some(p=>enPista(S,p)&&celda(S,y,p)===c)){S.t[r]=[q,-1];break}}}
+  }super.decide(tp);S.dl=0}
+ mueve(id,i,f){this.meta_=null;super.mueve(id,i,f)}
+ paso(a){return this.et>4||this.S.fz?0:super.paso({...a,now:Math.min(a.now,Date.now())})}
 }

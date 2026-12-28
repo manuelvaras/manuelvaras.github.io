@@ -75,7 +75,7 @@ function creaEscena(o){
 
  /* ── Reloj de animaciones: si la pestaña se duerme, igual terminan ── */
  let vivo=true;const tws=new Set(),ahora=()=>performance.now();
- function tw(ms,f,t=0){return new Promise(ok=>{const q={i:ahora()+t,ms,f,ok,z:0,fin(){if(q.z)return;q.z=1;tws.delete(q);f(1);ok()}};tws.add(q);setTimeout(q.fin,ms+t+400)})}
+ function tw(ms,f,t=0){ms*=o.vel||1;t*=o.vel||1;return new Promise(ok=>{const q={i:ahora()+t,ms,f,ok,z:0,fin(){if(q.z)return;q.z=1;tws.delete(q);f(1);ok()}};tws.add(q);setTimeout(q.fin,ms+t+400)})}
  const pausa=ms=>tw(ms,()=>{});
  /* ── Fichas ── */
  const mf=std('#ffffff',.26,.02,{vertexColors:true}),mAro=new T.MeshBasicMaterial({color:'#ffd21f',transparent:true,opacity:.9,depthWrite:false,toneMapped:false}),F={};

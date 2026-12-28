@@ -8,6 +8,12 @@ const FRASES = {
   atq: ['Sí, señor. Ahí voy.', 'Entendido. A la orden.', 'Como usted diga, señor.'],
   no: ['No, señor. No hay camino.', 'No puedo llegar, señor.']
 };
+const GUARDIA = {
+  huh: ['¿Quién anda ahí?', '¿Qué fue eso?', 'Voy a mirar.', '¿Hay alguien?'],
+  hey: ['¡Alto ahí!', '¡Intrusos!', '¡Alarma, alarma!', '¡Allí, disparen!'],
+  nada: ['Habrá sido el viento.', 'Nada. Falsa alarma.', 'Me estoy poniendo nervioso.', 'Bah, no es nada.'],
+  cuerpo: ['¡Un hombre caído!', '¡Han matado a uno de los nuestros!']
+};
 const TONO = { lince: 1.0, buho: .9, chispa: 1.15, soldado: .85, oficial: .8, piloto: 1.05 };
 const Snd = {
   on: store.get('snd') !== false, ctx: null, raw: {}, buf: {}, loop: {}, off: {}, last: {},
@@ -24,9 +30,9 @@ const Snd = {
   align(b) { const d = b.getChannelData(0), r = b.sampleRate; for (const k in BANCO) this.off[k] = BANCO[k].map(([t, len]) => { let i = Math.max(0, (t - .07) * r | 0); const e = Math.min(d.length, (t + .16) * r | 0); let pk = 0; for (let j = i; j < e; j++) pk = Math.max(pk, Math.abs(d[j])); while (i < e && Math.abs(d[i]) < pk * .03) i++; return [Math.max(0, i / r - .002), len]; }); },
   set(v) { this.on = v; store.set('snd', v); this.init(); if (this.ctx) this.out.gain.setTargetAtTime(v ? .95 : 0, this.ctx.currentTime, .05); },
   place(x, z) { const dx = x - view.x, dz = z - view.z, d = Math.hypot(dx, dz), side = dx * Math.cos(view.yaw) - dz * Math.sin(view.yaw); return [d, clamp(side / 20, -.85, .85)]; },
-  play(k, x, z, vol = 1) {
+  play(k, x, z, vol = 1, far = 1) {
     const c = this.ctx, L0 = this.off[k], m = this.mix[k]; if (!c || !this.on || !L0 || !m) return; let i = Math.random() * L0.length | 0; if (L0.length > 1 && i === this.last[k]) i = (i + 1) % L0.length; this.last[k] = i;
-    let g = m[0] * vol, pan = 0, f = 20000, wet = m[2]; if (x !== undefined && m[3]) { const [d, p] = this.place(x, z), r = d / m[3]; pan = p; g *= 1 / (1 + r * r * 5); f = 20000 / (1 + r * r * 9); wet *= 1 + r; if (g < .006) return; }
+    let g = m[0] * vol, pan = 0, f = 20000, wet = m[2]; if (x !== undefined && m[3]) { const [d, p] = this.place(x, z), r = d / (m[3] * far); pan = p; g *= 1 / (1 + r * r * 5); f = 20000 / (1 + r * r * 9); wet *= 1 + r; if (g < .006) return; }
     const s = c.createBufferSource(), G0 = c.createGain(), [t, len] = L0[i]; s.buffer = this.buf.banco; s.playbackRate.value = 1 + (Math.random() * 2 - 1) * m[1]; G0.gain.value = g; let n = s;
     if (f < 15000) { const q = c.createBiquadFilter(); q.type = 'lowpass'; q.frequency.value = f; n.connect(q); n = q; } n.connect(G0); let o = G0; if (pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; o.connect(p); o = p; } o.connect(this.out); if (wet) { const w = c.createGain(); w.gain.value = wet; G0.connect(w); w.connect(this.rev); }
     s.start(0, t, len + .04);
@@ -73,6 +79,28 @@ const Snd = {
     if (!this.on || !('speechSynthesis' in window)) return; const v = this.voces(); if (!v) return;
     const u = new SpeechSynthesisUtterance(frase); u.voice = v; u.lang = v.lang; u.pitch = tono; u.rate = 1.08; u.volume = .95;
     speechSynthesis.cancel(); speechSynthesis.speak(u);
+  },
+  vozG: null,
+  guardia(f, tipo) { // los guardias hablan con otra voz, más grave, solo si están cerca de la cámara
+    if (!this.on || !('speechSynthesis' in window)) return; const [d] = this.place(f.x, f.z); if (d > 24) return;
+    const now = performance.now(); if (now - (this.tG || 0) < (tipo === 'hey' ? 1500 : 5000)) return; if (tipo !== 'hey' && speechSynthesis.speaking) return; this.tG = now;
+    if (!this.vozG) { const vs = speechSynthesis.getVoices().filter(v => /^es/i.test(v.lang)); this.vozG = vs.find(v => v !== this.voces() && /-ES/i.test(v.lang)) || vs.find(v => v !== this.voces()) || this.voces(); }
+    const v = this.vozG; if (!v) return; const L0 = GUARDIA[tipo], u = new SpeechSynthesisUtterance(L0[Math.random() * L0.length | 0]); u.voice = v; u.lang = v.lang; u.pitch = f.kind === 'oficial' ? .6 : .72; u.rate = tipo === 'hey' ? 1.2 : .98; u.volume = clamp(1.1 - d / 26, .3, 1);
+    if (tipo === 'hey') speechSynthesis.cancel(); speechSynthesis.speak(u);
+  },
+  // Música de tensión: un colchón grave y un pulso que crecen con la sospecha y la alarma
+  mus: null,
+  musica(t, on) {
+    const c = this.ctx; if (!c) return; let M = this.mus;
+    if (!M) { if (!on) return; M = this.mus = { g: c.createGain(), f: c.createBiquadFilter(), o: [], next: c.currentTime + .1, n: 0 }; M.g.gain.value = 0; M.f.type = 'lowpass'; M.f.frequency.value = 400; M.f.Q.value = .7; M.f.connect(M.g); M.g.connect(this.out);
+      for (const [hz, ty, gv] of [[73.42, 'sawtooth', .22], [73.9, 'sawtooth', .18], [110, 'triangle', .3], [174.6, 'sine', .22], [220, 'sine', .1]]) { const o = c.createOscillator(), g = c.createGain(); o.type = ty; o.frequency.value = hz; g.gain.value = gv; o.connect(g); g.connect(M.f); o.start(); M.o.push(o); }
+      const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = .07; lg.gain.value = 120; l.connect(lg); lg.connect(M.f.frequency); l.start(); M.o.push(l); }
+    const T = c.currentTime, k = on && this.on ? t : -1; M.g.gain.setTargetAtTime(k < 0 ? 0 : .045 + .075 * k, T, k < 0 ? .8 : 1.2); M.f.frequency.setTargetAtTime(380 + 1400 * Math.max(0, k), T, 1);
+    if (k > .15) while (M.next < T + .3) { const at = M.next, o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(k > .9 ? 82 : 62, at); o.frequency.exponentialRampToValueAtTime(38, at + .18); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.16 * k, at + .01); g.gain.exponentialRampToValueAtTime(.001, at + .32); o.connect(g); g.connect(this.out); o.start(at); o.stop(at + .35);
+      if (k > .9 && M.n % 2) { const h = c.createOscillator(), hg = c.createGain(); h.type = 'square'; h.frequency.setValueAtTime(587, at); hg.gain.setValueAtTime(.018, at); hg.gain.exponentialRampToValueAtTime(.0005, at + .12); h.connect(hg); hg.connect(this.out); h.start(at); h.stop(at + .13); }
+      M.n++; M.next = at + (k > .9 ? .42 : lerp(1.25, .62, k)); }
+    else M.next = Math.max(M.next, T);
+    if (k < 0 && M.g.gain.value < .002) { M.o.forEach(o => o.stop()); M.g.disconnect(); this.mus = null; }
   },
   hablar(id, tipo) {
     const L = FRASES[tipo] || FRASES.ok; this.habla(L[Math.random() * L.length | 0], TONO[id] || 1);

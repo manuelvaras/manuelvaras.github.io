@@ -15,8 +15,9 @@ const matChar = (() => {
         else if(k==1){diffuseColor.rgb*=mix(.95,1.05,n2);gR=.5+.12*n2;}
         else if(k==2){float w=smoothstep(.52,.75,n1);diffuseColor.rgb*=mix(.82,1.18,n2)*(1.+.35*w);gR=mix(.42,.7,w);gN.xy=(vec2(n2,fb(gQ*46.+4.))-.5)*.5;}
         else {float w=smoothstep(.6,.85,n1);gMe=.75;gR=mix(.34,.55,n2);diffuseColor.rgb*=1.+.6*w;}
-        float up=smoothstep(.55,.95,vWN2.y+(n2-.5)*.7)*uSnow*(k==1?0.:.38);diffuseColor.rgb=mix(diffuseColor.rgb,uTop*.9,up);gR=mix(gR,.85,up);gMe*=1.-up;
-        if(k!=1){diffuseColor.rgb*=1.-.22*uWet;gR=mix(gR,.38,uWet*.7);}`)
+        float up=smoothstep(.38,.85,vWN2.y+(n2-.5)*.8)*uSnow*(k==1?.15:.85);up=max(up,step(.93,n2)*uSnow*.6*(k==1?0.:1.));diffuseColor.rgb=mix(diffuseColor.rgb,uTop*.95,up);gR=mix(gR,.85,up);gMe*=1.-up;gN.xy*=1.-up*.7;
+        if(uWet>.5){float dr=smoothstep(.45,.8,fb(vec2(gQ.x*14.,vR.y*2.5)));if(k!=1){diffuseColor.rgb*=.7-.12*dr;gR=mix(gR,.24,.75+.2*dr);}else gR=.28;}
+        if(uSand>.5){float du=smoothstep(.75,.0,vR.y)*(k==1?.25:.6)+smoothstep(.6,.9,n1)*.15;diffuseColor.rgb=mix(diffuseColor.rgb,uTop*.85,du*.55);gR=mix(gR,1.,du);}`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gR;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=gMe;')
       .replace('#include <normal_fragment_maps>', 'normal=relieve(normal,vViewPosition,gQ,gN);')
       .replace('#include <emissivemap_fragment>', `float fr=pow(1.-max(dot(normal,normalize(vViewPosition)),0.),3.);totalEmissiveRadiance+=diffuseColor.rgb*fr*(k==1?vec3(.5,.18,.1):vec3(.30,.34,.40))+vec3(.02,.025,.035)*fr;`);
@@ -34,14 +35,16 @@ function cuerpo(kind) {
   const c = new Uint8Array(raw(D.c)), Cc = new Float32Array(c.length); for (let i = 0; i < c.length; i++) Cc[i] = (c[i] / 255) ** 2;
   g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(raw(D.n)), 3, true)); g.setAttribute('color', new THREE.BufferAttribute(Cc, 3)); g.setAttribute('mat', new THREE.BufferAttribute(new Float32Array(new Uint8Array(raw(D.m))), 1));
   g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint8Array(raw(D.s)), 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(new Uint8Array(raw(D.w)), 4, true)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(raw(D.i)), 1));
-  g.boundingSphere = new THREE.Sphere(new V3(0, .9, 0), 1.5); g.userData.fijo = true; return GEN[kind] = g;
+  g.boundingSphere = new THREE.Sphere(new V3(0, .9, 0), 1.5); g.userData.fijo = true;
+  const l = new THREE.BufferGeometry(); for (const n in g.attributes) l.setAttribute(n, g.attributes[n]); l.setIndex(D.j ? new THREE.BufferAttribute(new Uint16Array(raw(D.j)), 1) : g.index); l.boundingSphere = g.boundingSphere; l.userData.fijo = true; g.userData.lejos = l;
+  return GEN[kind] = g;
 }
 function person(kind, foe) {
   const g = new THREE.Group(), geo = cuerpo(kind); g.pose = new THREE.Group(); g.add(g.pose); g.pose.scale.setScalar(1.08);
   const bones = HN.map(n => { const b = new THREE.Bone(); b.position.fromArray(HU[n]); g.pose.add(b); return b; }), inv = HN.map(n => new THREE.Matrix4().makeTranslation(-HU[n][0], -HU[n][1], -HU[n][2]));
   g.b = Object.fromEntries(HN.map((n, i) => [n, bones[i]])); g.sk = new THREE.Skeleton(bones, inv);
   const mk = (mat, ord) => { const m = new THREE.SkinnedMesh(geo, mat); m.bindMode = 'attached'; m.bind(g.sk, new THREE.Matrix4()); m.boundingSphere = new THREE.Sphere(new V3(0, .9, 0), 1.9); m.renderOrder = ord; g.pose.add(m); return m; };
-  g.body = mk(matChar, 2); g.body.castShadow = g.body.receiveShadow = true; g.sil = mk(foe ? matSil.foe : matSil.men, 1);
+  g.body = mk(matChar, 2); g.body.castShadow = g.body.receiveShadow = true; g.sil = mk(foe ? matSil.foe : matSil.men, 1); g.sil.geometry = geo.userData.lejos; g.geoC = geo; g.geoL = geo.userData.lejos;
   Object.assign(g, { kind, arma: ARMADO[kind], fem: kind === 'chispa', ph: Math.random() * 6.28, sp: 0, cr: 0, dd: 0, bz: 0, am: 0, st: 0, th: 0, rec: 0, hd: 0, t: Math.random() * 50, seed: Math.random(), lx: 0 }); animate(g, 0, false, false, 0); return g;
 }
 

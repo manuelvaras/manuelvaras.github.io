@@ -104,6 +104,10 @@ function solidMat() {
         float up=smoothstep(.35,.75,vWN.y+(n1-.5)*.35);
         float top=up*max(uSnow,uSand*.55); if(k==8||k==0)top*=.75;if(k==9)top*=.3;gN.xy*=1.-top*.75;gMe*=1.-top;
         diffuseColor.rgb=mix(diffuseColor.rgb,uTop*mix(.88,1.05,n2),top); gH*=1.-top; gR=mix(gR,.8,top);
+        if(k<=5||k==8){float wl=1.-smoothstep(.4,.7,an.y),bs=smoothstep(.9,0.,vWP.y)*wl,st=smoothstep(.52,.86,fb(vec2(q.x*2.2,vWP.y*.16)+3.))*wl;
+          if(uWet>.5){diffuseColor.rgb*=1.-.3*st-.22*bs;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.1,.13,.07),bs*.4*n1);gR=mix(gR,.38,st*.6);float ms=smoothstep(.58,.8,fb(q*1.3+7.))*up*(k==8?.3:1.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.2,.09)*mix(.8,1.2,n2),ms*.55);}
+          if(uSand>.5){diffuseColor.rgb=mix(diffuseColor.rgb,uTop*.92,bs*.5+st*.16);gR=mix(gR,.95,bs);}
+          if(uSnow>.5){float dr=smoothstep(.38,.05,vWP.y+(n1-.5)*.3)*wl;diffuseColor.rgb=mix(diffuseColor.rgb,uTop*mix(.9,1.03,n2),dr);gR=mix(gR,.8,dr);gN.xy*=1.-dr;diffuseColor.rgb*=1.-.12*st;}}
         diffuseColor.rgb*=1.-.28*uWet; gR=mix(gR,.5,uWet*(.5+.5*n1));`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gR;')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=gMe;')
@@ -139,7 +143,7 @@ function groundMat(map) {
         float pud=uWet*smoothstep(.63,.71,fb(q*.42+9.));
         diffuseColor.rgb*=1.-.35*pud;gR=mix(gR,.62,pud);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.09,.085,.07),pud*.45);gH*=1.-pud;gN.xy*=1.-pud;
         vec2 rc=floor(q*2.5),rf=fract(q*2.5)-.5;float rt=fract(uTime*1.4+h21(rc));float ring=sin((length(rf)-rt*.5)*42.)*smoothstep(.5,.1,length(rf))*(1.-rt);
-        gH+=pud*ring*.0015;
+        gH+=pud*ring*.0055;gR=mix(gR,.2,pud*smoothstep(.3,1.,ring)*.5);
         float shore=smoothstep(-.02,-.5,vWP.y)*step(vWP.y,0.);diffuseColor.rgb*=1.-.55*shore;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gR;')
       .replace('#include <normal_fragment_maps>', `vec3 dx=dFdx(vViewPosition),dy=dFdy(vViewPosition);float hx=dFdx(gH),hy=dFdy(gH);
@@ -153,15 +157,15 @@ function waterMat(th) {
   return new THREE.ShaderMaterial({
     transparent: true,
     uniforms: { t: U.uTime, deep: { value: new C3(th.agua[0]) }, shal: { value: new C3(th.agua[1]) }, sky: { value: new C3(th.agua[2]) }, sun: { value: new V3(...th.sol).normalize() }, sunC: { value: new C3(th.solC).multiplyScalar(th.solI) },
-      fogC: { value: new C3(th.niebla) }, fogN: { value: 40 }, fogF: { value: 100 } },
+      fogC: { value: new C3(th.niebla) }, fogN: { value: 40 }, fogF: { value: 100 }, rain: { value: th.clima === 'lluvia' ? 1 : 0 } },
     vertexShader: `attribute float dep;varying float d;varying vec3 w;varying float fz;void main(){d=dep;w=position;vec4 v=modelViewMatrix*vec4(position,1.);fz=-v.z;gl_Position=projectionMatrix*v;}`,
-    fragmentShader: `uniform float t,fogN,fogF;uniform vec3 deep,shal,sky,sun,sunC,fogC;varying float d,fz;varying vec3 w;${NOISE}
+    fragmentShader: `uniform float t,fogN,fogF,rain;uniform vec3 deep,shal,sky,sun,sunC,fogC;varying float d,fz;varying vec3 w;${NOISE}
       float hh(vec2 p){return fb(p*.55+vec2(t*.16,t*.1))*.7+fb(p*1.15-vec2(t*.22,-t*.13))*.3;}
-      void main(){vec2 p=w.xz;float e=.12;float a=hh(p);vec3 n=normalize(vec3((a-hh(p+vec2(e,0)))*.8,e*2.4,(a-hh(p+vec2(0,e)))*.8));
+      void main(){vec2 p=w.xz;float e=.12;float a=hh(p);vec3 n=normalize(vec3((a-hh(p+vec2(e,0)))*.8,e*2.4,(a-hh(p+vec2(0,e)))*.8));float rr0=0.;if(rain>.5){vec2 rc=floor(p*1.8),rf=fract(p*1.8)-.5+(vec2(h21(rc),h21(rc+7.))-.5)*.4;float rt=fract(t*1.1+h21(rc+3.)),l=length(rf);rr0=sin((l-rt*.5)*38.)*smoothstep(.5,.05,l)*(1.-rt);n=normalize(n+vec3(rf.x,0.,rf.y)*rr0*.5);}
       vec3 v=normalize(cameraPosition-w);float fr=.03+.97*pow(1.-max(dot(n,v),0.),4.);
       vec3 c=mix(shal,deep,smoothstep(0.,1.5,d));c=mix(c,sky,clamp(fr*.8,0.,1.));
       float s=pow(max(dot(n,normalize(sun+v)),0.),180.);c+=min(sunC*s,vec3(.7))*.28;
-      float f=smoothstep(.42,0.,d+(fb(p*2.6+t*.1)-.5)*.5+sin(t*.9+a*6.)*.06);c=mix(c,sky*1.6+.06,f*.6);
+      float f=smoothstep(.55,0.,d+(fb(p*2.6+t*.1)-.5)*.5+sin(t*.9+a*6.)*.06);f+=smoothstep(.62,.8,fb(p*4.+vec2(t*.3,0.)))*smoothstep(1.2,.2,d)*.5;c=mix(c,sky*1.6+.06,clamp(f,0.,1.)*.62);c+=rr0*.05;
       c=mix(c,fogC,smoothstep(fogN,fogF,fz));gl_FragColor=vec4(c,smoothstep(-.05,.35,d)*.55+.42);}` });
 }
 

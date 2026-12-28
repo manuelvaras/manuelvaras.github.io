@@ -1,12 +1,12 @@
 /* Chat de los juegos de fiesta. Los mensajes van directo entre los jugadores y no se guardan en ninguna parte.
    Se abre solo cuando el juego lo permite (revelaciones, puntajes y final) para que nadie sople respuestas. */
-window.creaCharla=({h,bicho,feo,clean,nota,quien,envia,barra,permite})=>{
+window.creaCharla=({h,bicho,feo,clean,nota,quien,envia,barra,permite,veta})=>{
  const MAX=70,RAP=['¡Jajaja!','¡Nooo!','¡Lo sabía!','¿Quién puso eso?','¡Qué buena!','¡Caí!'],T={};let L=[],libre=false,sinLeer=0;
  const icono=()=>{const d=document.createElement('div');d.innerHTML='<svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><path d="M14 18h72v50H48L28 86V68H14Z"/><path d="M32 43h.1M50 43h.1M68 43h.1" stroke-width="11"/></svg>';return d.firstChild};
  const num=h('span',{cls:'num'}),abre=h('button',{type:'button',cls:'abre','aria-label':'Abrir el chat','aria-expanded':'false',on:{click:()=>abierto(true)}},icono(),num);barra.prepend(abre);num.hidden=true;
  const globos=h('div',{id:'globos',role:'log','aria-live':'polite','aria-label':'Mensajes'}),lista=h('div',{cls:'lista-ch'}),av=h('p',{cls:'av',role:'status'});
  const inp=h('input',{maxLength:MAX,placeholder:'Escribe un mensaje',autocomplete:'off',enterKeyHint:'send','aria-label':'Mensaje para la sala'});
- const manda=t=>{t=clean(t,MAX);if(!t)return false;av.textContent='';if(feo(t)){av.textContent='Este chat es para toda la familia. Prueba con otras palabras.';return false}if(!envia(t)){av.textContent='Un segundo, vas muy rápido.';return false}return true};
+ const manda=t=>{t=clean(t,MAX);if(!t)return false;av.textContent='';if(feo(t)){av.textContent='Este chat es para toda la familia. Prueba con otras palabras.';return false}const no=veta?.(t);if(no){av.textContent=no;return false}if(!envia(t)){av.textContent='Un segundo, vas muy rápido.';return false}return true};
  const panel=h('div',{id:'charla',role:'region','aria-label':'Chat'},lista,av,h('div',{cls:'rap'},RAP.map(t=>h('button',{type:'button',on:{click:()=>manda(t)}},t))),
   h('form',{on:{submit(e){e.preventDefault();if(manda(inp.value))inp.value='';inp.focus()}}},inp,h('button',{type:'submit',cls:'env'},'Enviar'),h('button',{type:'button',cls:'cie','aria-label':'Cerrar el chat',on:{click:()=>abierto(false)}},'×')));
  panel.hidden=true;document.body.append(globos,panel);

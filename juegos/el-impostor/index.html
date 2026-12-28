@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>El Impostor</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#6a3df0"><meta name="apple-mobile-web-app-title" content="El Impostor">
+<meta name="description" content="Todos conocen la palabra secreta, menos uno. Pistas, chat y votación. Juego en línea para toda la familia, gratis y sin registro.">
+<meta property="og:title" content="El Impostor"><meta property="og:description" content="Todos conocen la palabra secreta, menos uno. Pistas, chat y votación. Juego en línea para toda la familia, gratis y sin registro.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://manuelvaras.github.io/juegos/el-impostor/"><meta property="og:image" content="https://manuelvaras.github.io/juegos/el-impostor/portada.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@600;700;800;900&family=Titan+One&display=swap">
+<link rel="stylesheet" href="../comun/fiesta.css?v=4">
+<link rel="stylesheet" href="../comun/charla.css?v=1">
+<style>
+/* Baile de máscaras: violeta y verde limón, cartas secretas y antifaz para el culpable */
+:root{color-scheme:light;--bg:#6a3df0;--ink:#1d0b3a;--paper:#fff;--fuerte:#d6183b;--alt:#1d0b3a;--foco:#ffd02e;--dis:"Titan One","Arial Black",sans-serif;--texto:Rubik,system-ui,sans-serif;--rad:16px;--lima:#c9f53f}
+body[data-p=home],body[data-p=end],body[data-p=lobby]{--fg:#fff}body[data-p=carta]{--bg:#ffb7d5}body[data-p=pista]{--bg:#a5e3ff;--foco:#6a3df0}body[data-p=debate]{--bg:#ffc53d;--foco:#6a3df0}body[data-p=vota]{--bg:#ff9db0;--foco:#6a3df0}body[data-p=juicio]{--bg:#1d0b3a;--fg:#fff}body[data-p=ultima]{--bg:#d6183b;--fg:#fff}body[data-p=scores]{--bg:#c9f53f;--foco:#6a3df0}
+#home h1{color:var(--lima)}button.go{border-color:var(--ink)}
+.enm{position:relative;display:block}.enm .antifaz{position:absolute;left:4%;top:27%;width:92%;overflow:visible}
+.reparto{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:460px;margin:auto;padding:16px 4px 20px;width:100%}
+.reparto div.f{background:var(--paper);border:var(--caja);border-radius:16px;padding:12px 10px 10px;color:var(--ink);text-align:center;font:400 17px/1.1 var(--dis);transform:rotate(-3deg)}.reparto div.f:nth-child(2){transform:translateY(16px) rotate(2deg);background:var(--fuerte);color:#fff}.reparto div.f:nth-child(3){transform:rotate(4deg)}.reparto .bicho{margin-bottom:8px}
+.carta{background:var(--paper);color:var(--ink);border:4px solid var(--ink);border-radius:24px;box-shadow:0 7px 0 var(--ink);width:min(100%,360px);padding:26px 20px;display:grid;gap:14px;justify-items:center;text-align:center;animation:gira .7s .2s both}
+.carta.mala{background:var(--fuerte);color:#fff}.carta .dis{font-size:clamp(34px,10vw,52px);overflow-wrap:anywhere}.carta .enm{width:130px}
+@keyframes gira{0%{transform:perspective(900px) rotateY(180deg) scale(.8);opacity:0}100%{transform:none;opacity:1}}
+.mia{display:flex;gap:10px;align-items:center;justify-content:center;width:100%;box-shadow:none;border-style:dashed;padding:6px 14px;text-align:center;line-height:1.2}.mia b{font:400 20px var(--dis)}
+.pistas{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}@media(min-width:700px){.pistas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pistas>*{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:var(--paper);color:var(--ink);border:var(--caja);border-radius:var(--rad);padding:6px 12px 6px 8px;width:100%;min-height:58px;font-weight:600}
+.pistas .n{font-size:14px;line-height:1.2;display:block}.pistas .d{display:flex;flex-wrap:wrap;gap:2px 12px;font:400 20px/1.2 var(--dis);overflow-wrap:anywhere}.pistas .d i{font:600 15px/1.6 var(--texto);opacity:.75}
+.pistas .toca{background:var(--ink);color:#fff}.pistas .mine{background:var(--ink);color:#fff;opacity:1}.pistas small{font-weight:800}
+.angosto{max-width:860px;margin:auto}.reo{width:150px}.reo .antifaz{animation:slam .35s var(--sello,3s) both}.stamp.v{background:#0d7f47}
+.ops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:560px}.ops button{min-height:62px;font:400 19px/1.15 var(--dis);overflow-wrap:anywhere;padding:8px}
+.hist{display:grid;gap:8px}.hist div{background:var(--paper);color:var(--ink);border:var(--caja);border-radius:var(--rad);padding:8px 14px;font-weight:600;line-height:1.3}.hist b{font:400 21px var(--dis);display:block}
+@media(max-width:819px){.reparto{max-width:330px;padding:6px 4px 20px}.reparto div.f{font-size:14px}}
+</style>
+</head>
+<body data-p="home">
+<header id="top"><span class="dis" id="brand"></span><span class="sp"></span><span id="clock" hidden aria-label="Segundos restantes"></span><button id="sale" aria-label="Salir de la sala" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5M10 12h10M16 8l4 4-4 4"/></svg></button><button id="voz" aria-label="Voz"></button><button id="snd" aria-label="Sonido"></button></header>
+<main id="app"></main>
+<script src="../comun/peerjs.min.js" async></script>
+<script src="../comun/charla.js?v=2"></script>
+<script src="../comun/fiesta.js?v=4"></script>
+<script src="palabras.js?v=2"></script>
+<script>
+const PTS={voto:200,grupo:100,escapa:400,adivina:200},SELLO=3;
+const ANTIFAZ='<svg class="antifaz" viewBox="0 0 100 44" aria-hidden="true"><path d="M4 8C20-2 36 4 50 10 64 4 80-2 96 8c4 18-6 34-22 34-12 0-18-10-24-10S38 42 26 42C10 42 0 26 4 8Z" fill="#1d0b3a" stroke="#c9f53f" stroke-width="4" stroke-linejoin="round"/><path d="M16 20q12-8 24 4-14 10-24-4ZM84 20q-12-8-24 4 14 10 24-4Z" fill="#fff"/></svg>';
+const enm=a=>h('span',{cls:'enm'},bicho(a),svg(ANTIFAZ));
+const raiz=t=>norm(t).replace(/(es|s)$/,''),dice=(t,w)=>{const a=' '+norm(t).split(' ').map(raiz).join(' ')+' ',b=' '+norm(w).split(' ').map(raiz).join(' ')+' ';return a.includes(b)};
+
+class Impostores extends Anfitrion{
+ inicia(){const S=this.S,ids=PALABRAS.flatMap((L,p)=>S.set.p[p]?L.map((_,i)=>p*1000+i):[]);let us=store(LS,'imp_usadas')||[],L=shuf(ids.filter(i=>!us.includes(i)));if(L.length<S.set.n){us=us.filter(i=>!ids.includes(i));L=[...L,...shuf(ids.filter(i=>!L.includes(i)))]}
+  this.Z={L:L.slice(0,S.set.n),mj:[],ve:{}};store(LS,'imp_usadas',[...us,...this.Z.L]);S.rd=0;S.n=S.set.n;this.ronda()}
+ ronda(){const S=this.S,Z=this.Z;if(S.rd>=S.n)return this.fin();const id=Z.L[S.rd++],p=id/1000|0,w=PALABRAS[p][id%1000];Z.w=w.w;Z.p=p;Z.pi=shuf(w.c);
+  /* El papel rota: casi siempre le toca a quien menos veces ha sido impostor */
+  const J=this.activos().map(x=>x.id),mn=Math.min(...J.map(i=>Z.ve[i]||0)),C=Math.random()<.7?J.filter(i=>(Z.ve[i]||0)===mn):J;Z.im=C[rnd(C.length)];Z.ve[Z.im]=(Z.ve[Z.im]||0)+1;
+  let o=shuf(J);if(o[0]===Z.im&&Math.random()<.5)o=shuf(J);S.ord=Array.from({length:S.set.v},()=>o).flat();S.tu=-1;S.pis=[];S.sec={};for(const i of J)S.sec[i]=enz(i===Z.im?{i:1,c:S.set.c?PACKS[p]:''}:{w:Z.w,c:PACKS[p]});
+  return this.fase('carta',14)}
+ turno(){const S=this.S,on=this.activos().map(p=>p.id);S.tu++;while(S.tu<S.ord.length&&!on.includes(S.ord[S.tu])){S.pis.push([S.ord[S.tu],'']);S.tu++}if(S.tu>=S.ord.length)return this.fase('debate',S.set.d);this.tb=Date.now()+1800+rnd(3200);return this.fase('pista',S.set.t,{rej:null})}
+ pistaBot(id){const Z=this.Z,ya=this.S.pis.map(x=>norm(x[1])),L=id===Z.im?[...shuf(GENERAL[Z.p].split(',')),...PALABRAS[Z.p][rnd(PALABRAS[Z.p].length)].c]:[...Z.pi,...shuf(GENERAL[Z.p].split(','))];return L.find(x=>!ya.includes(norm(x)))||'mmm'}
+ juicio(){const S=this.S,Z=this.Z,n={};for(const v of Object.values(Z.vt))n[v]=(n[v]||0)+1;const mx=Math.max(0,...Object.values(n)),E=Object.keys(n).filter(i=>n[i]===mx);Z.ac=mx&&E.length===1?E[0]:null;return this.fase('juicio',8,{vt:Z.vt,ac:Z.ac,im:Z.im})}
+ ultima(){const Z=this.Z,op=shuf([Z.w,...shuf(PALABRAS[Z.p].map(x=>x.w).filter(x=>x!==Z.w)).slice(0,7)]);this.tb=Date.now()+3500+rnd(3000);return this.fase('ultima',25,{op,im:Z.im})}
+ cierra(ad){const S=this.S,Z=this.Z,g={},ca=Z.ac===Z.im,add=(p,n)=>{if(this.suma(p,n))g[p]=(g[p]||0)+n};
+  for(const p in Z.vt)if(Z.vt[p]===Z.im){add(p,PTS.voto);this.cuenta(p,'d')}
+  if(!ca){add(Z.im,PTS.escapa);this.cuenta(Z.im,'e')}else if(ad)add(Z.im,PTS.adivina);else for(const i in S.sec)if(i!==Z.im)add(i,PTS.grupo);
+  const r=!ca?'e':ad?'a':'c';Z.mj.push({w:Z.w,p:Z.im,r});return this.fase('scores',10,{g,w:Z.w,im:Z.im,r})}
+ fin(){const aw=[['Mejor actuación','se escapó más veces siendo impostor',this.mejores('e')],['Ojo de detective','apuntó más veces al culpable',this.mejores('d')]].filter(a=>a[2].length);return this.fase('end',0,{aw,mj:this.Z.mj})}
+ paso({now,act,val,bot,tarde}){const S=this.S,Z=this.Z,hum=act.filter(p=>!p.b);let ch=0;
+  const listos=()=>{for(const p of hum)if(val(p.id)==='ok'&&!S.dn.includes(p.id)){S.dn.push(p.id);ch=1}return hum.length&&hum.every(p=>S.dn.includes(p.id))};
+  if(S.ph==='carta'){if(listos()||tarde)return this.turno()}
+  else if(S.ph==='pista'){const id=S.ord[S.tu],p=this.jug(id);if(!p||!p.on){S.pis.push([id,'']);return this.turno()}
+   let t=p.b?(now>this.tb?this.pistaBot(id):null):val(id);if(typeof t==='string'){t=clean(t,24);if(norm(t)){const v=feo(t)?'f':S.pis.some(x=>norm(x[1])===norm(t))?'r':id!==Z.im&&dice(t,Z.w)?'p':0;if(v){if(S.rej?.[0]!==t){S.rej=[t,v];ch=1}}else{S.pis.push([id,t.toLowerCase()]);p.mi=0;return this.turno()}}}
+   if(now>S.dl+(this.forza?0:700)){this.falta(q=>q.id===id?false:null);S.pis.push([id,'']);return this.turno()}}
+  else if(S.ph==='debate'){if(listos()||tarde){Z.vt={};return this.fase('vota',30)}}
+  else if(S.ph==='vota'){const vt=Z.vt,E=act.filter(p=>S.sec[p.id]),ok=(p,v)=>typeof v==='string'&&v!==p.id&&!!S.sec[v]&&!!this.jug(v);for(const p of E)if(vt[p.id]==null){let v=p.b?undefined:val(p.id);if(bot(p)){const o=Object.keys(S.sec).filter(i=>i!==p.id&&this.jug(i));v=p.id!==Z.im&&Math.random()<.4?Z.im:o[rnd(o.length)]}if(ok(p,v)){vt[p.id]=v;S.dn.push(p.id);ch=1}}
+   if(E.every(p=>vt[p.id]!=null)||tarde){this.falta(p=>S.sec[p.id]?vt[p.id]!=null:null);return this.juicio()}}
+  else if(S.ph==='juicio'){const b=S.pl.filter(p=>p.b);if(b.length&&now>(this.rx||0)){this.rx=now+1500+rnd(2500);botHabla(this,b[rnd(b.length)])}if(tarde)return Z.ac===Z.im?this.ultima():this.cierra(false)}
+  else if(S.ph==='ultima'){const p=this.jug(Z.im);let v=p?.b?(now>this.tb?(Math.random()<.35?S.op.indexOf(Z.w):rnd(S.op.length)):null):val(Z.im);if(Number.isInteger(v)&&v>=0&&v<S.op.length)return this.cierra(S.op[v]===Z.w);if(tarde||!p?.on)return this.cierra(false)}
+  else if(S.ph==='scores'&&tarde)return this.ronda();
+  return ch}
+}
+
+const sec=()=>{try{return st?.sec?.[me.pid]?dez(st.sec[me.pid]):null}catch(e){return null}};
+/* Recordatorio de tu carta; se puede tapar si juegan sentados juntos */
+let tapada=false;
+function miCarta(){const s=sec();if(!s)return null;const b=h('button',{type:'button',cls:'mia',on:{click(){tapada=!tapada;SFX.pop();v()}}}),v=()=>{b.replaceChildren(...(tapada?['Carta tapada. Toca para verla.']:s.i?[h('b',{},'Eres el impostor'),s.c?'Tema: '+s.c:'']:['Tu palabra:',h('b',{},s.w)]));b.setAttribute('aria-pressed',String(tapada))};v();return b}
+const susPistas=id=>{const L=st.pis.filter(x=>x[0]===id).map(x=>x[1]);return h('span',{cls:'d'},L.length?L.map(t=>t?h('span',{},t):h('i',{},'sin pista')):h('i',{},'aún no da su pista'))};
+const enJuego=()=>[...new Set(st.ord)].map(id=>({...de(id),id}));
+const lista=()=>h('div',{cls:'pistas'},enJuego().map(p=>h('div',{cls:st.ph==='pista'&&st.ord[st.tu]===p.id?'toca':''},bicho(p.a),h('span',{},h('span',{cls:'n'},p.n+(p.id===me.pid?' (tú)':'')),susPistas(p.id)),'')));
+const RES={e:'se escapó',a:'cayó, pero adivinó la palabra',c:'cayó'};
+
+const JUEGO={id:'impostor',nombre:'El Impostor',lema:'Todos conocen la palabra secreta, menos uno. Den pistas, conversen y descubran quién está fingiendo.',min:3,max:8,Anfitrion:Impostores,
+fijos:['rd','n','sec','ord','tu','pis'],conReloj:['pista','debate','vota','ultima'],set:{n:4,t:30,v:2,d:60,c:1,ch:1,p:[1,1,1,1,1,1,1]},
+musica:{bajo:[110,0,0,131,0,0,123,0,110,0,0,98,0,0,104,0],mel:[0,0,440,0,0,466,0,0,0,0,392,0,0,415,0,0],calla:['juicio']},
+conRisas:s=>['debate','juicio'].includes(s.ph),conChat:s=>['debate','juicio'].includes(s.ph),
+/* Solo se revisa en el aparato de quien conoce la palabra: así el impostor nunca recibe una señal */
+veta:t=>{const s=sec();return s?.w&&['debate','juicio'].includes(st.ph)&&dice(t,s.w)?'No puedes decir la palabra secreta.':''},
+dura:s=>{const n=s.pl.length;return s.set.n*(8+n*s.set.v*11+s.set.d*.7+14+8+10+10)},
+alEntrar:{pista(){if(st.ord[st.tu]===me.pid){SFX.ok();try{navigator.vibrate?.(120)}catch(e){}}else SFX.pop()},carta(){SFX.fase()}},
+marca:s=>['lobby','end'].includes(s.ph)?'':`Ronda ${s.rd} de ${s.n}`,
+como:['Todos reciben la misma palabra secreta, menos el impostor.','Por turnos, cada uno escribe una pista corta: que demuestre que sabes la palabra, sin regalársela al impostor.','Conversen por el chat y voten quién finge.',`Votar por el impostor da ${PTS.voto} puntos. Si se escapa, gana ${PTS.escapa}.`,`Si lo descubren, tiene una última oportunidad: si adivina la palabra gana ${PTS.adivina}, y si falla, los demás ganan ${PTS.grupo} cada uno.`,'Juegan de 3 a 8 personas. Lo mejor es ser 4 o más.'],
+heroe:()=>h('div',{cls:'reparto','aria-hidden':'true'},h('div',{cls:'f'},bicho(5),'Queso'),h('div',{cls:'f'},enm(1),'¿¿¿???'),h('div',{cls:'f'},bicho(4),'Queso')),
+ajustes:()=>[h('div',{cls:'set'},ajuste('n','Rondas',[[2,'2 rondas'],[4,'4 rondas'],[6,'6 rondas']]),ajuste('v','Pistas por persona',[[1,'1 pista'],[2,'2 pistas']]),ajuste('t','Tiempo por pista',[[20,'20 s'],[30,'30 s'],[45,'45 s']]),ajuste('d','Tiempo para conversar',[[30,'30 s'],[60,'60 s'],[120,'2 min']]),ajuste('c','El impostor sabe el tema',[[1,'Sí'],[0,'No, más difícil']])),h('p',{style:'font-weight:900'},'Temas'),fichas('p',PACKS,1,7,'Temas')],
+pant:{
+carta(){const s=sec(),t=tira();if(!s){const m=mira('Se reparten las cartas',publico()?'La partida ya empezó. Puedes mirar y comentar.':'Cada jugador ve la suya en su aparato.');return m}
+ const b=boton('Listo',()=>{act('ok');b.disabled=true;b.textContent='Esperando a los demás'},'go');upd=()=>pintaTira(t);
+ return h('div',{cls:'stage',style:'min-height:64dvh'},h('div',{cls:'carta'+(s.i?' mala':'')},s.i?[enm(yo().a),h('div',{cls:'dis'},'Eres el impostor'),h('p',{},s.c?'El tema es '+s.c+'. Finge que sabes la palabra.':'No sabes nada. Escucha y finge.')]:[h('p',{},s.c+'. La palabra secreta es'),h('div',{cls:'dis'},s.w),h('p',{},'Alguien no la sabe. No se la regales.')]),b,t)},
+pista(){const id=st.ord[st.tu],mio=id===me.pid,q=de(id),vu=st.set.v>1?` Vuelta ${st.tu<st.ord.length/st.set.v?1:2} de ${st.set.v}.`:'';let sub,f=null;
+ if(mio){const inp=h('input',{maxLength:24,placeholder:'Tu pista, una o dos palabras',autocomplete:'off',enterKeyHint:'send','aria-label':'Tu pista'}),msg=h('p',{cls:'note err',role:'status'}),bt=h('button',{cls:'go',type:'submit'},'Dar pista');msg.hidden=true;
+  f=h('form',{cls:'col',on:{submit(e){e.preventDefault();const v=clean(inp.value,24);if(!norm(v)){inp.focus();return}act(v);SFX.pop();sub()}}},inp,bt,msg);
+  sub=()=>{const env=me.k===st.k&&typeof me.v==='string',r=env&&st.rej?.[0]===me.v?st.rej[1]:0;bt.disabled=env&&!r;msg.hidden=!r;msg.textContent=r==='p'?'No puedes decir la palabra secreta.':r==='r'?'Esa pista ya la dieron. Piensa otra.':r==='f'?'Este juego es para toda la familia. Prueba con otras palabras.':''};setTimeout(()=>inp.focus({preventScroll:true}),60)}
+ upd=()=>sub?.();return h('div',{cls:'angosto col'},h('h2',{cls:'frase'},mio?'¡Te toca!':'Turno de '+q.n),h('p',{},(mio?'Da una pista sobre la palabra.':'Lee las pistas con atención.')+vu),f,miCarta(),lista(),espera1(),saltarB())},
+debate(){const b=yo()?boton('Listo para votar',()=>{act('ok');b.disabled=true},'go'):null,q=h('p',{cls:'aud'});upd=()=>{const H=st.pl.filter(p=>!p.b&&p.on&&!p.af);q.textContent=`${st.dn.length} de ${H.length} listos para votar`};
+ return h('div',{cls:'angosto col'},h('h2',{cls:'frase'},'¿Quién está fingiendo?'),h('p',{},'Conversen por el chat, en el botón de abajo. ¿Qué pista sonó rara?'),lista(),miCarta(),b,q,saltarB())},
+vota(){const j=!!sec(),L=h('div',{cls:'pistas'}),t=tira(),tit=h('h2',{cls:'frase'});upd=()=>{pintaTira(t);const v=me.k===st.k?me.v:null;tit.textContent=!j?'Están votando':v?'Voto listo':'¿Quién es el impostor?';if(L.f===String(v))return;L.f=String(v);
+  L.replaceChildren(...enJuego().map(p=>h('button',{type:'button',disabled:!j||!!v||p.id===me.pid,cls:v===p.id?'mine':'',on:{click(){SFX.ok();act(p.id);upd()}}},bicho(p.a),h('span',{},h('span',{cls:'n'},p.n+(p.id===me.pid?' (tú)':'')),susPistas(p.id)),h('small',{},v===p.id?'tu voto':''))))};
+ return h('div',{cls:'angosto col'},tit,L,miCarta(),t,saltarB())},
+juicio(){const K=st.k,a=st.ac,ok=a===st.im,V=Object.keys(st.vt).filter(p=>st.vt[p]===a),n=V.length;if(!a)setTimeout(()=>st?.k===K&&SFX.enganio(),600);else{redoble(1.5,1.4);habla('El grupo acusa a '+de(a).n.replace('(bot)',''));setTimeout(()=>{if(st?.k!==K)return;(ok?SFX.verdad:SFX.enganio)();if(ok)confeti(110)},SELLO*1000)}
+ return h('div',{cls:'stage',style:`min-height:60dvh;--sello:${SELLO}s`},a?[h('h2',{cls:'frase'},'El grupo acusa a '+de(a).n),h('div',{cls:'reo'},ok?enm(de(a).a):bicho(de(a).a)),h('p',{},n===1?'Tuvo un voto':`Tuvo ${n} votos`),h('div',{cls:'vs'},V.map((v,j)=>h('div',{style:`animation-delay:${.6+j*.13}s`},bicho(de(v).a),de(v).n))),h('div',{cls:'stamp'+(ok?' v':'')},ok?'¡Era el impostor!':'Era inocente')]
+  :[h('h2',{cls:'frase'},'No hubo acuerdo'),h('p',{},'Los votos quedaron empatados y nadie cae.'),h('div',{cls:'stamp',style:'--sello:1s'},'El impostor se escapa')],saltarB())},
+ultima(){const mio=me.pid===st.im,p=de(st.im);return h('div',{cls:'stage',style:'min-height:60dvh'},h('div',{style:'width:110px'},enm(p.a)),h('h2',{cls:'frase'},mio?'Última oportunidad':p.n+' tiene una última oportunidad'),h('p',{},mio?'¿Cuál era la palabra secreta?':'Si adivina la palabra, se lleva puntos.'),
+ h('div',{cls:'ops'},st.op.map((w,i)=>h('button',{type:'button',disabled:!mio,on:{click(){if(me.k===st.k&&me.v!=null)return;SFX.ok();act(i)}}},w))),saltarB())},
+scores(){const p=de(st.im);return h('div',{cls:'two arriba'},h('div',{cls:'col'},h('div',{cls:'carta',style:'margin:auto'},h('p',{},'La palabra era'),h('div',{cls:'dis'},st.w),h('div',{style:'width:92px'},enm(p.a)),h('p',{style:'font-weight:700'},`${p.n} era el impostor y ${RES[st.r]}.`))),h('div',{cls:'col'},h('h2',{cls:'frase'},'Así va la cosa'),tabla(orden(),p=>st.g[p.id]),espera1(),saltarB()))}
+},
+recuerdo:()=>st.mj?.length?h('div',{cls:'col'},h('h3',{},'Los casos'),h('div',{cls:'hist'},st.mj.map(m=>h('div',{},h('b',{},m.w),`${de(m.p).n} ${RES[m.r]}.`)))):null
+};
+arranca();
+</script>
+</body>
+</html>

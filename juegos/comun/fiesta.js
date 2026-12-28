@@ -152,7 +152,7 @@ const manda=()=>{const m=JSON.parse(JSON.stringify(me));if(game)game.me(m);else 
 const act=v=>{me.k=st.k;me.v=v;manda()};
 const left=()=>st?.dl?Math.max(0,st.dl-(Date.now()-off)):0;
 const conChat=s=>!!s&&s.set?.ch!==0&&(['reveal','scores','end'].includes(s.ph)||!!JUEGO.conChat?.(s));
-const charla=creaCharla({h,bicho,feo,clean,nota,barra:reac,permite:()=>conChat(st),quien:id=>{const p=st?.pl.find(q=>q.id===id),e=st?.esp?.find(q=>q.id===id);return p||(e?{n:e.n,a:(id.charCodeAt(0)+id.charCodeAt(1))&7}:null)},
+const charla=creaCharla({h,bicho,feo,clean,nota,barra:reac,permite:()=>conChat(st),veta:t=>JUEGO.veta?.(t),quien:id=>{const p=st?.pl.find(q=>q.id===id),e=st?.esp?.find(q=>q.id===id);return p||(e?{n:e.n,a:(id.charCodeAt(0)+id.charCodeAt(1))&7}:null)},
  envia:t=>{if(!net||!charla.pasa(me.pid,t))return false;charla.recibe(me.pid,t);net.fx(t,me.pid);return true}});
 const FR_BOT=['¡Jajaja!','¡Nooo!','¡Lo sabía!','¡Qué buena!'],botHabla=(j,p)=>{const x=Math.random()<.22&&conChat(j.S)?FR_BOT[rnd(4)]:rnd(5);if(typeof x==='string')charla.recibe(p.id,x);else lanza(x,p.id);j.net.fx(x,p.id)};
 function llega(i,s){if(typeof i==='string'&&typeof s==='string'&&i[0]==='z'&&!game)try{resp.z=dez(s)}catch(e){}}

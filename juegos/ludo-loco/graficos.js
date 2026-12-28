@@ -11,8 +11,7 @@ const PBR=(()=>{const C={};
    D[0].data.set([c[0],c[1],c[2],255],i);D[1].data.set([(-dx/l*.5+.5)*255,(dy/l*.5+.5)*255,(1/l*.5+.5)*255,255],i);D[2].data.set([0,r,0,255],i)}
   cs.forEach((c,i)=>c.getContext('2d').putImageData(D[i],0,0));return cs}
  const mez=(a,b,k)=>a.map((x,i)=>x+(b[i]-x)*k),H={
-  madera(){const a=nubes(3,4,5),b=nubes(40,2,11),v=(u,w)=>{const k=a(u,w)*7+w*5;return Math.abs((k-Math.floor(k))*2-1)};return hoja(384,(u,w)=>mez([74,34,18],[126,66,34],v(u,w)*.75+b(u*.25,w)*.3),(u,w)=>v(u,w)*.5+b(u*.25,w)*.5,(u,w)=>.3+b(u,w)*.25,1.4)},
-  marmol(){const a=nubes(3,5,21),b=nubes(24,3,31);return hoja(384,(u,w)=>{const k=Math.abs(a(u,w)-.5)*2,x=Math.pow(1-Math.min(1,k*5),3);const c=250-b(u,w)*9-x*34;return[c,c-1-x*3,c-3-x*8]},(u,w)=>b(u,w),(u,w)=>.16+b(u,w)*.22,.5)},
+  marmol(){const a=nubes(3,5,21),b=nubes(24,3,31);return hoja(384,(u,w)=>{const k=Math.abs(a(u,w)-.5)*2,x=Math.pow(1-Math.min(1,k*5),3);const c=253-b(u,w)*6-x*20;return[c-x*5,c-x*2,c]},(u,w)=>b(u,w),(u,w)=>.16+b(u,w)*.22,.5)},
   oro(){const a=nubes(4,3,41),b=nubes(90,2,43);return hoja(256,()=>[255,255,255],(u,w)=>b(u*.1,w)*.7+a(u,w)*.6,(u,w)=>.16+b(u*.1,w)*.3,1.1)},
   pano(){const b=nubes(64,2,51),a=nubes(6,3,53);return hoja(256,(u,w)=>{const c=205+a(u,w)*50;return[c,c,c]},(u,w)=>b(u,w)+.3*Math.sin((u+w)*200)*Math.sin((u-w)*200),(u,w)=>.85+b(u,w)*.15,1.8)}};
  return(T,nom,rep)=>{const cs=C[nom]??=H[nom](),t=cs.map((c,i)=>{const x=new T.CanvasTexture(c);x.wrapS=x.wrapT=T.RepeatWrapping;x.repeat.set(rep,rep);x.anisotropy=4;x.colorSpace=i?T.NoColorSpace:T.SRGBColorSpace;return x});return{map:t[0],normalMap:t[1],roughnessMap:t[2]}}})();
@@ -65,7 +64,7 @@ function creaPost(T,R){const gl=R.getContext();if(!gl.getExtension('EXT_color_bu
   vec2 q=(v-vec2(.02,1.22))*vec2(as,1.);float an=atan(q.x,-q.y),le=length(q);float h=vn(vec2(an*7.+x*.05,x*.07))*.6+vn(vec2(an*17.-x*.08,3.))*.4;h=pow(smoothstep(.42,.95,h),1.4)*smoothstep(1.55,.25,le)*smoothstep(.0,.25,an+.12)*(.8+.4*vn(v*vec2(as,1.)*3.+vec2(x*.12,-x*.05)));c+=vec3(1.,.8,.48)*h*.17*vr*(1.-o*.8);
   c=neu(c*1.03);
   /* Corrección de color: sombras frías, luces cálidas, contraste suave y viñeta */
-  float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.13);c+=mix(vec3(-.006,.004,.016),vec3(.018,.007,-.014),smoothstep(.1,.75,l))*.9;c=pow(max(c,0.),vec3(.4545));c=mix(c,c*c*(3.-2.*c),.22);
+  float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.3);c+=mix(vec3(-.006,.004,.016),vec3(.018,.007,-.014),smoothstep(.1,.75,l))*.9;c=pow(max(c,0.),vec3(.4545));c=mix(c,c*c*(3.-2.*c),.22);
   vec2 w=(v-.5)*vec2(min(as,1.),1.);c*=1.-dot(w,w)*.55;c+=(hs(v*917.+fract(x))-.5)/200.;gl_FragColor=vec4(c,1.);}`);
  const pasa=(m,d)=>{M.material=m;R.setRenderTarget(d);R.render(S,K)};let W=0,H=0;
  return{rt,mide(w,h){w=Math.max(4,w|0);h=Math.max(4,h|0);if(w===W&&h===H)return;W=w;H=h;rt.setSize(w,h);b.forEach((r,i)=>{const k=i<2||i===4?4:12;r.setSize(Math.max(2,w/k|0),Math.max(2,h/k|0))})},

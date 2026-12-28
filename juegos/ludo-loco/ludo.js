@@ -1,5 +1,7 @@
 /* Pantalla de Ludo Loco: tablero, dados, poderes y gestos */
 'use strict';
+/* Colores propios de este juego: más vivos, y amarillo en lugar de café */
+COL.splice(0,8,'#ff2a2a','#1f5cff','#10c848','#ff4aa6','#ff7f0a','#00c4e6','#9b38ff','#ffd60a');
 const NS=c=>`<svg viewBox="0 0 100 100" aria-hidden="true" stroke="#20164a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">${c}</svg>`;
 const IP=['<path d="M50 8l36 12c2 34-10 60-36 72C24 80 12 54 14 20Z" fill="#5fb4ff"/><path d="M50 22v54" fill="none"/>',
 '<path d="M10 38h50c18 0 18-24 2-22M10 56h66c20 0 18 28 0 24M18 74h30" fill="none" stroke="#10a3b5" stroke-width="10"/>',
@@ -72,7 +74,7 @@ function creaPlano({G,cols,fig,caja,vel=1}){
 const EQ=[['Dorado','#ffc928'],['Celeste','#35c5ff'],['Rosado','#ff62b0'],['Verde','#7fe045']];
 const sinBot=n=>n.replace(' (bot)',''),junta=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' y '+L.at(-1),mios=()=>st.eq&&st.or?st.or.filter(q=>aliado(st,me.pid,q)):[];
 function creaVista(o){if(!plano&&hay3D())try{return creaEscena(o)}catch(e){console.warn('Sin 3D:',e)}o.caja.classList.add('plana');return creaPlano(o)}
-function cartel(x,b,t,otro,ic){document.querySelector('.gana1')?.remove();const e=h('div',{cls:'gana1'+(otro?' otro':''),style:`--k:${ic?x:CPOD[x]}`},ic||ipod(x),h('b',{},b),t?h('span',{},t):null);document.body.append(e);setTimeout(()=>e.remove(),otro?1500:ic?1750:2200)}
+function cartel(x,b,t,otro,ic){document.querySelector('.gana1')?.remove();const e=h('div',{cls:'gana1'+(otro?' otro':''),style:`--k:${ic?x:CPOD[x]}`},ic||ipod(x),h('b',{},b),t?h('span',{},t):null);(document.querySelector('.avisos')||document.body).append(e);setTimeout(()=>e.remove(),otro?1700:ic?2300:2800)}
 function mesa(){
  const vel=st.set.vel?RAPIDO:1,dz=ms=>duerme(ms*vel);
  const S=st,mio=S.as[me.pid],G=geo(S.N,S.L,mio??0),cols=Array(S.N).fill(null);for(const id of S.or)cols[S.as[id]]=COL[de(id).a];
@@ -131,7 +133,7 @@ function mesa(){
  const guia=game?.tuto?h('div',{cls:'guia',role:'status'}):null;
  upd=()=>{if(st.ph!=='juego')return;for(const e of st.ev)if(e.i>ult){ult=e.i;cola.push(e)}if(st.sq!==sqv){sqv=st.sq;sel=null}if(cola.length)corre();if(!ocup){cuadra();pinta()}};
  B={centro:id=>V.pantalla(st.as[id]??0),baila:id=>V.baila(id),V};cuadra(1);if(mios().length)narra.textContent='Juegas con '+junta(mios().map(nom))+', equipo '+EQ[S.eq[me.pid]][0]+'.';
- return h('div',{cls:'mesa'},quien,caja,guia||narra,h('div',{cls:'mando'},dados,h('div',{},bt,dice)),mano)}
+ return h('div',{cls:'mesa'},quien,caja,h('div',{cls:'avisos'},guia||narra),h('div',{cls:'mando'},dados,h('div',{},bt,dice)),mano)}
 
 /* ───────── Gestos: a toda la mesa o lanzados a alguien ───────── */
 const pasa0=charla.pasa,Tg={};charla.pasa=(pid,x)=>{if(!Number.isInteger(x)||x<5)return pasa0(pid,x);const t=Date.now();if(x>99||t-(Tg[pid]||0)<120)return false;Tg[pid]=t;return true};

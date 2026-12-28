@@ -24,6 +24,25 @@ const Snd = {
     if (f < 15000) { const q = c.createBiquadFilter(); q.type = 'lowpass'; q.frequency.value = f; n.connect(q); n = q; } n.connect(G0); let o = G0; if (pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; o.connect(p); o = p; } o.connect(this.out); if (wet) { const w = c.createGain(); w.gain.value = wet; G0.connect(w); w.connect(this.rev); }
     s.start(0, t, len + .04);
   },
+  // Respuesta de radio al recibir una orden: dos o tres tonos cortos y un clic, con tono propio por personaje
+  lastAck: 0,
+  ack(id, tipo) {
+    const c = this.ctx; if (!c || !this.on) return; const now = c.currentTime; if (now - this.lastAck < .3) return; this.lastAck = now;
+    const base = { lince: 640, buho: 540, chispa: 740, soldado: 470, oficial: 410, piloto: 580 }[id] || 500;
+    const notas = tipo === 'cuchillo' || tipo === 'pistola' || tipo === 'fusil' || tipo === 'bomba' ? [[0, 1], [.085, 1.25], [.17, 1.5]] : [[0, 1], [.09, 1.335]];
+    for (const [dt, k] of notas) {
+      const t = now + dt, o = c.createOscillator(), g = c.createGain(), bp = c.createBiquadFilter();
+      o.type = 'square'; o.frequency.setValueAtTime(base * k * .93, t); o.frequency.exponentialRampToValueAtTime(base * k, t + .02);
+      bp.type = 'bandpass'; bp.frequency.value = 1500 + base; bp.Q.value = 1.1;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.08, t + .006); g.gain.exponentialRampToValueAtTime(.001, t + .075);
+      o.connect(bp); bp.connect(g); g.connect(this.out); o.start(t); o.stop(t + .09);
+    }
+    // clic de radio al abrir el canal
+    const n = c.createBufferSource(), buf = c.createBuffer(1, c.sampleRate * .03 | 0, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (c.sampleRate * .004));
+    const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2200; const g2 = c.createGain(); g2.gain.value = .35;
+    n.buffer = buf; n.connect(hp); hp.connect(g2); g2.connect(this.out); n.start(now);
+  },
   bed(n, vol, pan = 0, tau = .4) { // enciende, mueve o apaga un ambiente
     const c = this.ctx; let l = this.loop[n]; if (!c || (!l && (vol < .004 || !this.buf[n]))) return;
     if (!l) { const s = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner ? c.createStereoPanner() : null; s.buffer = this.buf[n]; s.loop = true; s.loopStart = .25; s.loopEnd = 14.25; g.gain.value = 0; s.connect(g); if (p) { g.connect(p); p.connect(this.out); } else g.connect(this.out); s.start(0, .25 + Math.random() * 13); l = this.loop[n] = { s, g, p, v: 0 }; }

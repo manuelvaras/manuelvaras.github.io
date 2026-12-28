@@ -100,7 +100,7 @@ function wreck(o) { o.done = true; o.mesh.material = wreckMat; o.g.traverse(m =>
 function detonate() { const c = G.charges.filter(c => c.on), g = G; if (!c.length) return; G.charges = []; c.forEach((q, i) => { q.m.removeFromParent(); const o = q.o >= 0 ? L.objs[q.o] : null; setTimeout(() => { if (G !== g || G.over) return; if (o) { explode(o.x, o.z, 4.6, true); wreck(o); } else explode(q.x, q.z, 3.6); objUI(); alarm(q.x, q.z); if (o) G.auto = 2; }, window.__fast ? 0 : i * 420); }); setAct(null); acts(); }
 
 /* ---------- órdenes ---------- */
-function order(m, o, run) { m.ord = o; m.busy = 0; m.run = !!run && !m.carry; if (m.run) m.cro = false; m.path = near(o.x, o.z, m.x, m.z, o.R || 3.2); if (!m.path) { m.ord = null; if (m === G.men[G.sel[0]]) say('No hay camino hasta allí.'); return false; } return true; }
+function order(m, o, run) { m.ord = o; m.busy = 0; m.run = !!run && !m.carry; if (m.run) m.cro = false; m.path = near(o.x, o.z, m.x, m.z, o.R || 3.2); if (!m.path) { m.ord = null; if (m === G.men[G.sel[0]]) say('No hay camino hasta allí.'); return false; } if (m === G.men[G.sel[0]]) Snd.ack(m.id, o.type); return true; }
 function dropBody(m) { if (m.carry) { Snd.play('cae', m.x, m.z, .6); m.carry.held = false; m.carry.found = false; m.carry = null; } }
 function doOrder(m, dt) {
   const o = m.ord; if (!o || o.type === 'ir') { if (!m.path) m.ord = null; return; }

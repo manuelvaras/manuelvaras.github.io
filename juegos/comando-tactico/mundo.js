@@ -133,10 +133,11 @@ function groundMat(map) {
         float am=uSnow>.5?.38:.92;float pl=dot(diffuseColor.rgb,vec3(.33));if(uSnow>.5)am=mix(.95,.38,smoothstep(.12,.42,pl));diffuseColor.rgb*=mix(vec3(1.),tx,am);
         gN=vec3((tn.xy*2.-1.)*(uSnow>.5?1.5:1.7),1.);gR=mix(.6,1.,tn.z);
         diffuseColor.rgb*=mix(.92,1.06,b)*mix(.92,1.08,a);
+        if(uWet>.5){float lw=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(vec3(lw),diffuseColor.rgb,.62)*mix(.8,.92,a);}
         float lum=dot(diffuseColor.rgb,vec3(.33));
         float sp=step(.988,h21(floor(q*26.)));gR=mix(gR,.35,sp*uSnow*step(.3,lum));
-        float pud=uWet*smoothstep(.56,.64,fb(q*.42+9.));
-        diffuseColor.rgb*=1.-.5*pud;gR=mix(gR,.62,pud);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.075,.095,.1),pud*.6);gH*=1.-pud;gN.xy*=1.-pud;
+        float pud=uWet*smoothstep(.63,.71,fb(q*.42+9.));
+        diffuseColor.rgb*=1.-.35*pud;gR=mix(gR,.62,pud);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.09,.085,.07),pud*.45);gH*=1.-pud;gN.xy*=1.-pud;
         vec2 rc=floor(q*2.5),rf=fract(q*2.5)-.5;float rt=fract(uTime*1.4+h21(rc));float ring=sin((length(rf)-rt*.5)*42.)*smoothstep(.5,.1,length(rf))*(1.-rt);
         gH+=pud*ring*.0015;
         float shore=smoothstep(-.02,-.5,vWP.y)*step(vWP.y,0.);diffuseColor.rgb*=1.-.55*shore;`)

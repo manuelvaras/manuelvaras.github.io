@@ -132,12 +132,13 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .screen{padding-block:calc(12px + var(--t)) calc(12px + var(--b))}.sp{min-height:8px}#menu h1{font-size:44px}#menu .sub{font-size:15px;margin-top:2px;max-width:60ch}#cards button{min-height:0;padding:8px 12px}#cards b{font-size:18px}.row{margin-top:10px}
 .sheet{width:min(760px,100%);padding:12px 18px 0}.sheet h2{font-size:26px;margin-bottom:4px}.sheet p{margin-bottom:6px}.sheet .row{margin-top:4px;padding:8px 0 14px}
 }
-#hud.clean #note,#hud.clean #tip,#hud.clean #map,#hud.clean #dial,#hud.clean .tools .ico:not(#bFull):not(#bPause){display:none}
+#hud.clean #note,#hud.clean #tip,#hud.clean #map,#hud.clean #dial,#hud.clean .tools .ico:not(#bFull):not(#bPause):not(#bMenu){display:none}
 #hud.clean #mapw{width:auto;min-width:110px}#hud.clean #bFull{display:grid}#hud.clean .tools{background:none;border:0;box-shadow:none;padding:0}
 </style>
 <div id="hud" hidden>
   <div id="tags"></div>
   <div id="top"><div class="tools plate">
+    <button class="ico" id="bMenu" aria-label="Volver al menú"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 9.5V20h5v-6h4v6h5V9.5"/></svg></button>
     <button class="ico" id="bPause" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
     <button class="ico" id="bSave" aria-label="Guardar partida"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/></svg></button>
     <button class="ico" id="bRot" aria-label="Girar cámara"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.5-5.4M17 3v4h-4"/></svg></button>

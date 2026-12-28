@@ -59,6 +59,12 @@ button.alt,#charla .env,.chips button[aria-pressed=true]{background:linear-gradi
 @keyframes carta{0%{transform:translate(-50%,-50%) scale(.2) rotate(-40deg);opacity:0}100%{opacity:1}}
 @media(min-width:900px){.mesa{max-width:1160px;grid-template-columns:minmax(0,1fr) 380px;gap:12px 32px;grid-template-rows:auto auto auto auto 1fr}.mesa .tb{grid-row:1/6;aspect-ratio:auto;height:calc(100dvh - 165px);min-height:420px}.mesa>:not(.tb){grid-column:2}.quienes{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.quienes .bicho{width:46px}.narra{text-align:left;place-items:center start}.gana1{left:calc(50% - 200px)}.gana1.otro{top:120px}}
 @media(max-width:899px){.tb:not(.plana){width:calc(100% + 26px);margin:0 -13px}body[data-p=juego] #app{padding-top:0}body[data-p=juego] #top{min-height:54px}.tb{max-height:max(270px,calc(100dvh - 385px))}.tb.plana{max-width:calc(100dvh - 385px);min-width:270px}.mano button:not(.lib){flex-direction:column;gap:0;padding:3px 2px 5px}.quienes:has(button:nth-child(7)) button{font-size:12px;letter-spacing:-.02em;padding:4px 0}.quienes:has(button:nth-child(7)) span{text-overflow:clip}}
+body[data-p=lobby] #top{background:linear-gradient(#0b5c4b 70%,#0b5c4b00)}
+/* equipos */
+.quienes .eq{box-shadow:inset 0 -5px 0 var(--e),inset 0 1px 0 #ffffff24;padding-bottom:9px}.quienes .eq.toca{box-shadow:inset 0 -5px 0 var(--e),0 0 0 3px var(--sol),0 0 22px #ffd93d90}
+.equipos{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}.equipos>.note,.equipos>.row{grid-column:1/-1}.eqp{background:#0003;border-radius:18px;padding:10px;border-top:7px solid var(--e)}.eqp>b{display:block;text-align:center;color:var(--e);font-weight:900}.eqp>div{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+.eqp .jq{all:unset;box-sizing:border-box;width:68px;padding:6px 2px;border-radius:12px;text-align:center;font-weight:800;font-size:13px;line-height:1.2}.eqp button.jq{cursor:pointer}.eqp .jq:focus-visible{outline:4px solid var(--foco)}.eqp .jq[aria-pressed=true]{background:var(--sol);color:var(--ink)}.eqp .bicho{width:42px;margin:auto}.eqp .jq span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.duo{display:flex;justify-content:center;flex-wrap:wrap}.duo .bw{width:46%;max-width:78px!important;margin:0!important}
 /* listas, hojas y gestos */
 .lista-p{display:grid;gap:8px}.lista-p div,.lista-p button{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;font-weight:600;font-size:15px;line-height:1.25;color:var(--ink);width:100%}.lista-p b{display:block;font-weight:900;font-size:17px}
 .lista-p .par{display:flex;gap:4px}.lista-p .par svg{width:30px;background:#fff;box-shadow:0 2px 0 #b99a6c,0 0 0 1px #d9c39c;border-radius:8px}
@@ -83,9 +89,9 @@ body[data-p=lobby]::before{content:"";position:fixed;inset:0;z-index:-1;backgrou
 <script src="../comun/charla.js?v=2"></script>
 <script src="../comun/fiesta.js?v=6"></script>
 <script src="three.min.js?v=188"></script>
-<script src="reglas.js?v=1"></script>
+<script src="reglas.js?v=2"></script>
 <script src="sonido.js?v=1"></script>
-<script src="escena.js?v=1"></script>
-<script src="ludo.js?v=1"></script>
+<script src="escena.js?v=2"></script>
+<script src="ludo.js?v=2"></script>
 </body>
 </html>

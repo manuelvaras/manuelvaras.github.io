@@ -19,21 +19,29 @@ const segura=(S,c)=>{const k=c%(2*S.L+1);return k===S.L+2||k===(S.L>5?3:2)};
 const enPista=(S,pr)=>pr>=0&&pr<=med(S).T-2;
 const cubierta=(S,id,f)=>(S.es[id+':'+f]||0)>0;
 const vivos=S=>S.or.filter(id=>!S.pl.find(p=>p.id===id)?.fu);
+/* Equipos: S.eq guarda el equipo de cada jugador; sin equipos, cada uno va por su cuenta */
+const aliado=(S,a,b)=>a!==b&&!!S.eq&&S.eq[a]===S.eq[b];
+const completo=(S,id)=>S.t[id].every(p=>p===med(S).M);
+const gano=(S,id)=>S.eq?vivos(S).filter(q=>S.eq[q]===S.eq[id]).every(q=>completo(S,q)):completo(S,id);
+/* De quién son las fichas que mueve: las propias o, si ya las llevó todas, las de un compañero */
+const dueno=(S,id)=>{if(!S.eq||!completo(S,id))return id;const n=S.or.length,i=S.or.indexOf(id);for(let k=1;k<n;k++){const q=S.or[(i+k)%n];if(aliado(S,id,q)&&vivos(S).includes(q)&&!completo(S,q))return q}return id};
+const equiposOk=(n,eq)=>!eq||n>=4&&n%2===0;
+const repartoEq=(pl,eq)=>{const T=eq===1?pl.length/2:2;return Array.from({length:Math.ceil(T)},(_,t)=>pl.filter((_,i)=>(eq===1?i/2|0:i%2)===t))};
 const sale=(S,d)=>S.set.sal===2||d===6||(S.set.sal===0&&d===5);
 const valor=(S,i)=>S.d[i]*(S.x2?2:1);
 /* A dónde llega una ficha con ese dado; null si no puede */
 function destino(S,id,f,i){const pr=S.t[id][f],{M}=med(S);if(pr===M||S.us[i])return null;if(pr<0)return sale(S,S.d[i])?0:null;const a=pr+valor(S,i);return a>M?(S.set.ex?null:M):a}
 function jugadas(S,id){const o=[];if(!S.d)return o;for(const i of S.d[0]===S.d[1]&&!S.us[0]?[0]:[0,1])S.t[id].forEach((pr,f)=>{const a=destino(S,id,f,i);if(a!=null&&!o.some(x=>x.i===i&&S.t[id][x.f]===pr))o.push({i,f,a})});return o}
 /* Rivales que se comería esa ficha al caer en pr */
-function presas(S,id,pr){if(!enPista(S,pr))return[];const c=celda(S,id,pr),r=[];if(segura(S,c))return r;for(const q of vivos(S))if(q!==id){const L=S.t[q].map((x,f)=>enPista(S,x)&&celda(S,q,x)===c?f:-1).filter(f=>f>=0);if(L.length===1&&!cubierta(S,q,L[0]))r.push([q,L[0]])}return r}
+function presas(S,id,pr){if(!enPista(S,pr))return[];const c=celda(S,id,pr),r=[];if(segura(S,c))return r;for(const q of vivos(S))if(q!==id&&!aliado(S,id,q)){const L=S.t[q].map((x,f)=>enPista(S,x)&&celda(S,q,x)===c?f:-1).filter(f=>f>=0);if(L.length===1&&!cubierta(S,q,L[0]))r.push([q,L[0]])}return r}
 /* Posición del recorrido de id que corresponde a una casilla; null si nunca pasa por ahí */
 const desde=(S,id,c)=>{const{A,T}=med(S),x=(c-S.as[id]*A-S.L-2+2*T)%T;return x===T-1?null:x};
 /* Fichas a las que se puede apuntar con un poder: [jugador, ficha] */
-function blancos(S,id,x,f){const o=[],{M}=med(S),mias=ok=>S.t[id].forEach((pr,i)=>ok(pr,i)&&o.push([id,i])),riv=ok=>{for(const q of vivos(S))if(q!==id)S.t[q].forEach((pr,i)=>ok(pr,i,q)&&o.push([q,i]))},libre=(pr,i,q)=>enPista(S,pr)&&!cubierta(S,q,i);
+function blancos(S,id,x,f){const o=[],{M}=med(S);id=dueno(S,id);const mias=ok=>S.t[id].forEach((pr,i)=>ok(pr,i)&&o.push([id,i])),riv=ok=>{for(const q of vivos(S))if(q!==id&&!aliado(S,id,q))S.t[q].forEach((pr,i)=>ok(pr,i,q)&&o.push([q,i]))},libre=(pr,i,q)=>enPista(S,pr)&&!cubierta(S,q,i);
  if(x===0)mias((pr,i)=>enPista(S,pr)&&!cubierta(S,id,i));
  else if(x===1)riv((pr,i,q)=>libre(pr,i,q)&&pr>0);
  else if(x===2){const par=(g,q,i)=>desde(S,id,celda(S,q,S.t[q][i]))!=null&&desde(S,q,celda(S,id,S.t[id][g]))!=null&&celda(S,q,S.t[q][i])!==celda(S,id,S.t[id][g]);
-  if(f==null)mias((pr,g)=>enPista(S,pr)&&vivos(S).some(q=>q!==id&&S.t[q].some((p,i)=>libre(p,i,q)&&par(g,q,i))));else if(enPista(S,S.t[id][f]))riv((pr,i,q)=>libre(pr,i,q)&&par(f,q,i))}
+  if(f==null)mias((pr,g)=>enPista(S,pr)&&vivos(S).some(q=>q!==id&&!aliado(S,id,q)&&S.t[q].some((p,i)=>libre(p,i,q)&&par(g,q,i))));else if(enPista(S,S.t[id][f]))riv((pr,i,q)=>libre(pr,i,q)&&par(f,q,i))}
  else if(x===3)riv((pr,i,q)=>!S.fr[q]&&pr<M);
  else if(x===4)mias(pr=>pr>=0&&pr<M);
  else if(x===5)riv((pr,i,q)=>libre(pr,i,q)&&!segura(S,celda(S,q,pr)));
@@ -42,16 +50,16 @@ function blancos(S,id,x,f){const o=[],{M}=med(S),mias=ok=>S.t[id].forEach((pr,i)
 const cascaras=(S,id,pr)=>{const{T}=med(S),o=[];for(let k=1;k<4;k++){const c=(celda(S,id,pr)-k+T)%T;if(!segura(S,c)&&!S.tr.some(t=>t[0]===c))o.push(c)}return o};
 const avance=(S,id)=>{const{M}=med(S);return Math.round(100*S.t[id].reduce((a,p)=>a+Math.max(0,p),0)/(M*S.t[id].length))};
 /* Cuántos rivales podrían alcanzar esa posición con un tiro */
-function peligro(S,id,pr){if(!enPista(S,pr))return 0;const{T}=med(S),c=celda(S,id,pr);if(segura(S,c))return 0;let n=0;for(const q of vivos(S))if(q!==id)for(const x of S.t[q])if(enPista(S,x)){const d=(c-celda(S,q,x)+T)%T;if(d>0&&d<7&&x+d<=T-2)n++}return n}
+function peligro(S,id,pr){if(!enPista(S,pr))return 0;const{T}=med(S),c=celda(S,id,pr);if(segura(S,c))return 0;let n=0;for(const q of vivos(S))if(q!==id&&!aliado(S,id,q))for(const x of S.t[q])if(enPista(S,x)){const d=(c-celda(S,q,x)+T)%T;if(d>0&&d<7&&x+d<=T-2)n++}return n}
 
 /* ───────── Bots ───────── */
 function pesa(S,id,m){const pr=S.t[id][m.f],{T,M}=med(S);let v=(m.a-Math.max(0,pr))*.8;if(pr<0)v+=38;if(m.a===M)v+=45;if(pr<=T-2&&m.a>T-2)v+=26;
- for(const[q,f]of presas(S,id,m.a))v+=40+S.t[q][f]*.6;const c=enPista(S,m.a)&&celda(S,id,m.a);if(c!==false){if(segura(S,c))v+=12;if(S.tr.some(t=>t[0]===c&&t[1]!==id)&&!cubierta(S,id,m.f))v-=22}
+ for(const[q,f]of presas(S,id,m.a))v+=40+S.t[q][f]*.6;const c=enPista(S,m.a)&&celda(S,id,m.a);if(c!==false){if(segura(S,c))v+=12;if(S.tr.some(t=>t[0]===c&&t[1]!==id&&!aliado(S,id,t[1]))&&!cubierta(S,id,m.f))v-=22}
  if(!cubierta(S,id,m.f))v+=(peligro(S,id,pr)-peligro(S,id,m.a))*(8+Math.max(0,pr)*.25);return v}
 function botMueve(S,id,niv){const J=jugadas(S,id);if(!J.length)return null;if(Math.random()<[.55,.15,0][niv])return J[Math.floor(Math.random()*J.length)];return J.map(m=>[pesa(S,id,m),m]).sort((a,b)=>b[0]-a[0])[0][1]}
 /* Elige si conviene usar un poder ahora: devuelve {x,f,q,g} o null */
-function botPoder(S,id,niv){if(Math.random()<[.7,.35,.1][niv])return null;const pr=(q,f)=>S.t[q][f],{T}=med(S);let mejor=null,mv=0;const pon=(v,o)=>{if(v>mv){mv=v;mejor=o}};
- for(const x of new Set(S.po[id])){const B=blancos(S,id,x);
+function botPoder(S,id,niv){if(Math.random()<[.7,.35,.1][niv])return null;const yo_=id;id=dueno(S,id);const pr=(q,f)=>S.t[q][f],{T}=med(S);let mejor=null,mv=0;const pon=(v,o)=>{if(v>mv){mv=v;mejor=o}};
+ for(const x of new Set(S.po[yo_])){const B=blancos(S,id,x);
   if(x===7)pon(18,{x});
   if(x===0)for(const[q,f]of B){const p=peligro(S,q,pr(q,f));if(p)pon(p*12+pr(q,f)*.4,{x,f})}
   if(x===1)for(const[q,f]of B)if(pr(q,f)>T*.3)pon(pr(q,f)*.3,{x,q,g:f});
@@ -66,55 +74,59 @@ function botPoder(S,id,niv){if(Math.random()<[.7,.35,.1][niv])return null;const 
 class Ludo extends Anfitrion{
  me(m){super.me(m);if(this.S?.ph==='juego'&&m.v?.n===this.S.sq)setTimeout(()=>game===this&&this.tick(),0)}
  addBot(){const S=this.S;if(S.pl.length>=JUEGO.max)return;const a=this.libre(rnd(8));S.pl.push({id:'b'+uid().slice(1),n:NOM[a]+' (bot)',a,s:0,on:1,b:1});this.pub(1)}
- saca(id){super.saca(id);const S=this.S;if(S.ph!=='juego'||!S.t[id])return;S.t[id]=S.t[id].map(()=>-1);S.po[id]=[];if(vivos(S).length<2)return this.final();if(S.or[S.tu]===id)this.sigue();this.pub(1)}
- inicia(){const S=this.S,n=S.pl.length,N=Math.max(4,n),J=shuf(S.pl.map(p=>p.id)),as={},t={},po={},lib=POD.map((_,i)=>i).filter(i=>S.set.p[i]);
+ saca(id){super.saca(id);const S=this.S;if(S.ph!=='juego'||!S.t[id])return;S.t[id]=S.t[id].map(()=>-1);S.po[id]=[];if(vivos(S).length<2||S.eq&&new Set(vivos(S).map(q=>S.eq[q])).size<2)return this.final();if(S.or[S.tu]===id)this.sigue();this.pub(1)}
+ empezar(){if(equiposOk(this.S.pl.length,this.S.set.eq))super.empezar()}
+ inicia(){const S=this.S,n=S.pl.length,N=Math.max(4,n);let J=shuf(S.pl.map(p=>p.id)),eq=null;
+  /* Los compañeros se sientan alternados, para que los turnos se repartan entre equipos */
+  if(S.set.eq){const E=shuf(repartoEq(S.pl,S.set.eq)).map(g=>shuf(g.map(p=>p.id)));J=Array.from({length:n},(_,i)=>E[i%E.length][i/E.length|0]);eq={};E.forEach((g,t)=>g.forEach(id=>eq[id]=t))}
+  const as={},t={},po={},lib=POD.map((_,i)=>i).filter(i=>S.set.p[i]);
   J.forEach((id,i)=>{as[id]=n===2?i*2:i;t[id]=Array.from({length:S.set.f},(_,f)=>S.set.ini&&!f?0:-1);po[id]=S.set.reg&&lib.length?[lib[rnd(lib.length)]]:[]});
   this.esp=Date.now()+1500;
-  this.fase('juego',0,{N,L:N>6?5:6,as,t,po,or:J,tu:-1,es:{},fr:{},tr:[],ev:[],en:0,sq:0,fn:S.set.lim?Date.now()+S.set.lim*6e4:0,d:null,us:[0,0],x2:0,tp:'tira'});this.sigue();this.pub(1)}
+  this.fase('juego',0,{N,L:N>6?5:6,eq,as,t,po,or:J,tu:-1,es:{},fr:{},tr:[],ev:[],en:0,sq:0,fn:S.set.lim?Date.now()+S.set.lim*6e4:0,d:null,us:[0,0],x2:0,tp:'tira'});this.sigue();this.pub(1)}
  ev(o,ms){const S=this.S;S.ev=[...S.ev,{i:++S.en,...o}].slice(-26);this.esp=Math.max(Date.now(),this.esp||0)+ms}
  /* Nuevo punto de decisión: se reinicia el reloj del jugador y el tiempo de "pensar" de los bots */
- decide(tp){const S=this.S;S.tp=tp;S.sq++;S.dl=this.esp+S.set.t*1000;this.pi=this.esp+150+rnd(450)}
+ decide(tp){const S=this.S;this.esp=Math.max(Date.now(),this.esp||0);S.tp=tp;S.sq++;S.dl=this.esp+S.set.t*1000;this.pi=this.esp+150+rnd(450)}
  sigue(){const S=this.S;if(S.fn&&Date.now()>S.fn){this.ev({t:'tiempo'},1200);return this.final()}for(let v=0;v<40;v++){S.tu=(S.tu+1)%S.or.length;const id=S.or[S.tu];if(this.jug(id)?.fu||!this.jug(id))continue;
    for(let f=0;f<S.t[id].length;f++){const k=id+':'+f;if(S.es[k]&&--S.es[k]<=0)delete S.es[k]}
    if(S.fr[id]){delete S.fr[id];this.ev({t:'salta',p:id},1200);continue}break}
   S.d=null;S.us=[0,0];S.x2=0;S.re=0;S.ex=0;S.up=0;this.decide('tira')}
  tira(id){const S=this.S,a=1+rnd(6),b=1+rnd(6),x=combo(a,b);let g=-1;if(x>=0&&S.set.p[x]){if(S.po[id].length<MANO){S.po[id].push(x);g=x;this.cuenta(id,'g')}else g=-2}
   S.d=[a,b];S.us=[0,0];S.x2=S.x2===1?2:0;if(a===b&&S.set.dob)S.ex=1;this.ev({t:'tira',p:id,d:[a,b],g,x2:S.x2},g>=0?2250:1250);
-  if(!jugadas(S,id).length){this.ev({t:'nada',p:id},900);this.cierra(id)}else this.decide('mueve')}
+  if(!jugadas(S,dueno(S,id)).length){this.ev({t:'nada',p:id},900);this.cierra(id)}else this.decide('mueve')}
  /* Terminó el tiro: con dobles, al comer o al llegar a la meta se tira de nuevo (hasta 2 veces) */
- cierra(id){const S=this.S;if(S.t[id].every(p=>p===med(S).M))return this.final();if(S.ex&&S.re<2){S.re++;S.ex=0;S.d=null;S.us=[0,0];S.x2=0;S.up=0;this.ev({t:'otra',p:id},500);return this.decide('tira')}this.sigue()}
+ cierra(id){const S=this.S;if(gano(S,id))return this.final();if(S.ex&&S.re<2){S.re++;S.ex=0;S.d=null;S.us=[0,0];S.x2=0;S.up=0;this.ev({t:'otra',p:id},500);return this.decide('tira')}this.sigue()}
  casa(id,q,f){const S=this.S;S.t[q][f]=-1;delete S.es[q+':'+f];this.ev({t:'come',p:id,q,f},1200);this.cuenta(id,'c');this.cuenta(q,'r');
   const V=this.jug(q),A=this.jug(id);if(V?.b&&Math.random()<.65)this.gesto(V,[1,5,6][rnd(3)],id);if(A?.b&&Math.random()<.4)this.gesto(A,[0,8,9][rnd(3)])}
  gesto(p,g,a){const T=this.esp-Date.now()+300;setTimeout(()=>{if(game!==this)return;const x=g+10*(a?this.S.pl.findIndex(q=>q.id===a)+1:0);lanza(x,p.id);this.net.fx(x,p.id)},Math.max(0,T))}
- aterriza(id,f){const S=this.S,pr=S.t[id][f],{M}=med(S);if(pr===M){S.ex=1;this.ev({t:'meta',p:id,f},1000);return}if(!enPista(S,pr))return;
-  const c=celda(S,id,pr),k=S.tr.findIndex(t=>t[0]===c&&t[1]!==id);if(k>=0&&!cubierta(S,id,f)){const de=pr,a=Math.max(0,pr-RESBALON);this.cuenta(S.tr[k][1],'k');S.tr.splice(k,1);S.t[id][f]=a;this.ev({t:'resbala',p:id,f,de,a},1100);return}
-  for(const[q,g]of presas(S,id,pr)){S.ex=1;this.casa(id,q,g)}}
- mueve(id,i,f){const S=this.S,de=S.t[id][f],a=destino(S,id,f,i);S.us[i]=1;S.t[id][f]=a;this.ev({t:'mueve',p:id,f,de,a},de<0?520:(a-de)*100+150);this.aterriza(id,f);this.cuentaS();
-  if(S.t[id].every(p=>p===med(S).M)||!jugadas(S,id).length)this.cierra(id);else this.decide('mueve')}
- poder(id,o){const S=this.S,{x,f,q,g}=o,k=S.po[id].indexOf(x);if(k<0||S.up||S.tp!=='tira'||S.x2)return false;const en=(L,a,b)=>L.some(z=>z[0]===a&&z[1]===b);
-  if(x===2?!(en(blancos(S,id,2),id,f)&&en(blancos(S,id,2,f),q,g)):[1,3,5].includes(x)?!en(blancos(S,id,x),q,g):x!==7&&!en(blancos(S,id,x),id,f))return false;
-  S.po[id].splice(k,1);S.up=1;this.cuenta(id,'w');this.ev({t:'poder',p:id,x,f,q,g,...(x===6?{c:cascaras(S,id,S.t[id][f])}:{})},1300);
-  if(x===0)S.es[id+':'+f]=2;
+ aterriza(yo,f,id=yo){const S=this.S,o=id===yo?{}:{o:id},pr=S.t[id][f],{M}=med(S);if(pr===M){S.ex=1;this.ev({t:'meta',p:yo,f,...o},1000);return}if(!enPista(S,pr))return;
+  const c=celda(S,id,pr),k=S.tr.findIndex(t=>t[0]===c&&t[1]!==id&&!aliado(S,id,t[1]));if(k>=0&&!cubierta(S,id,f)){const de=pr,a=Math.max(0,pr-RESBALON);this.cuenta(S.tr[k][1],'k');S.tr.splice(k,1);S.t[id][f]=a;this.ev({t:'resbala',p:yo,f,de,a,...o},1100);return}
+  for(const[q,g]of presas(S,id,pr)){S.ex=1;this.casa(yo,q,g)}}
+ mueve(id,i,f){const S=this.S,o=dueno(S,id),de=S.t[o][f],a=destino(S,o,f,i);S.us[i]=1;S.t[o][f]=a;this.ev({t:'mueve',p:id,f,de,a,...(o===id?{}:{o})},de<0?520:(a-de)*100+150);this.aterriza(id,f,o);this.cuentaS();
+  if(gano(S,id)||!jugadas(S,dueno(S,id)).length)this.cierra(id);else this.decide('mueve')}
+ poder(id,o){const S=this.S,{x,f,q,g}=o,D=dueno(S,id),k=S.po[id].indexOf(x);if(k<0||S.up||S.tp!=='tira'||S.x2)return false;const en=(L,a,b)=>L.some(z=>z[0]===a&&z[1]===b);
+  if(x===2?!(en(blancos(S,id,2),D,f)&&en(blancos(S,id,2,f),q,g)):[1,3,5].includes(x)?!en(blancos(S,id,x),q,g):x!==7&&!en(blancos(S,id,x),D,f))return false;
+  S.po[id].splice(k,1);S.up=1;this.cuenta(id,'w');this.ev({t:'poder',p:id,x,f,q,g,...(D===id?{}:{o:D}),...(x===6?{c:cascaras(S,D,S.t[D][f])}:{})},1300);
+  if(x===0)S.es[D+':'+f]=2;
   if(x===1){const de=S.t[q][g],a=Math.max(0,de-SOPLO);S.t[q][g]=a;this.ev({t:'vuelve',p:q,f:g,de,a},700)}
-  if(x===2){const a=desde(S,id,celda(S,q,S.t[q][g])),b=desde(S,q,celda(S,id,S.t[id][f]));S.t[id][f]=a;S.t[q][g]=b;this.ev({t:'cambia',p:id,f,a,q,g,b},1050)}
+  if(x===2){const a=desde(S,D,celda(S,q,S.t[q][g])),b=desde(S,q,celda(S,D,S.t[D][f]));S.t[D][f]=a;S.t[q][g]=b;this.ev({t:'cambia',p:id,o:D,f,a,q,g,b},1050)}
   if(x===3)S.fr[q]=1;
-  if(x===4){const de=S.t[id][f],a=Math.min(med(S).M,de+VUELO);S.t[id][f]=a;this.ev({t:'vuela',p:id,f,de,a},1150);this.aterriza(id,f)}
+  if(x===4){const de=S.t[D][f],a=Math.min(med(S).M,de+VUELO);S.t[D][f]=a;this.ev({t:'vuela',p:id,o:D,f,de,a},1150);this.aterriza(id,f,D)}
   if(x===5)this.casa(id,q,g);
-  if(x===6)for(const c of cascaras(S,id,S.t[id][f]))S.tr.push([c,id]);
+  if(x===6)for(const c of cascaras(S,D,S.t[D][f]))S.tr.push([c,id]);
   if(x===7)S.x2=1;
-  this.cuentaS();if(S.t[id].every(p=>p===med(S).M))this.final();else this.decide('tira');return true}
+  this.cuentaS();if(gano(S,id))this.final();else this.decide('tira');return true}
  cuentaS(){for(const p of this.S.pl)if(this.S.t[p.id])p.s=avance(this.S,p.id)}
  final(){this.cuentaS();this.S.fz=1;this.S.dl=0}
  premios(){return[['Terror del tablero','se comió más fichas','c'],['Hechicero','usó más poderes','w'],['Imán de desgracias','volvió más veces a casa','r'],['Rey del plátano','hizo resbalar a más rivales','k']].map(([a,b,c])=>[a,b,this.mejores(c)]).filter(a=>a[2].length)}
- paso({now,val}){const S=this.S;if(now<(this.esp||0))return 0;if(S.fz)return this.fase('end',0,{aw:this.premios(),fz:0});
+ paso({now,val}){const S=this.S;if(now<(this.esp||0))return 0;if(S.fz)return this.fase('end',0,{aw:this.premios(),fz:0,eq:S.eq});
   const id=S.or[S.tu],p=this.jug(id);if(!p||p.fu){this.sigue();return 1}
-  const v=p.b?null:val(id),solo=S.tp==='mueve'&&jugadas(S,id),auto=p.b||!p.on||p.af,niv=p.b?S.set.b:1;
+  const v=p.b?null:val(id),D=dueno(S,id),solo=S.tp==='mueve'&&jugadas(S,D),auto=p.b||!p.on||p.af,niv=p.b?S.set.b:1;
   if(v&&v.n===S.sq){p.mi=0;
    if(v.a==='tira'&&S.tp==='tira'){this.tira(id);return 1}
-   if(v.a==='mueve'&&S.tp==='mueve'&&solo.some(m=>m.a===destino(S,id,v.f,v.i))&&(v.i===0||v.i===1)&&destino(S,id,v.f,v.i)!=null){this.mueve(id,v.i,v.f);return 1}
+   if(v.a==='mueve'&&S.tp==='mueve'&&solo.some(m=>m.a===destino(S,D,v.f,v.i))&&(v.i===0||v.i===1)&&destino(S,D,v.f,v.i)!=null){this.mueve(id,v.i,v.f);return 1}
    if(v.a==='poder'&&this.poder(id,v))return 1}
   if(solo&&solo.length===1&&now>this.esp+250){this.mueve(id,solo[0].i,solo[0].f);return 1}
   const tarde=now>S.dl+400;if(!(auto?now>(this.pi||0):tarde))return 0;
   if(!auto){p.mi=(p.mi||0)+1;if(p.mi>1)p.af=1}
-  if(S.tp==='tira'){const o=auto&&!S.up&&!S.x2?botPoder(S,id,niv):null;if(!o||!this.poder(id,o))this.tira(id)}else{const m=botMueve(S,id,niv);this.mueve(id,m.i,m.f)}return 1}
+  if(S.tp==='tira'){const o=auto&&!S.up&&!S.x2?botPoder(S,id,niv):null;if(!o||!this.poder(id,o))this.tira(id)}else{const m=botMueve(S,D,niv);this.mueve(id,m.i,m.f)}return 1}
 }

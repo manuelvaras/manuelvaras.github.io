@@ -16,7 +16,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0f0b;color:var(--in
 #s{position:absolute;left:0;top:0;width:var(--W);height:var(--H);overflow:hidden;transform-origin:0 0}
 .rot #cmd{touch-action:pan-y!important}
 .rot #s{transform:translateX(100vw) rotate(90deg)}
-#c{position:absolute;inset:0;width:100%;height:100%;display:block}
+#v{position:absolute;inset:0}#p{pointer-events:none}#g,#c,#p{position:absolute;inset:0;width:100%;height:100%;display:block}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .hide{display:none!important}
 svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -94,9 +94,9 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .lg{position:absolute;z-index:9;left:50%;top:calc(46px + var(--t));transform:translateX(-50%);display:flex;align-items:center;gap:11px;background:#1a130bf5;border-radius:9px;padding:8px 20px 8px 14px;box-shadow:0 0 0 2px var(--gold),0 6px 20px #000c;font:700 20px/1.1 Almendra,serif;color:#fff1cf;animation:ms 4.2s forwards;pointer-events:none;translate:0}.lg svg{color:var(--gold);width:30px;height:30px}.lg small{display:block;font:700 13px/1 "Alegreya Sans";color:var(--gold)}
 @keyframes lgk{0%{opacity:0;margin-top:-14px}8%,85%{opacity:1;margin-top:0}100%{opacity:0}}.lg{animation-name:lgk}
 .fin{width:min(660px,94%)}.gf{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gf figure{margin:0;background:#0009;border-radius:6px;padding:6px 6px 2px}.gf figcaption{font-weight:700;font-size:14px}.gf svg{display:block;width:100%;height:auto}.gf text{font:500 10.5px "Alegreya Sans",sans-serif;fill:#cdbf9f}.gf .n{font-weight:800;font-size:12px;fill:#f6edd8}.gk{opacity:.8}.card .nl{color:var(--gold);font-weight:800;margin:0 0 8px}.nl svg{width:18px;height:18px;vertical-align:-3px}
-</style></head>
+#home #fh{left:calc(130px + var(--l))}</style></head>
 <body class="m"><div id="s">
-<canvas id="c"></canvas>
+<div id="v"><canvas id="g" style="display:none"></canvas><canvas id="c"></canvas><canvas id="p" style="display:none"></canvas></div>
 <div id="hud" class="hide">
  <div id="top"><div id="rs" style="display:flex;gap:4px"></div><div id="age"></div><span id="wx"></span><div id="clk">0:00</div><button class="tb" id="sp" aria-label="Velocidad del juego">1x</button><button class="tb hide" id="fs"></button><button class="tb" id="bm" aria-label="Menú"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
  <div id="msg" aria-live="polite"></div>
@@ -115,6 +115,6 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
  <div id="op"><div class="sg" id="od" role="group" aria-label="Dificultad"></div><div class="sg" id="om" role="group" aria-label="Mapa"></div><button class="go alt" id="cam">Campaña</button><button class="go alt hide" id="cont">Continuar</button><button class="go" id="go" disabled>Cargando…</button></div><div id="pg"></div></div>
 <div id="camp" class="ov hide"></div><div id="menu" class="ov hide"></div><div id="end" class="ov hide"></div>
 </div>
-<script src="data.js"></script><script src="sim.js"></script><script src="camp.js"></script><script src="view.js"></script><script src="ui.js"></script>
+<script src="data.js"></script><script src="sim.js"></script><script src="camp.js"></script><script src="view.js"></script><script src="gl.js"></script><script src="ui.js"></script>
 <script>(function(){var a=document.querySelector('#home');if(!a)return;var b=document.createElement('button');b.type='button';b.id='bcomp';b.textContent='Compartir';if(a.classList.contains('go'))b.className='go sec';else if(a.classList.contains('btn'))b.className='btn';else b.className=a.className;b.onclick=function(){var u=location.href.split('#')[0],d={title:document.title,text:'Juega conmigo: '+document.title,url:u};if(navigator.share){navigator.share(d).catch(function(){})}else{navigator.clipboard.writeText(u).then(function(){b.textContent='¡Enlace copiado!';setTimeout(function(){b.textContent='Compartir'},2000)}).catch(function(){})}};a.appendChild(b)})();</script>
 </body></html>

@@ -32,6 +32,16 @@ const Snd = {
     s.start(0, t, len + .04);
   },
   // Respuesta de radio al recibir una orden: dos o tres tonos cortos y un clic, con tono propio por personaje
+  // Tic-tac de una carga armada: tono agudo (tic) y grave (tac), con distancia y paneo
+  tic(x, z, tic) {
+    const c = this.ctx; if (!c || !this.on) return; const [d, p] = this.place(x, z), g = .2 / (1 + (d / 10) ** 2); if (g < .004) return;
+    const t = c.currentTime, o = c.createOscillator(), e = c.createGain(), f = c.createBiquadFilter();
+    o.type = 'triangle'; o.frequency.value = tic ? 2300 : 1500; f.type = 'bandpass'; f.frequency.value = tic ? 2300 : 1500; f.Q.value = 3;
+    e.gain.setValueAtTime(g, t); e.gain.exponentialRampToValueAtTime(.0005, t + .05);
+    o.connect(f); f.connect(e);
+    if (c.createStereoPanner) { const pn = c.createStereoPanner(); pn.pan.value = p; e.connect(pn); pn.connect(this.out); } else e.connect(this.out);
+    o.start(t); o.stop(t + .06);
+  },
   lastAck: 0,
   ack(id, tipo) {
     const c = this.ctx; if (!c || !this.on) return; const now = c.currentTime; if (now - this.lastAck < .3) return; this.lastAck = now;

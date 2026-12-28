@@ -114,7 +114,18 @@ function doOrder(m, dt) {
   else if (o.type === 'alicate') { if (d < 1.7) { if (hold(1.5)) { L.cut(Math.floor(o.x), Math.floor(o.z)); Snd.play('cut', m.x, m.z); say('Paso abierto en la alambrada.'); } else if (Math.floor(m.busy * 2.4) !== Math.floor((m.busy - dt) * 2.4)) Snd.play('cut', m.x, m.z); } else if (!m.path) m.ord = null; }
   else if (o.type === 'bomba') { if (d < (o.o >= 0 ? 2.9 : .9) || (!m.path && d < 3.2)) { if (hold(1.8)) { if (o.o >= 0 && G.charges.some(c => c.o === o.o)) return; plant(o); m.ammo.bomba--; Snd.play('plant', m.x, m.z); say('Carga colocada. Aléjate y pulsa Detonar.'); acts(); } } else if (!m.path) m.ord = null; }
 }
-function plant(o) { const b = new Builder(); b.box(0, 0, 0, .3, .16, .22, '#8a3a22'); b.box(0, .16, 0, .12, .05, .1, '#222'); const m = b.mesh(matChar), x = o.o >= 0 ? L.objs[o.o] : null, a = x ? Math.atan2(o.px - x.x, o.pz - x.z) : 0, px = x ? x.x + Math.sin(a) * 1.75 : o.x, pz = x ? x.z + Math.cos(a) * 1.75 : o.z; m.position.set(px, .03, pz); G.root.add(m); G.charges.push({ x: px, z: pz, o: o.o ?? -1, m, on: true }); }
+function plant(o) {
+  // Bombita con reloj: cuerpo oscuro, tapa de bronce, esfera con manecilla y un LED rojo que parpadea
+  const g = new THREE.Group(), x = o.o >= 0 ? L.objs[o.o] : null, a = x ? Math.atan2(o.px - x.x, o.pz - x.z) : 0, px = x ? x.x + Math.sin(a) * 1.75 : o.x, pz = x ? x.z + Math.cos(a) * 1.75 : o.z;
+  const cuerpo = new THREE.Mesh(new THREE.CylinderGeometry(.13, .13, .24, 14), new THREE.MeshStandardMaterial({ color: '#2b2622', roughness: .45, metalness: .3 })); cuerpo.position.y = .12;
+  const tapa = new THREE.Mesh(new THREE.CylinderGeometry(.095, .095, .04, 14), new THREE.MeshStandardMaterial({ color: '#b08a3a', metalness: .8, roughness: .3 })); tapa.position.y = .26;
+  const esfera = new THREE.Mesh(new THREE.CircleGeometry(.075, 16), new THREE.MeshBasicMaterial({ color: '#f2ead0' })); esfera.rotation.x = -Math.PI / 2; esfera.position.y = .285;
+  const pivote = new THREE.Group(); pivote.position.y = .29;
+  const manecilla = new THREE.Mesh(new THREE.BoxGeometry(.012, .005, .066), new THREE.MeshBasicMaterial({ color: '#111' })); manecilla.position.z = .03; pivote.add(manecilla);
+  const led = new THREE.Mesh(new THREE.SphereGeometry(.03, 8, 6), new THREE.MeshBasicMaterial({ color: '#ff3322' })); led.position.set(.11, .2, 0);
+  g.add(cuerpo, tapa, esfera, pivote, led); g.position.set(px, .03, pz); G.root.add(g);
+  G.charges.push({ x: px, z: pz, o: o.o ?? -1, m: g, on: true, led, hand: pivote, tk: .5, ph: false });
+}
 function throwStone(m, x, z) { if (m.cd > 0) return; if (Math.hypot(x - m.x, z - m.z) > 11) return say('Demasiado lejos para la piedra.'); m.a = Math.atan2(x - m.x, z - m.z); m.cd = 2.5; m.g.th = 1; G.stones.push({ x0: m.x, z0: m.z, x, z, t: 0, m: (() => { const s = new THREE.Mesh(new THREE.IcosahedronGeometry(.1), wreckMat); G.root.add(s); return s; })() }); }
 
 /* ---------- simulación ---------- */
@@ -151,6 +162,7 @@ store.tut = store.get('tut');
 const floor = e => (L.docks || []).some(([x, z, w, d]) => e.x > x && e.z > z && e.x < x + w && e.z < z + d) ? 'madera' : L.th.nieve ? 'nieve' : L.th.arena ? 'arena' : 'barro';
 function step(dt) {
   G.t += dt; const over = G.over;
+  if (!over) for (const q of G.charges) if (q.on && q.hand) { q.hand.rotation.y -= dt * .5; q.tk -= dt; if (q.tk <= 0) { q.tk = .5; q.ph = !q.ph; q.led.visible = q.ph; Snd.tic(q.x, q.z, q.ph); } }
   for (const m of G.men) {
     m.cd -= dt; if (m.hp <= 0) continue; if (m.locked) { m.v = 0; continue; }
     const sp = m.carry ? 1.7 : m.cro ? 1.45 : m.run ? 4.7 : 2.8; if (m.path) { if (move(m, sp, dt) === 2) { if (!m.cro) Snd.play(floor(m), m.x, m.z, m.run ? 1.5 : .8); else Snd.play(floor(m), m.x, m.z, .22); if (m.run) noise(m.x, m.z, 5); if (L.th.nieve || m.run) smk.emit(m.x, .1, m.z, rr(-.3, .3), .35, rr(-.3, .3), .5, .2, .6, ...(L.th.nieve ? [.7, .78, .9] : L.th.arena ? [.75, .5, .32] : [.45, .47, .45]), .35); } } else m.v = 0;

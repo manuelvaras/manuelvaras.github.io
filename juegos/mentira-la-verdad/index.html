@@ -11,7 +11,7 @@
 <meta property="og:title" content="Mentira la Verdad"><meta property="og:description" content="Datos insólitos, mentiras creíbles y votación. Juego en línea para toda la familia, gratis y sin registro.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://manuelvaras.github.io/juegos/mentira-la-verdad/"><meta property="og:image" content="https://manuelvaras.github.io/juegos/mentira-la-verdad/portada.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@600;700;800;900&display=swap">
-<link rel="stylesheet" href="../comun/fiesta.css?v=1">
+<link rel="stylesheet" href="../comun/fiesta.css?v=2">
 <style>
 /* Diario popular: titulares gordos, recuadro rojo de "insólito" y la palabra clave tapada con tinta */
 :root{color-scheme:light;--bg:#19c8b9;--ink:#1b1030;--paper:#fff;--fuerte:#d81e4a;--alt:#5a2bd0;--foco:#5a2bd0;--dis:Anton,Impact,"Arial Narrow",sans-serif;--texto:Barlow,system-ui,sans-serif;--rad:10px}
@@ -32,11 +32,11 @@ body{font-size:18px}h1{text-transform:uppercase;line-height:.98!important}
 </style>
 </head>
 <body data-p="home">
-<header id="top"><span class="dis" id="brand"></span><span class="sp"></span><span id="clock" hidden aria-label="Segundos restantes"></span><button id="voz" aria-label="Voz"></button><button id="snd" aria-label="Sonido"></button></header>
+<header id="top"><span class="dis" id="brand"></span><span class="sp"></span><span id="clock" hidden aria-label="Segundos restantes"></span><button id="sale" aria-label="Salir de la sala" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5M10 12h10M16 8l4 4-4 4"/></svg></button><button id="voz" aria-label="Voz"></button><button id="snd" aria-label="Sonido"></button></header>
 <main id="app"></main>
 <script src="../comun/peerjs.min.js" async></script>
-<script src="../comun/fiesta.js?v=1"></script>
-<script src="datos.js?v=1"></script>
+<script src="../comun/fiesta.js?v=2"></script>
+<script src="datos.js?v=2"></script>
 <script>
 const PTS={acierto:300,engano:150},PASO=5200,FINAL=7200,SELLO=2.6;
 const igual=(a,b)=>norm(a)===norm(b);

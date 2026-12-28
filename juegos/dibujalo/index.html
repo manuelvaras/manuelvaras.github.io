@@ -73,7 +73,7 @@ body.conrx #app{padding-bottom:96px}
 </style>
 </head>
 <body data-p="home">
-<header id="top"><span class="dis" id="brand"></span><span class="sp"></span><claude-share></claude-share><span id="clock" hidden aria-label="Segundos restantes"></span><button id="voz" aria-label="Voz"></button><button id="snd" aria-label="Sonido"></button></header>
+<header id="top"><span class="dis" id="brand"></span><span class="sp"></span><claude-share></claude-share><span id="clock" hidden aria-label="Segundos restantes"></span><button id="sale" aria-label="Salir de la sala" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5v16h5M10 12h10M16 8l4 4-4 4"/></svg></button><button id="voz" aria-label="Voz"></button><button id="snd" aria-label="Sonido"></button></header>
 <style>
 #home h1{font-size:clamp(42px,12.5vw,84px);letter-spacing:-.02em}@media(min-width:820px){#home h1{font-size:clamp(42px,6.6vw,84px)}}
 #home .lead{font-size:20px;font-weight:700;max-width:30ch}
@@ -150,7 +150,7 @@ body.conrx #app::after{height:0}body.conrx .juego{height:calc(100dvh - 118px)!im
 @media(max-width:819px) and (max-height:780px){body[data-p=draw] .juego .strip{display:none}}
 @media(max-width:819px) and (max-height:610px){.juego .opts{grid-template-columns:repeat(2,minmax(0,1fr))}.juego .opts button{font-size:14px;padding:4px 9px}#top{height:52px}#clock{width:44px;height:44px}.juego{gap:7px;min-height:calc(100dvh - 72px)}body.conrx .juego{min-height:calc(100dvh - 136px)}.juego .fit{min-height:120px}.juego .stage .vs{min-height:56px}.juego .mod,body[data-p=reveal] .juego .flat{display:none}}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" async id="pj"></script>
+<script src="../comun/peerjs.min.js" async id="pj"></script>
 <script>
 {
 /* ───────── Utilidades ───────── */
@@ -293,7 +293,7 @@ class RedDirecta{
  perdido(){return!this.c?.open}
  /* La conexión puede figurar abierta aunque el anfitrión ya no esté: se corta y se busca de nuevo */
  cae(){this.reciente=0;if(this.c?.open){try{this.c.close()}catch(e){}setTimeout(()=>this.link(),300)}}
- async promote(g){let p;try{p=await espera(this.crea(this.hid(g)),9000)}catch(e){return false}if(this.dead||this.reciente){p.destroy();return false}const v=this.P;this.host=true;this.gen=g;this.P=p;this.B={};this.C.clear();this.atiende();v?.destroy();return true}
+ async promote(g){this.reciente=0;let p;try{p=await espera(this.crea(this.hid(g)),9000)}catch(e){return false}if(this.dead||this.reciente){p.destroy();return false}const v=this.P;this.host=true;this.gen=g;this.P=p;this.B={};this.C.clear();this.atiende();v?.destroy();return true}
  hayOtro(){return new Promise(r=>{let c;const fin=v=>{this.nadie=null;clearTimeout(t);try{c?.close()}catch(e){}r(v)},t=setTimeout(()=>fin(false),3500);this.nadie=()=>fin(false);try{c=this.P.connect(this.hid(this.gen+1));c.on('open',()=>fin(true))}catch(e){fin(false)}})}
  close(){this.dead=1;this.P?.destroy()}
 }
@@ -411,8 +411,8 @@ function recibe(s){if(!s||!Array.isArray(s.pl)||typeof s.ph!=='string')return;co
  if(!game&&mi&&mi.sala===sala&&mi.k===st.kd&&(st.need?.includes(me.pid)||st.ph==='draw'&&!st.dn.includes(me.pid)))net?.blob('m',mi.k+':'+me.pid,mi.s);else if(!game)net?.stopBlob('m');
  render()}
 /* Relevo: si el anfitrión desaparece, el primer jugador conectado de la lista toma el control */
-function vigila(){if(game||!net?.listo||!st||promo)return;const q=Date.now()-ultimo;aviso(q>9000?'Se fue el anfitrión. Buscando quién sigue…':'');if(q>9000&&Date.now()-(net.corte||0)>9000){net.corte=Date.now();net.cae()}if(q<(net.perdido()?7500:13000)||!resp.z)return;
- const c=st.pl.filter(p=>!p.b&&p.on&&p.id!==st.hid).map(p=>p.id),i=c.indexOf(me.pid);if(i<0||q<(net.perdido()?7500:13000)+i*6000)return;promueve()}
+function vigila(){if(game||!net?.listo||!st||promo)return;const q=Date.now()-ultimo;const lob=st.ph==='lobby',lim=lob?45000:net.perdido()?7500:13000;aviso(q>9000?lob?'El anfitrión salió un momento. Esperando que vuelva…':'Se fue el anfitrión. Buscando quién sigue…':'');if(q>9000&&Date.now()-(net.corte||0)>9000){net.corte=Date.now();net.cae()}if(q<lim||!resp.z)return;
+ const c=st.pl.filter(p=>!p.b&&p.on&&p.id!==st.hid).map(p=>p.id),i=c.indexOf(me.pid);if(i<0||q<lim+i*6000)return;promueve()}
 async function promueve(){promo=1;const n=net,g=(st.gen||0)+1,ok=await n.promote(g);promo=0;if(net!==n||!ok){ultimo=Math.max(ultimo,Date.now()-6000);return}
  const S=JSON.parse(JSON.stringify(st)),Z=resp.z,D={};S.dl=S.dl?Date.now()+(['reveal','scores'].includes(S.ph)?Math.max(1500,left()):left()+6000):0;
  if(mi&&mi.k===S.kd&&mi.sala===sala)D[me.pid]=mi.s;const H=resp.hd?.id.split(':');if(H&&+H[1]===S.kd)D[H[2]]=resp.hd.s;
@@ -450,7 +450,8 @@ draw(){const y=yo();if(!y)return mira(publico()?'Estás en lista de espera':'Tod
  const [c,g]=lienzo(),K=st.k,M=st.mod,du=st.du?.[me.pid],prev=store(SS,'gb_dib'),ya=mi&&mi.k===K&&mi.sala===sala;let S=ya?dec(mi.s):prev?.k===K&&prev.s0===sala?dec(prev.s):[],cur=null,col=0,w=1,env=ya||st.dn.includes(me.pid),pend=null;
  const max=du?17000:34000,pap=h('div',{cls:'paper pad'},c),B=[0,y.a+1,((y.a+3)&7)+1],av=h('p',{style:'font-weight:900;text-align:center;min-height:24px','aria-live':'polite'});
  if(du)pap.append(h('div',{cls:'media m'+du[1]},'Esta mitad es de '+de(du[0]).n));
- const ve=()=>{const T=cur?[...S,cur]:S;if(M===3&&!env){g.clearRect(0,0,512,512);if(cur){const q=cur.p.at(-1);g.fillStyle=TINTA[cur.c];g.beginPath();g.arc(q[0],q[1],8,0,7);g.fill()}}else pinta(g,T);if(du&&!env){g.strokeStyle='#f0442e';g.lineWidth=5;for(const x of[205,307]){g.beginPath();g.moveTo(x,246);g.lineTo(x,266);g.stroke()}}};
+ const [cf,gf]=lienzo();let nf=0;const capa=()=>{if(S.length===nf+1)trazo(gf,S[nf]);else if(S.length!==nf)pinta(gf,S);nf=S.length};
+ const ve=()=>{if(M===3&&!env){g.clearRect(0,0,512,512);if(cur){const q=cur.p.at(-1);g.fillStyle=TINTA[cur.c];g.beginPath();g.arc(q[0],q[1],8,0,7);g.fill()}}else{capa();g.clearRect(0,0,512,512);g.drawImage(cf,0,0,512,512);if(cur)trazo(g,cur)}if(du&&!env){g.strokeStyle='#f0442e';g.lineWidth=5;for(const x of[205,307]){g.beginPath();g.moveTo(x,246);g.lineTo(x,266);g.stroke()}}};
  let tinta=enc(S).length;const xy=e=>{const r=c.getBoundingClientRect();let a=(e.clientX-r.left)/r.width*512,b=(e.clientY-r.top)/r.height*512;if(du)b=du[1]?Math.max(256,b):Math.min(256,b);return[lim(a),lim(b)]};
  const pon=e=>{const q=xy(e),l=cur.p.at(-1),d=Math.hypot(q[0]-l[0],q[1]-l[1]);if(d<3)return;cur.p.push(q);tinta+=2+2*Math.floor(d/31)};
  const guardaD=()=>store(SS,'gb_dib',{k:K,s0:sala,s:enc(S)});
@@ -527,6 +528,7 @@ let seg=-1;
 setInterval(()=>{vigila();if(!st)return;const c=$('clock'),v=['draw','lie','vote'].includes(st.ph);c.hidden=!v;if(v){const s=Math.ceil(left()/1000);if(s!==seg){seg=s;c.textContent=s;c.className=s<=5?'hot':'';if(s<=5&&s>0)SFX.tic()}}PANT.reloj?.()},200);
 let avE=null;
 function aviso(t){if(!t){avE?.remove();avE=null;return}if(avE)return;avE=h('div',{cls:'note err barra'},t,boton('Salir',()=>{cierra();inicio()}));document.body.append(avE)}
+$('sale').onclick=()=>{if(document.querySelector('.salida'))return;const q=h('div',{cls:'note barra salida',role:'alertdialog','aria-label':'Salir de la sala'},game&&sala?'¿Salir? Otro jugador dirigirá la partida.':'¿Salir de la sala?',h('span',{style:'display:flex;gap:8px;flex:none'},boton('Seguir',()=>q.remove()),boton('Salir',()=>{q.remove();cierra();inicio()},'alt')));document.body.append(q);q.querySelector('button').focus()};
 function toast(t){const e=h('div',{cls:'note barra',role:'status'},t);document.body.append(e);SFX.ok();setTimeout(()=>e.remove(),4500)}
 
 /* Al cerrar la página, avisar de inmediato a los demás */
@@ -549,9 +551,10 @@ async function crear(code,saved,local){cargando(local?'Preparando…':'Abriendo 
 async function entrar(code,sp){cargando('Buscando la sala '+code+'…');const n=net=mkNet();me.sp=sp?1:0;sala=code;ultimo=Date.now();
  try{await n.open(code,false,cbs(n))}catch(e){if(net===n){cierra();inicio(FALLA)}return}
  if(net!==n)return n.close();n.listo=1;pintaVoz();manda();store(SS,'dj_ses',{code,sp,t:Date.now()});
- setTimeout(()=>{if(!n.vio&&net===n){cierra();inicio('No encontramos la sala '+code+'. Revisa el código y que el anfitrión la tenga abierta.')}},16000)}
-function cargando(t){document.body.dataset.p='home';app.replaceChildren(h('div',{cls:'stage',style:'min-height:60dvh'},h('div',{style:'width:130px;animation:hop 1s infinite'},bicho(me.av)),h('h2',{cls:'frase'},t)))}
-function inicio(err){document.body.dataset.p='home';$('clock').hidden=true;$('brand').textContent='';
+ setTimeout(()=>{if(!n.vio&&net===n)cargando('La sala '+code+' aún no responde. Si el anfitrión está mandando el enlace por otra aplicación, espera a que vuelva al juego.')},12000);
+ setTimeout(()=>{if(!n.vio&&net===n){cierra();inicio('No encontramos la sala '+code+'. Revisa el código y que el anfitrión la tenga abierta. Si todo está bien, prueben con la misma red wifi.')}},75000)}
+function cargando(t){$('sale').hidden=false;document.body.dataset.p='home';app.replaceChildren(h('div',{cls:'stage',style:'min-height:60dvh'},h('div',{style:'width:130px;animation:hop 1s infinite'},bicho(me.av)),h('h2',{cls:'frase'},t)))}
+function inicio(err){$('sale').hidden=true;document.querySelector('.salida')?.remove();document.body.dataset.p='home';$('clock').hidden=true;$('brand').textContent='';
  const nm=h('input',{id:'nm',maxLength:12,placeholder:'Tu nombre',value:me.nm,autocomplete:'off','aria-label':'Tu nombre'}),bw=h('div',{}),cod=h('input',{id:'cod',maxLength:4,placeholder:'CÓDIGO','aria-label':'Código de la sala',autocomplete:'off',autocapitalize:'characters'}),msg=h('p',{cls:'note err'});msg.textContent=err||'';msg.hidden=!err;const di=t=>{msg.textContent=t;msg.hidden=false};
  const cambia=d=>{me.av=(me.av+d+8)&7;store(LS,'gb_av',me.av);bw.replaceChildren(bicho(me.av))};cambia(0);
  const listo=()=>{me.nm=clean(nm.value,12);if(!me.nm||feo(me.nm)){di(me.nm?'Elige un nombre apto para toda la familia.':'Primero escribe tu nombre.');nm.focus();return false}store(LS,'gb_nm',me.nm);return true};

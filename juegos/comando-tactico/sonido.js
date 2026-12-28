@@ -2,6 +2,13 @@
 /* Sonido: banco de tomas reales (CC0) y ambientes en bucle, con distancia, dirección y eco.
    Armas: The Free Firearm Sound Library. Pasos, telas, metales y golpes: Kenney. Ambos CC0 1.0. */
 const LOOPS = ['nieve', 'polvo', 'lluvia', 'mar', 'fuego', 'motor', 'sirena'];
+const FRASES = {
+  sel: ['¿Sí, señor?', '¿Mande?', 'Aquí estoy.', '¿Qué necesita, señor?'],
+  ok: ['Sí, señor.', 'Como usted diga.', 'A la orden.', 'Enseguida.', 'Entendido.'],
+  atq: ['Sí, señor. Ahí voy.', 'Entendido. A la orden.', 'Como usted diga, señor.'],
+  no: ['No, señor. No hay camino.', 'No puedo llegar, señor.']
+};
+const TONO = { lince: 1.0, buho: .9, chispa: 1.15, soldado: .85, oficial: .8, piloto: 1.05 };
 const Snd = {
   on: store.get('snd') !== false, ctx: null, raw: {}, buf: {}, loop: {}, off: {}, last: {},
   // volumen, variación de tono, envío a eco, alcance en metros
@@ -42,6 +49,23 @@ const Snd = {
     for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (c.sampleRate * .004));
     const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2200; const g2 = c.createGain(); g2.gain.value = .35;
     n.buffer = buf; n.connect(hp); hp.connect(g2); g2.connect(this.out); n.start(now);
+    setTimeout(() => this.hablar(id, tipo === 'sel' ? 'sel' : (tipo === 'cuchillo' || tipo === 'pistola' || tipo === 'fusil' || tipo === 'bomba' ? 'atq' : 'ok')), 260);
+  },
+  // Voz: frases cortas con la voz de síntesis del navegador o del teléfono (gratis, sin archivos)
+  vozES: null,
+  voces() {
+    if (this.vozES || !('speechSynthesis' in window)) return this.vozES;
+    const vs = speechSynthesis.getVoices().filter(v => /^es/i.test(v.lang));
+    this.vozES = vs.find(v => /-CL/i.test(v.lang)) || vs.find(v => /-(MX|419|US)/i.test(v.lang)) || vs.find(v => /-ES/i.test(v.lang)) || vs[0] || null;
+    return this.vozES;
+  },
+  habla(frase, tono) {
+    if (!this.on || !('speechSynthesis' in window)) return; const v = this.voces(); if (!v) return;
+    const u = new SpeechSynthesisUtterance(frase); u.voice = v; u.lang = v.lang; u.pitch = tono; u.rate = 1.08; u.volume = .95;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  },
+  hablar(id, tipo) {
+    const L = FRASES[tipo] || FRASES.ok; this.habla(L[Math.random() * L.length | 0], TONO[id] || 1);
   },
   bed(n, vol, pan = 0, tau = .4) { // enciende, mueve o apaga un ambiente
     const c = this.ctx; let l = this.loop[n]; if (!c || (!l && (vol < .004 || !this.buf[n]))) return;

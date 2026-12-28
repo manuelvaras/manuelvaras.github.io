@@ -1284,5 +1284,6 @@ run={v:4,c:0,u:0};size();home();icon();conectar();requestAnimationFrame(loop);
 window.MB={get aviso(){return[note,noteT,avisos.map(q=>q[0])]},get P(){return P},get L(){return L},get boss(){return boss},get mode(){return mode},set mode(v){mode=v},K,E,load,step,stepP,movers,begin,at,draw,get t(){return t},set t(v){t=v},get run(){return run},get won(){return won},get slots(){return slots},get freeze(){return freeze},get emb(){return embers},set lan(v){lanFijo=v},get pers(){return pers},set pers(v){pers=v},put,crea:(k,x)=>{const o=L.en;L.en=[[k,x,12]];const f=L.foes;spawnEn();const r=L.foes[0];L.en=o;L.foes=f;return r},guardar,cam};
 }
 </script>
+<script>(function(){var a=document.querySelector('#bj');if(!a)return;var b=document.createElement('button');b.type='button';b.id='bcomp';b.textContent='Compartir';if(a.classList.contains('go'))b.className='go sec';else if(a.classList.contains('btn'))b.className='btn';else b.className=a.className;b.onclick=function(){var u=location.href.split('#')[0],d={title:document.title,text:'Juega conmigo: '+document.title,url:u};if(navigator.share){navigator.share(d).catch(function(){})}else{navigator.clipboard.writeText(u).then(function(){b.textContent='¡Enlace copiado!';setTimeout(function(){b.textContent='Compartir'},2000)}).catch(function(){})}};a.parentNode.insertBefore(b,a.nextSibling)})();</script>
 </body>
 </html>

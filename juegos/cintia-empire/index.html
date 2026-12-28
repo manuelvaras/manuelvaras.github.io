@@ -116,4 +116,5 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <div id="camp" class="ov hide"></div><div id="menu" class="ov hide"></div><div id="end" class="ov hide"></div>
 </div>
 <script src="data.js"></script><script src="sim.js"></script><script src="camp.js"></script><script src="view.js"></script><script src="ui.js"></script>
+<script>(function(){var a=document.querySelector('#home');if(!a)return;var b=document.createElement('button');b.type='button';b.id='bcomp';b.textContent='Compartir';if(a.classList.contains('go'))b.className='go sec';else if(a.classList.contains('btn'))b.className='btn';else b.className=a.className;b.onclick=function(){var u=location.href.split('#')[0],d={title:document.title,text:'Juega conmigo: '+document.title,url:u};if(navigator.share){navigator.share(d).catch(function(){})}else{navigator.clipboard.writeText(u).then(function(){b.textContent='¡Enlace copiado!';setTimeout(function(){b.textContent='Compartir'},2000)}).catch(function(){})}};a.appendChild(b)})();</script>
 </body></html>

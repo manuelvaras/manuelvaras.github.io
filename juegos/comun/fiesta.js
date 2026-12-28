@@ -244,10 +244,11 @@ function inicio(err){$('sale').hidden=true;document.querySelector('.salida')?.re
  const ent=sp=>{const c=cod.value.toUpperCase().replace(/[^A-Z]/g,'');if(c.length!==4){di('El código tiene 4 letras.');cod.focus();return}if(sp||listo())entrar(c,sp)};
  const m=/^#sala-([a-z]{4})$/i.exec(location.hash);if(m)cod.value=m[1].toUpperCase();
  const nueva=boton('Crear sala',()=>{if(listo())crear(Array.from({length:4},()=>'ABCDEFGHJKLMNPRSTUVZ'[rnd(20)]).join(''))},m?'':'go');
+ const comp=boton('Compartir',()=>{const u=location.href.split('#')[0];if(navigator.share)navigator.share({title:JUEGO.nombre,text:'Juega '+JUEGO.nombre+' conmigo en línea',url:u}).catch(()=>{});else navigator.clipboard.writeText(u).then(()=>{comp.textContent='¡Enlace copiado!';setTimeout(()=>comp.textContent='Compartir',2000)}).catch(()=>{})},'alt');
  app.replaceChildren(h('div',{id:'home',cls:'two'},JUEGO.heroe(),
   h('div',{cls:'col'},h('h1',{},JUEGO.titulo||JUEGO.nombre),h('p',{cls:'lead'},JUEGO.lema),
    h('div',{cls:'pick'},h('button',{type:'button','aria-label':'Personaje anterior',on:{click(){SFX.pop();cambia(-1)}}},'‹'),bw,h('button',{type:'button','aria-label':'Personaje siguiente',on:{click(){SFX.pop();cambia(1)}}},'›'),nm),msg,
-   m?null:nueva,h('form',{cls:'join',on:{submit(e){e.preventDefault();SFX.pop();ent()}}},cod,h('button',{cls:m?'go':'alt',type:'submit'},'Entrar')),m?nueva:null,
+   m?null:nueva,comp,h('form',{cls:'join',on:{submit(e){e.preventDefault();SFX.pop();ent()}}},cod,h('button',{cls:m?'go':'alt',type:'submit'},'Entrar')),m?nueva:null,
    h('div',{cls:'row'},boton('Practicar con bots',()=>{if(listo())crear('',null,true)}),boton('Entrar como pantalla',()=>ent(true),'flat'),h('a',{href:'../',cls:'mas'},'Más juegos')),
    h('details',{},h('summary',{cls:'sum'},'Cómo se juega'),h('ol',{},JUEGO.como.map(x=>h('li',{},x)))))))}
 /* Volver solo a la partida si la página se recarga */

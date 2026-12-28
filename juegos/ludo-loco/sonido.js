@@ -31,6 +31,8 @@ const SON=(()=>{let bus,ru;
   turno:()=>{marimba(784,.15);marimba(1175,.15,.12,.5)},
   nada:()=>{tono(230,.2,.12,{w:'triangle',f2:180});tono(180,.3,.12,{w:'triangle',t:.18,f2:120})}};
  /* Música: marimba, bajo y sacudidor en cuatro acordes; se silencia con el botón de sonido */
+ /* Olas suaves de fondo cuando se juega en el mar */
+ setInterval(()=>{if(document.body.dataset.p==='juego'&&!document.hidden&&typeof st!=='undefined'&&st?.set?.esc&&listo()){soplo(4.6,.028,{f:420,f2:900,d2:2,k:'lowpass',a:2});soplo(2.6,.007,{t:1.6,f:3200,k:'highpass',a:.9})}},4300);
  const AC4=[[262,330,392],[220,262,330],[175,220,262],[196,247,294]],PAT=[0,-1,1,2,-1,1,2,-1,0,2,-1,1,2,1,-1,2];let p=0,prox=0;
  setInterval(()=>{if(document.body.dataset.p!=='juego'||document.hidden||!listo())return void(prox=0);if(prox<AC.currentTime)prox=AC.currentTime+.05;while(prox<AC.currentTime+.25){const i=p%16,b=(p/16|0)%8,c=AC4[b%4],t=prox-AC.currentTime,k=PAT[i];
    if(i%8===0||i===6)tono(c[0]/2,.32,.09,{t,w:'triangle'});if(k>=0)marimba(c[k]*(b>3&&i%3===0?4:2),.028,t,.25);if(i%2)soplo(.035,.018,{t,f:7000,k:'highpass'});if(i===4||i===12)soplo(.07,.03,{t,f:1900,q:2});p++;prox+=.134}},90);

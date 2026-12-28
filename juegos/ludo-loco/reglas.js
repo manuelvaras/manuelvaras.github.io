@@ -87,13 +87,19 @@ class Ludo extends Anfitrion{
  me(m){super.me(m);if(this.S?.ph==='juego'&&m.v?.n===this.S.sq)setTimeout(()=>game===this&&this.tick(),0)}
  addBot(){const S=this.S;if(S.pl.length>=JUEGO.max)return;const a=this.libre(rnd(8));S.pl.push({id:'b'+uid().slice(1),n:NOM[a]+' (bot)',a,s:0,on:1,b:1});this.pub(1)}
  saca(id){super.saca(id);const S=this.S;if(S.ph!=='juego'||!S.t[id])return;S.t[id]=S.t[id].map(()=>-1);S.po[id]=[];if(vivos(S).length<2||S.eq&&new Set(vivos(S).map(q=>S.eq[q])).size<2)return this.final();if(S.or[S.tu]===id)this.sigue();this.pub(1)}
- empezar(){if(equiposOk(this.S.pl.length,this.S.set.eq))super.empezar()}
+ empezar(){const S=this.S;if(!equiposOk(S.pl.length,S.set.eq))return;const c=S.set.copa|0;if(!c)S.cp=null;else if(!S.cp||S.cp.i>=S.cp.n)S.cp={n:c,i:0,pt:{},nm:{},g:[]};else S.cp.n=Math.max(c,S.cp.i+1);super.empezar()}
+ lobby(){if(this.S.cp&&this.S.cp.i>=this.S.cp.n)this.S.cp=null;super.lobby()}
+ /* Copa: otra partida con los mismos, más quienes estaban en espera */
+ siguiente(){const S=this.S;S.pl=S.pl.filter(p=>p.b||p.on&&!p.fu);for(const e of S.esp||[])if(S.pl.length<JUEGO.max&&this.M[e.id]&&!S.pl.some(p=>p.id===e.id)){const w=this.M[e.id].av|0;S.pl.push({id:e.id,n:e.n,a:this.libre(w),w,s:0,on:1})}if(S.pl.length<JUEGO.min||!equiposOk(S.pl.length,S.set.eq))return this.lobby();this.empezar()}
+ /* Puntos por lugar: 5, 3, 2 y 1. En equipos, cada integrante recibe los de su equipo; los empates reciben lo mismo */
+ puntos(){const S=this.S,cp=S.cp;if(!cp)return{};const P=S.pl.filter(p=>!p.fu&&S.t[p.id]),g={},E=S.eq?Object.values(P.reduce((o,p)=>((o[S.eq[p.id]]??=[]).push(p),o),{})):P.map(p=>[p]),m=L=>L.reduce((a,p)=>a+p.s,0)/L.length;
+  for(const L of E){const l=E.filter(K=>m(K)>m(L)).length;for(const p of L){g[p.id]=[5,3,2,1][l]||0;cp.pt[p.id]=(cp.pt[p.id]||0)+g[p.id];cp.nm[p.id]=[p.n,p.a];if(!l)cp.g.push([cp.i,p.id])}}cp.i++;return{cpg:g}}
  inicia(){const S=this.S,n=S.pl.length,N=Math.max(4,n);let J=shuf(S.pl.map(p=>p.id)),eq=null;
   /* Los compañeros se sientan alternados, para que los turnos se repartan entre equipos */
   if(S.set.eq){const E=shuf(repartoEq(S.pl,S.set.eq)).map(g=>shuf(g.map(p=>p.id)));J=Array.from({length:n},(_,i)=>E[i%E.length][i/E.length|0]);eq={};E.forEach((g,t)=>g.forEach(id=>eq[id]=t))}
   const as={},t={},po={},lib=POD.map((_,i)=>i).filter(i=>S.set.p[i]);
   J.forEach((id,i)=>{as[id]=n===2?i*2:i;t[id]=Array.from({length:S.set.f},(_,f)=>S.set.ini&&!f?0:-1);po[id]=S.set.reg&&lib.length?[lib[rnd(lib.length)]]:[]});
-  this.esp=Date.now()+1500;
+  this.esp=Date.now()+1500;this.Z={};
   this.fase('juego',0,{N,L:N>6?5:6,so:null,eq,as,t,po,or:J,tu:-1,es:{},fr:{},tr:[],ev:[],en:0,sq:0,fn:S.set.lim?Date.now()+S.set.lim*6e4:0,d:null,us:[0,0],x2:0,tp:'tira'});if(S.set.so){const Q=this.S;Q.so=[];for(let a=0;a<N;a++)Q.so.push(this.hueco(a))}this.sigue();this.pub(1)}
  /* Casilla libre para una sorpresa, en un brazo o en todo el recorrido */
  hueco(a){const S=this.S,{A,T}=med(S),oc=new Set([...S.so,...S.tr.map(t=>t[0])]);for(const q of S.or)for(const p of S.t[q])if(enPista(S,p))oc.add(celda(S,q,p));const L=[];for(let c=a==null?0:a*A;c<(a==null?T:(a+1)*A);c++)if(!segura(S,c)&&!oc.has(c))L.push(c);return L[rnd(L.length)]}
@@ -114,7 +120,7 @@ class Ludo extends Anfitrion{
  gesto(p,g,a){const T=this.esp-Date.now()+300;setTimeout(()=>{if(game!==this)return;const x=g+10*(a?this.S.pl.findIndex(q=>q.id===a)+1:0);lanza(x,p.id);this.net.fx(x,p.id)},Math.max(0,T))}
  aterriza(yo,f,id=yo,sinCaja=0){const S=this.S,o=id===yo?{}:{o:id},pr=S.t[id][f],{M}=med(S);if(pr===M){S.ex=1;this.ev({t:'meta',p:yo,f,...o},1000);return}if(!enPista(S,pr))return;
   const c=celda(S,id,pr),k=S.tr.findIndex(t=>t[0]===c&&t[1]!==id&&!aliado(S,id,t[1]));if(k>=0&&!cubierta(S,id,f)){const de=pr,a=Math.max(0,pr-RESBALON);this.cuenta(S.tr[k][1],'k');S.tr.splice(k,1);S.t[id][f]=a;this.ev({t:'resbala',p:yo,f,de,a,...o},1100);return}
-  for(const[q,g]of presas(S,id,pr)){S.ex=1;this.casa(yo,q,g)}
+  for(const[q,g]of presas(S,id,pr)){S.ex=1;/* La mejor captura se guarda para la repetición */if(S.t[q][g]>=(this.Z.mj?.pr||0))this.Z.mj={p:id,yo,f,de:this.de_??-1,q,g,pr:S.t[q][g],t:JSON.parse(JSON.stringify(S.t))};this.casa(yo,q,g)}
   if(!sinCaja&&S.so?.includes(c))this.sorpresa(yo,f,id,c)}
  sorpresa(yo,f,id,c){const S=this.S,o=id===yo?{}:{o:id},{M}=med(S),lib=POD.map((_,i)=>i).filter(i=>S.set.p[i]),riv=blancos(S,yo,2,f).filter(([q])=>q!==id);
   let k=shuf(SOR.flatMap((s,i)=>Array(s.w).fill(i)))[0],x;if(k===0&&(!lib.length||S.po[yo].length>=MANO))k=2;if(k===5&&!riv.length||k===6&&!S.po[yo].length)k=7;if(k===4&&S.t[id][f]===0)k=7;
@@ -123,7 +129,7 @@ class Ludo extends Anfitrion{
   if(k===1){const a=Math.min(M,de+BRINCO);S.t[id][f]=a;this.ev({t:'vuela',p:yo,f,de,a,...o},1150);this.aterriza(yo,f,id,1)}
   if(k===4){const a=Math.max(0,de-BRINCO);S.t[id][f]=a;this.ev({t:'vuelve',p:id,f,de,a},600)}
   if(k===5){const[q,g]=riv[rnd(riv.length)],a=desde(S,id,celda(S,q,S.t[q][g])),b=desde(S,q,celda(S,id,de));S.t[id][f]=a;S.t[q][g]=b;this.ev({t:'cambia',p:yo,o:id,f,a,q,g,b},1050)}}
- mueve(id,i,f){const S=this.S,o=dueno(S,id),de=S.t[o][f],a=destino(S,o,f,i);S.us[i]=1;S.t[o][f]=a;this.ev({t:'mueve',p:id,f,de,a,...(o===id?{}:{o})},de<0?520:(a-de)*100+150);this.aterriza(id,f,o);this.cuentaS();
+ mueve(id,i,f){const S=this.S,o=dueno(S,id),de=S.t[o][f],a=destino(S,o,f,i);this.de_=de;S.us[i]=1;S.t[o][f]=a;this.ev({t:'mueve',p:id,f,de,a,...(o===id?{}:{o})},de<0?520:(a-de)*100+150);this.aterriza(id,f,o);this.cuentaS();
   if(gano(S,id)||!jugadas(S,dueno(S,id)).length)this.cierra(id);else this.decide('mueve')}
  poder(id,o){const S=this.S,{x,f,q,g}=o,D=dueno(S,id),k=S.po[id].indexOf(x);if(k<0||S.up||S.tp!=='tira'||S.x2)return false;const en=(L,a,b)=>L.some(z=>z[0]===a&&z[1]===b);
   if(x===2?!(en(blancos(S,id,2),D,f)&&en(blancos(S,id,2,f),q,g)):[1,3,5].includes(x)?!en(blancos(S,id,x),q,g):x!==7&&!en(blancos(S,id,x),D,f))return false;
@@ -132,7 +138,7 @@ class Ludo extends Anfitrion{
   if(x===1){const de=S.t[q][g],a=Math.max(0,de-SOPLO);S.t[q][g]=a;this.ev({t:'vuelve',p:q,f:g,de,a},700)}
   if(x===2){const a=desde(S,D,celda(S,q,S.t[q][g])),b=desde(S,q,celda(S,D,S.t[D][f]));S.t[D][f]=a;S.t[q][g]=b;this.ev({t:'cambia',p:id,o:D,f,a,q,g,b},1050)}
   if(x===3)S.fr[q]=1;
-  if(x===4){const de=S.t[D][f],a=Math.min(med(S).M,de+VUELO);S.t[D][f]=a;this.ev({t:'vuela',p:id,o:D,f,de,a},1150);this.aterriza(id,f,D)}
+  if(x===4){const de=S.t[D][f],a=Math.min(med(S).M,de+VUELO);this.de_=de;S.t[D][f]=a;this.ev({t:'vuela',p:id,o:D,f,de,a},1150);this.aterriza(id,f,D)}
   if(x===5)this.casa(id,q,g);
   if(x===6)for(const c of cascaras(S,D,S.t[D][f]))S.tr.push([c,id]);
   if(x===7)S.x2=1;
@@ -140,7 +146,7 @@ class Ludo extends Anfitrion{
  cuentaS(){for(const p of this.S.pl)if(this.S.t[p.id])p.s=avance(this.S,p.id)}
  final(){this.cuentaS();this.S.fz=1;this.S.dl=0}
  premios(){return[['Terror del tablero','se comió más fichas','c'],['Hechicero','usó más poderes','w'],['Imán de desgracias','volvió más veces a casa','r'],['Curioso','abrió más sorpresas','j'],['Rey del plátano','hizo resbalar a más rivales','k']].map(([a,b,c])=>[a,b,this.mejores(c)]).filter(a=>a[2].length)}
- paso({now,val}){const S=this.S;if(now<(this.esp||0))return 0;if(S.fz)return this.fase('end',0,{aw:this.premios(),fz:0,eq:S.eq});
+ paso({now,val}){const S=this.S;if(now<(this.esp||0))return 0;if(S.fz)return this.fase('end',0,{aw:this.premios(),fz:0,eq:S.eq,...this.puntos(),rp:this.Z.mj?{...this.Z.mj,N:S.N,L:S.L,as:S.as,or:S.or}:null});
   const id=S.or[S.tu],p=this.jug(id);if(!p||p.fu){this.sigue();return 1}
   const v=p.b?null:val(id),D=dueno(S,id),solo=S.tp==='mueve'&&jugadas(S,D),auto=p.b||!p.on||p.af,niv=p.b?S.set.b:1;
   if(v&&v.n===S.sq){p.mi=0;

@@ -50,7 +50,7 @@ function newGame0(o){
  G={v:1,o,time:0,nid:1,ter:m.ter,deco:m.deco,res:m.res,stump:{},ex:new Uint8Array(NN),pl:[],E:[],over:null,hl:1,auto:0,hint:0,rel:[],mk:{wood:100,food:100,stone:100},fm:'linea',gr:[[],[],[]],ms:{},
   ai:{next:DIF[o.dif].wave,wave:0,att:[],t:0,alert:0}};
  const sw=o.mis!=null?[0,1]:rngf(o.seed+5)()<.5?[1,0]:[0,1];
- const rpu=rngf(o.seed+11);for(let i=0;i<2;i++)G.pl.push({pu:(i?f1:f0)==='m'?(o.mis!=null?'maj':i===0?(o.pu||'maj'):['maj','laf','peh','hui'][rpu()*4|0]):undefined,f:i?f1:f0,wood:260,food:260,gold:100,stone:150,age:1,tx:{},pop:0,cap:0,st:{k:0,l:0,b:0,g:0},hx:m.B[sw[i]].x+2,hy:m.B[sw[i]].y+2});
+ const rpu=rngf(o.seed+11);for(let i=0;i<2;i++)G.pl.push({pu:(f=>o.mis!=null?puDef(f):i===0?(o.pu&&PU[o.pu]&&PU[o.pu].f===f?o.pu:puDef(f)):(f==='m'?['maj','laf','peh','hui'][rpu()*4|0]:['esp','ing'][rpu()*2|0]))(i?f1:f0),f:i?f1:f0,wood:260,food:260,gold:100,stone:150,age:1,tx:{},pop:0,cap:0,st:{k:0,l:0,b:0,g:0},hx:m.B[sw[i]].x+2,hy:m.B[sw[i]].y+2});
  // cerros despejados: queda uno que otro árbol
  buildH();if(HMAX)for(const r of[...G.res])if(r.k==='tree'&&Hg(r.x+.5,r.y+.5)>.12){const a=Math.min(r.x,r.y),b=Math.max(r.x,r.y);if((a*37+b*91)%13<11)G.res.splice(G.res.indexOf(r),1)}
  for(let i=0;i<NN;i++)if(G.ter[i]===2&&Hg(i%N+.5,(i/N|0)+.5)>.12)G.ter[i]=0;
@@ -77,8 +77,8 @@ function mkU(k,sd,x,y){const f=G.pl[sd].f,u={id:G.nid++,k,sd,f,x,y,hp:uv(k,f,'hp
 function mkB(k,sd,x,y,done){const f=G.pl[sd].f,D=BL[k],h=Math.round(bhp(k,f)*(f==='e'?1.2:1)*bM(k,sd)),b={id:G.nid++,b:1,k,sd,f,x,y,s:D.s,mhp:h,hp:done?h:Math.max(1,h*.05|0),pr:done?1:0,q:[],qt:0,cd:0,g:[]};
  G.E.push(b);blds.push(b);ents.set(b.id,b);stamp(b,1);return b}
 const can=(p,c)=>RES.every(r=>!c[r]||p[r]>=c[r]), pay=(p,c,s=1)=>{for(const r in c)p[r]-=c[r]*s};
-const isUU=(k,p)=>k==='uni'||!!(p&&p.f==='m'&&p.pu&&k===PU[p.pu].uu);
-const hpM=(k,sd)=>{const p=G.pl[sd];return(k==='mon'&&p.tx.sant?1.5:1)*(isUU(k,p)&&p.tx.eli?1.25:1)*(UN[k].sea&&p.tx.hull?1.2:1)*(p.pu==='peh'&&UN[k].cl==='cav'?1.15:1)};
+const isUU=(k,p)=>k==='uni'||!!(p&&k===puOf(p).uu);
+const hpM=(k,sd)=>{const p=G.pl[sd];return(k==='mon'&&p.tx.sant?1.5:1)*(isUU(k,p)&&p.tx.eli?1.25:1)*(UN[k].sea&&p.tx.hull?1.2:1)*(p.pu==='peh'&&UN[k].cl==='cav'?1.15:1)*(p.pu==='ing'&&UN[k].sea?1.2:1)};
 const bM=(k,sd)=>{const p=G.pl[sd];return(p.tx.mas?1.1:1)*(p.tx.arq?1.1:1)*(k==='tow'&&p.tx.gtow?1.4:1)};
 // al terminar una mejora de vida, sube la vida de lo que ya existe
 function applyTx(sd,k){const sc=(e,f)=>{e.mhp=Math.round(e.mhp*f);e.hp=Math.min(e.mhp,e.hp*f)};
@@ -149,7 +149,7 @@ function tryMove0(u,dx,dy){const nx=u.x+dx,ny=u.y+dy;if(nx<.2||ny<.2||nx>N-.2||n
  if(cur||!shut(idx(nx|0,ny|0),sd)){u.x=nx;u.y=ny}else if(!shut(idx(nx|0,u.y|0),sd))u.x=nx;else if(!shut(idx(u.x|0,ny|0),sd))u.y=ny}
 // ---- distancias y búsqueda
 const eDist=(u,t)=>t.b?Math.hypot(Math.max(t.x-u.x,0,u.x-t.x-t.s),Math.max(t.y-u.y,0,u.y-t.y-t.s)):Math.max(0,Math.hypot(t.x-u.x,t.y-u.y)-.35);
-const reach=(u,t)=>{const r=uv(u.k,u.f,'r');return r>1?r+(HMAX&&t!==u&&Hg(u.x,u.y)-Hg(t.x,t.y)>.5?1:0)+(u.k!=='mon'&&G.pl[u.sd].tx.arr1?1:0)+(u.k==='sie'&&G.pl[u.sd].tx.sieng?1:0):.62+r+(t.b?.25:0)};
+const reach=(u,t)=>{const r=uv(u.k,u.f,'r');return r>1?r+(HMAX&&t!==u&&Hg(u.x,u.y)-Hg(t.x,t.y)>.5?1:0)+(u.k!=='mon'&&G.pl[u.sd].tx.arr1?1:0)+(u.k==='sie'&&G.pl[u.sd].tx.sieng?1:0)+(G.pl[u.sd].pu==='ing'&&UN[u.k].cl==='arc'&&u.k!=='mon'?1:0):.62+r+(t.b?.25:0)};
 const ctr=e=>e.b?[e.x+e.s/2,e.y+e.s/2]:[e.x,e.y];
 function around(x,y,R,fn){const a=Math.max(0,(x-R)|0),b=Math.min(N-1,(x+R)|0),c=Math.max(0,(y-R)|0),d=Math.min(N-1,(y+R)|0);for(let j=c;j<=d;j++)for(let i=a;i<=b;i++){const L=cells[idx(i,j)];if(L)for(const u of L)fn(u)}}
 function foe(u,R,bldg){let b=null,bd=1e9;const mel=uv(u.k,u.f,'r')<1.2,bo=UN[u.k].bOnly;around(u.x,u.y,R,t=>{if(t.sd===u.sd||t.hp<=0||bo||(mel&&!UN[u.k].sea&&UN[t.k].sea))return;const d=Math.hypot(t.x-u.x,t.y-u.y)+(t.k==='vil'?1.5:0);if(d<bd&&d<R+1.5){bd=d;b=t}});

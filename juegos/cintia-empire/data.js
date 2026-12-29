@@ -22,6 +22,7 @@ const UN={
  hon:{n:['Hondero lafkenche','Hondero'],hp:40,a:6,ar:[0,1],r:5.5,rl:2,sp:1.2,t:15,c:{food:35,gold:30},los:7,age:3,cl:'arc',bo:{inf:3},p:'rock',d:'Tropa única lafkenche: su honda es fuerte contra la infantería.'},
  jpe:{n:['Jinete pehuenche','Jinete'],hp:90,a:7,ar:[1,1],r:4.5,rl:2,sp:2.1,t:22,c:{food:60,gold:60},los:8,age:3,cl:'cav',p:'arrow',d:'Tropa única pehuenche: jinete arquero muy veloz.'},
  ghu:{n:['Guerrero huilliche','Guerrero'],hp:95,a:11,ar:[1,2],r:0,rl:1.8,sp:1.2,t:16,c:{food:60,gold:35},los:6,age:3,cl:'inf',bo:{bld:6},d:'Tropa única huilliche: su mazo de piedra rompe edificios.'},
+ lon:{n:['Arquero inglés','Arquero de arco largo'],hp:40,a:6,ar:[0,1],r:7,rl:2,sp:1.15,t:16,c:{wood:35,gold:40},los:9,age:3,cl:'arc',p:'arrow',d:'Tropa única inglesa: arco largo de gran alcance.'},
  her:{n:['Lautaro','Valdivia'],hp:480,a:18,ar:[4,4],r:.3,rl:1.5,sp:1.9,t:1,c:{},los:9,age:9,cl:'cav',hero:1,d:'Héroe. Se recupera solo fuera del combate.'},
  sie:{n:['Ariete de tronco','Cañón'],hp:[210,75],a:[4,42],ar:[[0,20],[0,4]],r:[0,7.8],rl:[2.4,4.6],sp:[.95,.75],t:28,c:[{wood:150,gold:50},{wood:140,gold:125}],los:7,age:3,cl:'sie',bo:{bld:[75,65]},p:[null,'cannon'],d:['Derriba edificios. Resiste flechas.','Largo alcance y daño en área.']}};
 const BL={
@@ -46,7 +47,7 @@ const BL={
  won:{n:['Gran rewe','Catedral'],s:5,hp:4500,c:{wood:1000,stone:1000,gold:1000},t:240,age:4,los:9,key:1,d:'Maravilla: si la mantienes en pie 5 minutos, ganas la partida.'},
  unv:{n:['Ruka del saber','Colegio real'],s:3,hp:1100,c:{wood:200,gold:50},t:40,age:3,tx:['mas','arq','gtow','chem','sieng'],los:6,key:1,d:'Investiga mejoras para edificios, torres y asedio.'}};
 const BO=['house','mill','camp','farm','cor','bar','wall','gate','tow','arc','sta','smi','mar','tem','sie','cas','unv','dock','won','tc'];
-const fv=(v,f)=>Array.isArray(v)?v[f==='m'?0:1]:v, bcost=(k,f)=>{const c=fv(BL[k].c,f),p=typeof G!=='undefined'&&G&&G.pl&&G.pl.find(q=>q.f===f),u=p&&p.f==='m'&&p.pu;if(!u||u==='maj')return c;const m=u==='laf'&&k==='dock'?.67:u==='hui'&&!c.stone&&!c.gold?.85:1;if(m===1)return c;const o={};for(const r in c)o[r]=Math.round(c[r]*m);return o}, bhp=(k,f)=>fv(BL[k].hp,f);
+const fv=(v,f)=>Array.isArray(v)?v[f==='m'?0:1]:v, bcost=(k,f)=>{const c=fv(BL[k].c,f),p=typeof G!=='undefined'&&G&&G.pl&&G.pl.find(q=>q.f===f),u=p&&p.pu;if(!u||u==='maj'||u==='esp')return c;const m=u==='laf'&&k==='dock'?.67:u==='ing'&&k==='dock'?.75:u==='hui'&&!c.stone&&!c.gold?.85:1;if(m===1)return c;const o={};for(const r in c)o[r]=Math.round(c[r]*m);return o}, bhp=(k,f)=>fv(BL[k].hp,f);
 const FORM=[['linea','Línea'],['caja','Cuadro'],['cuna','Cuña'],['libre','Libre']];
 const TX={
  age2:{n:'Edad de la Frontera',ic:'age2',c:{food:400},t:36,age:1,d:'Desbloquea jinetes, arqueros, lanceros, torres y herrería.'},
@@ -84,8 +85,11 @@ const DIF={facil:{n:'Fácil',g:.7,vil:15,wave:570,w0:5,grow:3,army:22},normal:{n
 const MAPS={rio:{n:'Río',d:'Un río separa los bandos: se cruza por los vados'},valle:{n:'Valle',d:'Campo ancho, ataques rápidos'},bosque:{n:'Bosque',d:'Araucarias y senderos estrechos'},lago:{n:'Lago',d:'Un gran lago al centro: pesca, barcos y dos pasos por tierra'}};
 const WON_T=300; // segundos que debe resistir la maravilla
 // pueblos mapuches: cada uno con su ventaja y su tropa única
-const PU={maj:{n:'Mapuches',b:'Tropas a pie 10 % más rápidas. Aldeanos traen 10 % más comida.',uu:'uni'},laf:{n:'Lafkenches',b:'Gente del mar: pescan 25 % más rápido, sus barcos son 15 % más veloces y el muelle cuesta 33 % menos.',uu:'hon'},peh:{n:'Pehuenches',b:'Gente del pehuén: recolectan murtas y cazan 20 % más rápido, y su caballería tiene +15 % de vida.',uu:'jpe'},hui:{n:'Huilliches',b:'Gente del sur: talan 15 % más rápido y sus edificios de madera cuestan 15 % menos.',uu:'ghu'}};
-const puOf=p=>p&&p.f==='m'?PU[p.pu||'maj']:null;
+const PU={maj:{f:'m',n:'Mapuches',b:'Tropas a pie 10 % más rápidas. Aldeanos traen 10 % más comida.',uu:'uni'},laf:{f:'m',n:'Lafkenches',b:'Pescan 25 % más rápido, barcos 15 % más veloces y muelle 33 % más barato. Más lo mapuche.',uu:'hon'},peh:{f:'m',n:'Pehuenches',b:'Recolectan y cazan 20 % más rápido; caballería con +15 % de vida. Más lo mapuche.',uu:'jpe'},hui:{f:'m',n:'Huilliches',b:'Talan 15 % más rápido y sus edificios de madera cuestan 15 % menos. Más lo mapuche.',uu:'ghu'},
+ esp:{f:'e',n:'Españoles',b:'Edificios 20 % más resistentes. Infantería con +1 de armadura.',uu:'uni'},
+ ing:{f:'e',n:'Ingleses',b:'Arqueros con +1 de alcance, barcos con +20 % de vida y muelle 25 % más barato. Más lo español.',uu:'lon'}};
+const puOf=p=>p?PU[p.pu&&PU[p.pu]&&PU[p.pu].f===p.f?p.pu:p.f==='m'?'maj':'esp']:null;
+const puDef=f=>f==='m'?'maj':'esp';
 const uv=(k,f,p)=>{const v=UN[k][p];return Array.isArray(v)&&p!=='ar'?v[f==='m'?0:1]:p==='ar'&&Array.isArray(v[0])?v[f==='m'?0:1]:v};
 const nm=(D,k,f)=>D[k].n[f==='m'?0:1];
 const REL_T=300, REL_G=.7; // segundos para ganar con todas las reliquias, oro por segundo

@@ -12,12 +12,12 @@ const UN={
  spe:{n:['Lancero de colihue','Piquero'],hp:52,a:4,ar:[0,0],r:.35,rl:1.9,sp:1.15,t:12,c:{food:35,wood:25},los:5,age:2,cl:'inf',bo:{cav:17},d:'Detiene a la caballería.'},
  arc:{n:['Flechero','Ballestero'],hp:36,a:6,ar:[0,0],r:5,rl:2,sp:1.15,t:16,c:{wood:30,gold:35},los:7,age:2,cl:'arc',p:'arrow',d:'Hiere de lejos. Teme a jinetes.'},
  cav:{n:['Jinete weichafe','Jinete lancero'],hp:105,a:10,ar:[1,2],r:.3,rl:1.8,sp:2.0,t:19,c:{food:70,gold:50},los:7,age:2,cl:'cav',bo:{arc:3,sie:8},d:'Veloz. Caza arqueros y asedio.'},
- mon:{n:['Machi','Fraile'],hp:38,a:0,ar:[0,0],r:3.5,rl:1,sp:1.0,t:20,c:{gold:80},los:7,age:2,cl:'arc',d:'Sana a las tropas heridas cercanas.'},
+ mon:{n:['Machi','Fraile'],hp:38,a:0,ar:[0,0],r:3.5,rl:1,sp:1.0,t:20,c:{gold:80},los:7,age:2,cl:'arc',d:'Sana a las tropas heridas. Toca un enemigo para convertirlo a tu bando.'},
  uni:{n:['Toki','Arcabucero'],hp:[110,48],a:[13,19],ar:[[2,2],[0,0]],r:[0,6.2],rl:[1.7,3.3],sp:[1.3,1.1],t:20,c:[{food:80,gold:50},{food:60,gold:65}],los:8,age:3,cl:['inf','arc'],p:[null,'ball'],d:['Tropas cercanas golpean con +2.','Su disparo atraviesa armaduras.']},
  her:{n:['Lautaro','Valdivia'],hp:480,a:18,ar:[4,4],r:.3,rl:1.5,sp:1.9,t:1,c:{},los:9,age:9,cl:'cav',hero:1,d:'Héroe. Se recupera solo fuera del combate.'},
  sie:{n:['Ariete de tronco','Cañón'],hp:[210,75],a:[4,42],ar:[[0,20],[0,4]],r:[0,7.8],rl:[2.4,4.6],sp:[.95,.75],t:28,c:[{wood:150,gold:50},{wood:140,gold:125}],los:7,age:3,cl:'sie',bo:{bld:[75,65]},p:[null,'cannon'],d:['Derriba edificios. Resiste flechas.','Largo alcance y daño en área.']}};
 const BL={
- tc:{n:['Gran ruka','Plaza mayor'],s:4,hp:2200,c:{wood:300,stone:150},t:90,age:2,drop:RES,tr:['vil'],tx:['age2','age3','cart'],pop:10,los:9,a:6,r:6.5,rl:1.8,key:1,d:'Centro de tu pueblo.'},
+ tc:{n:['Gran ruka','Plaza mayor'],s:4,hp:2200,c:{wood:300,stone:150},t:90,age:2,drop:RES,tr:['vil'],tx:['age2','age3','age4','cart'],pop:10,los:9,a:6,r:6.5,rl:1.8,key:1,d:'Centro de tu pueblo.'},
  house:{n:['Ruka','Casa'],s:2,hp:550,c:{wood:30},t:14,age:1,pop:8,los:4,d:'+8 de población.'},
  mill:{n:['Granero','Molino'],s:2,hp:600,c:{wood:80},t:18,age:1,drop:['food'],tx:['farm'],los:5,d:'Los aldeanos dejan aquí la comida.'},
  camp:{n:['Acopio','Acopio'],s:2,hp:600,c:{wood:80},t:18,age:1,drop:['wood','gold','stone'],tx:['axe','pick'],los:5,d:'Recibe madera, oro y piedra. Ponlo junto al recurso.'},
@@ -26,15 +26,16 @@ const BL={
  bar:{n:['Casa de konas','Cuartel'],s:3,hp:1200,c:{wood:150},t:30,age:1,tr:['inf','spe'],los:6,key:1,d:'Entrena infantería.'},
  arc:{n:['Campo de flecheros','Campo de tiro'],s:3,hp:1100,c:{wood:160},t:30,age:2,tr:['arc'],los:6,key:1,d:'Entrena tropas a distancia.'},
  sta:{n:['Casa de jinetes','Caballeriza'],s:3,hp:1100,c:{wood:160},t:30,age:2,tr:['cav'],los:6,key:1,d:'Entrena caballería.'},
- smi:{n:['Taller de armas','Herrería'],s:3,hp:1100,c:{wood:130},t:28,age:2,tx:['atk1','atk2','arm1','arm2','arr1','arr2'],los:6,key:1,d:'Mejora armas y armaduras.'},
+ smi:{n:['Taller de armas','Herrería'],s:3,hp:1100,c:{wood:130},t:28,age:2,tx:['atk1','atk2','atk3','arm1','arm2','arm3','arr1','arr2','arr3'],los:6,key:1,d:'Mejora armas y armaduras.'},
  wall:{n:['Empalizada','Muralla'],s:1,hp:[420,800],c:[{wood:4},{stone:4}],t:4,age:1,los:2,d:'Arrastra para trazarla. Nadie la cruza.'},
  gate:{n:['Portón','Puerta'],s:2,hp:[800,1500],c:[{wood:30},{stone:30}],t:12,age:1,los:4,d:'Solo pasan tus tropas. Ponla sobre tu muralla.'},
  mar:{n:['Trafkintu','Mercado'],s:3,hp:1000,c:{wood:140},t:26,age:2,los:6,d:'Compra y vende recursos por oro.'},
  tow:{n:['Atalaya','Torre'],s:2,hp:900,c:{wood:40,stone:110},t:32,age:2,los:10,a:8,r:7.5,rl:1.6,d:'Defensa que dispara sola.'},
- tem:{n:['Rewe','Capilla'],s:3,hp:1000,c:{wood:150,gold:40},t:30,age:2,tr:['mon'],los:7,key:1,d:'Entrena sanadores y guarda reliquias.'},
+ tem:{n:['Rewe','Capilla'],s:3,hp:1000,c:{wood:150,gold:40},t:30,age:2,tr:['mon'],tx:['sant','fer','illu','faith','redm'],los:7,key:1,d:'Entrena sanadores y guarda reliquias.'},
  sie:{n:['Taller de asedio','Fundición'],s:3,hp:1200,c:{wood:200,gold:50},t:34,age:3,tr:['sie'],los:6,key:1,d:'Construye armas de asedio.'},
- cas:{n:['Malal','Fuerte'],s:4,hp:3600,c:{stone:450,wood:100},t:75,age:3,tr:['uni'],los:11,a:12,r:8.5,rl:1.1,key:1,d:'Fortaleza. Entrena la unidad de élite.'}};
-const BO=['house','mill','camp','farm','cor','bar','wall','gate','tow','arc','sta','smi','mar','tem','sie','cas','tc'];
+ cas:{n:['Malal','Fuerte'],s:4,hp:3600,c:{stone:450,wood:100},t:75,age:3,tr:['uni'],tx:['eli'],los:11,a:12,r:8.5,rl:1.1,key:1,d:'Fortaleza. Entrena la unidad de élite.'},
+ unv:{n:['Ruka del saber','Colegio real'],s:3,hp:1100,c:{wood:200,gold:50},t:40,age:3,tx:['mas','arq','gtow','chem','sieng'],los:6,key:1,d:'Investiga mejoras para edificios, torres y asedio.'}};
+const BO=['house','mill','camp','farm','cor','bar','wall','gate','tow','arc','sta','smi','mar','tem','sie','cas','unv','tc'];
 const fv=(v,f)=>Array.isArray(v)?v[f==='m'?0:1]:v, bcost=(k,f)=>fv(BL[k].c,f), bhp=(k,f)=>fv(BL[k].hp,f);
 const FORM=[['linea','Línea'],['caja','Cuadro'],['cuna','Cuña'],['libre','Libre']];
 const TX={
@@ -49,8 +50,23 @@ const TX={
  arm1:{n:'Cueros endurecidos',ic:'t_arm',c:{food:130},t:30,age:2,d:'+1 de armadura a todas las tropas.'},
  arm2:{n:'Corazas',ic:'t_arm',c:{food:240,gold:120},t:40,age:3,req:'arm1',d:'+2 de armadura a todas las tropas.'},
  arr1:{n:'Puntas de proyectil',ic:'t_arr',c:{food:100,gold:60},t:30,age:2,d:'+1 de ataque y alcance a distancia y torres.'},
- arr2:{n:'Tiro certero',ic:'t_arr',c:{food:220,gold:150},t:40,age:3,req:'arr1',d:'+2 de ataque a distancia y torres.'}};
-const AGEN=['','Edad de los Pueblos','Edad de la Frontera','Edad de la Guerra'];
+ arr2:{n:'Tiro certero',ic:'t_arr',c:{food:220,gold:150},t:40,age:3,req:'arr1',d:'+2 de ataque a distancia y torres.'},
+ age4:{n:'Edad de la Gloria',ic:'age4',c:{food:1000,gold:800},t:60,age:3,d:'Trae las mejoras finales. Necesitas un fuerte o un edificio del saber terminado.'},
+ atk3:{n:'Armas legendarias',ic:'t_atk',c:{food:300,gold:220},t:50,age:4,req:'atk2',d:'+2 de ataque cuerpo a cuerpo.'},
+ arm3:{n:'Armaduras de gala',ic:'t_arm',c:{food:320,gold:200},t:50,age:4,req:'arm2',d:'+2 de armadura a todas las tropas.'},
+ arr3:{n:'Puntería maestra',ic:'t_arr',c:{food:300,gold:240},t:50,age:4,req:'arr2',d:'+2 de ataque a distancia y torres.'},
+ eli:{n:'Tropa de élite',ic:'#_uni',c:{food:600,gold:450},t:55,age:4,d:'Tu unidad de élite gana +25 % de vida y +3 de ataque.'},
+ mas:{n:'Albañilería',ic:'b_#_house',c:{wood:175,stone:100},t:40,age:3,d:'Todos tus edificios con +10 % de vida.'},
+ arq:{n:'Arquitectura',ic:'b_#_tc',c:{wood:300,stone:200},t:50,age:4,req:'mas',d:'Otro +10 % de vida a tus edificios.'},
+ gtow:{n:'Torre de guardia',ic:'b_#_tow',c:{food:100,stone:250},t:40,age:3,d:'Torres con +40 % de vida y +2 de ataque.'},
+ chem:{n:'Química',ic:'t_arr',c:{food:300,gold:200},t:45,age:4,d:'+1 de ataque a distancia, torres y cañones.'},
+ sieng:{n:'Ingeniería de asedio',ic:'b_#_sie',c:{food:250,wood:350},t:45,age:4,d:'Asedio de largo alcance con +1 de alcance y todo el asedio hace +20 % a edificios.'},
+ sant:{n:'Santidad',ic:'#_mon',c:{gold:120},t:30,age:2,d:'Sanadores con +50 % de vida.'},
+ fer:{n:'Fervor',ic:'#_mon',c:{gold:140},t:30,age:2,d:'Sanadores 15 % más rápidos.'},
+ illu:{n:'Iluminación',ic:'#_mon',c:{gold:200},t:40,age:3,d:'Recuperan la fe para convertir en 18 s en vez de 30 s.'},
+ faith:{n:'Fe',ic:'b_#_tem',c:{food:500,gold:300},t:45,age:3,d:'Al rival le cuesta el doble convertir a tus tropas.'},
+ redm:{n:'Redención',ic:'b_#_tem',c:{gold:450},t:45,age:3,d:'Convierten también asedio y edificios, salvo centros, fuertes y murallas.'}};
+const AGEN=['','Edad de los Pueblos','Edad de la Frontera','Edad de la Guerra','Edad de la Gloria'];
 const RK={tree:{r:'wood',n:'Árbol',a:110,v:.58},ber:{r:'food',n:'Murtas',a:160,v:.62},gold:{r:'gold',n:'Mina de oro',a:600,v:.52},stone:{r:'stone',n:'Cantera',a:420,v:.48},ani:{r:'food',n:'Rebaño',a:120,v:.8}};
 const DIF={facil:{n:'Fácil',g:.7,vil:15,wave:570,w0:5,grow:3,army:22},normal:{n:'Normal',g:1,vil:25,wave:400,w0:8,grow:5,army:38},dificil:{n:'Difícil',g:1.3,vil:34,wave:285,w0:10,grow:8,army:60}};
 const MAPS={rio:{n:'Río',d:'Un río separa los bandos: se cruza por los vados'},valle:{n:'Valle',d:'Campo ancho, ataques rápidos'},bosque:{n:'Bosque',d:'Araucarias y senderos estrechos'}};
@@ -58,7 +74,8 @@ const uv=(k,f,p)=>{const v=UN[k][p];return Array.isArray(v)&&p!=='ar'?v[f==='m'?
 const nm=(D,k,f)=>D[k].n[f==='m'?0:1];
 const REL_T=300, REL_G=.7; // segundos para ganar con todas las reliquias, oro por segundo
 const PEN=8, BREED=180, CORMAX=2; // cupo del corral, segundos por cría y corrales por bando
-const ANI={chi:{n:'Chilihueque',a:120},ove:{n:'Oveja',a:150}};
+const ANI={chi:{n:'Chilihueque',a:120},ove:{n:'Oveja',a:150},gua:{n:'Guanaco',a:200,w:1},hue:{n:'Huemul',a:180,w:1},pum:{n:'Puma',a:100,w:1,hp:60}};
+const STANCE=[['agr','Agresiva','Atacan a quien vean y lo persiguen.'],['def','Defensiva','Atacan cerca y no se alejan de su lugar.'],['hold','Firme','No se mueven: solo golpean lo que alcanzan.'],['pas','Pasiva','No atacan ni responden.']];
 const DAY=540, SPD=[1,1.5,2]; // segundos de un día completo y velocidades
 // ---- logros: f(partida, ganó) se revisa durante el juego y al terminar
 const LOG=[
@@ -74,5 +91,8 @@ const LOG=[
  ['explora','Tierra conocida','Descubre el 85 % del mapa',g=>{let n=0;for(let i=0;i<NN;i++)n+=g.ex[i]?1:0;return n>NN*.85&&g.o.mis==null}],
  ['ejercito','Mil lanzas','Reúne 50 tropas',g=>units.filter(u=>u.sd===0&&u.k!=='vil').length>=50],
  ['cerro','Desde lo alto','Vence a 20 enemigos desde un cerro',g=>g.ct.hill>=20],
+ ['gloria','Edad de la Gloria','Llega a la cuarta edad',g=>g.pl[0].age>=4],
+ ['fe','Palabra que convence','Convierte 5 unidades o edificios del rival',g=>(g.pl[0].st.cv||0)>=5],
+ ['cazador','Buen cazador','Caza un puma',g=>g.ct.pum>=1],
  ['parte1','Tras los pasos de Lautaro','Completa la primera parte de la campaña',(g,w,x)=>x.camp>=5],
  ['parte2','Guerra de Arauco','Completa toda la campaña',(g,w,x)=>x.camp>=9]];

@@ -62,9 +62,9 @@ const ANI={chi:{n:'Chilihueque',a:120},ove:{n:'Oveja',a:150}};
 const DAY=540, SPD=[1,1.5,2]; // segundos de un día completo y velocidades
 // ---- logros: f(partida, ganó) se revisa durante el juego y al terminar
 const LOG=[
- ['primera','Primera victoria','Gana una partida',(g,w)=>w],
+ ['primera','Primera victoria','Gana una partida',(g,w)=>w&&!g.o.tut],
  ['intacto','Centro intacto','Gana sin que dañen tu centro',(g,w)=>w&&!g.ct.tc&&g.o.mis==null],
- ['rayo','Como el rayo','Gana en menos de 12 minutos en Normal o Difícil',(g,w)=>w&&g.time<720&&g.o.mis==null&&g.o.dif!=='facil'],
+ ['rayo','Como el rayo','Gana en menos de 12 minutos en Normal o Difícil',(g,w)=>w&&g.time<720&&g.o.mis==null&&g.o.dif!=='facil'&&!g.o.rap],
  ['dificil','Hueso duro','Gana en Difícil',(g,w)=>w&&g.o.mis==null&&g.o.dif==='dificil'],
  ['mundos','Dos mundos','Gana una vez con cada bando',(g,w,x)=>x.m&&x.e],
  ['pastor','Gran pastor','Junta 14 animales',g=>herdOf(0).length>=14],

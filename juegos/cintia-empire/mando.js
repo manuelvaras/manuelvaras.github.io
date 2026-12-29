@@ -33,10 +33,10 @@ function trainMany(k,n){let m=0,e=0;for(let i=0;i<n;i++){const b=blds.filter(q=>
 // ---- panel cuando no hay nada elegido
 function homePanel(p,s,B){const j=jobs(),nv=myV().length,na=army().length;return`<div class="wks">${NRES.map(r=>`<div class="wkc"><button data-a="wl:${r}" aria-label="Quitar de ${RAS[r]}">−</button><span>${ic(r,27)}<b>${j[r].length}</b><small>${RAS[r]}</small></span><button data-a="wm:${r}" aria-label="Mandar más a ${RAS[r]}">+</button></div>`).join('')}</div>`
  +B('blq','Cuántos se mueven por toque',`<u class="nx">${blq}</u><i>${blq>1?'En bloque':'De a uno'}</i>`,0,blq>1?'on':'')+B('auto','Aldeanos trabajan solos',I.auto+'<i>Solos</i>',0,G.auto?'on':'')
- +B('obuild','Construir',ic('b_'+p.f+'_house',s-6)+'<i>Construir</i>',0,nv?'si':'')+B('ovil','Entrenar un aldeano',ic(p.f+'_vil',s-6)+'<i>+1 obrero</i>',0,can(p,uv('vil',p.f,'c'))&&p.pop<p.cap?'si':'poor',blds.filter(b=>b.sd===0&&b.k==='tc').reduce((a,b)=>a+b.q.filter(q=>q.u==='vil').length,0)||'')
+ +B('atx','Mejoras automáticas',ic('t_atk',s-8)+'<i>Mejoras solas</i>',0,G.atx?'on':'')+B('obuild','Construir',ic('b_'+p.f+'_house',s-6)+'<i>Construir</i>',0,nv?'si':'')+B('ovil','Entrenar un aldeano',ic(p.f+'_vil',s-6)+'<i>+1 obrero</i>',0,can(p,uv('vil',p.f,'c'))&&p.pop<p.cap?'si':'poor',blds.filter(b=>b.sd===0&&b.k==='tc').reduce((a,b)=>a+b.q.filter(q=>q.u==='vil').length,0)||'')
  +B('oarmy','Elegir todo el ejército',ic(p.f+'_inf',s-6)+'<i>Ejército</i>',0,na?'si':'poor',na||'')+B('ohere','Reunir al ejército aquí',I.flag+'<i>Reunir aquí</i>',0,na?'si':'poor')}
 function actM(k,v){if(k==='wm')moreOn(v,blq);else if(k==='wl')lessOn(v,blq);else if(k==='blq'){blq=blq>1?1:5;msg(blq>1?'Con + y − mueves de a 5 aldeanos':'Con + y − mueves de a 1 aldeano')}else if(k==='w'){const L=mine_().filter(u=>u.k==='vil'),n=assignTo(L,v);if(n){say('w');msg(`${n} ${n>1?'van':'va'} por ${RN[v]}`,'g')}}
- else if(k==='obuild')openBuild();else if(k==='ovil')trainMany('vil',1);else if(k==='oarmy')$('#qa').click();else if(k==='ohere')rally_();else if(k==='here')comeHere();else if(k==='town')comeHere('home');else return 0;return 1}
+ else if(k==='atx'){G.atx=G.atx?0:1;msg(G.atx?'Las mejoras se investigarán solas cuando sobren recursos':'Ya no investiga solo','g')}else if(k==='obuild')openBuild();else if(k==='ovil')trainMany('vil',1);else if(k==='oarmy')$('#qa').click();else if(k==='ohere')rally_();else if(k==='here')comeHere();else if(k==='town')comeHere('home');else return 0;return 1}
 // ===== consejero: mira la partida y propone una sola cosa a la vez, con un botón que la hace =====
 let adv=null,advT=0,advG=4,idleT=0,hitP=null;const advC={};
 const miss=c=>{const p=me();return RES.filter(r=>c[r]&&p[r]<c[r]).sort((a,b)=>(c[b]-p[b])-(c[a]-p[a]))[0]};
@@ -63,7 +63,8 @@ const ADV=[ // [id, urgencia, regla]
  ['mil2',3,S=>S.V.length>=12&&S.p.wood>220&&S.tr.length&&S.tr.length<(S.p.age>1?4:2)&&S.tr.every(b=>b.q.length>1||b.rep)&&bldAd(S.p.age>1&&!has('arc',0)?'arc':S.p.age>1&&!has('sta',0)?'sta':'bar','¿Quieres un ejército más grande?','Con otro edificio militar entrenas el doble de rápido.')],
  ['mil3',3,S=>S.p.age>1&&S.V.length>=12&&(!has('sta',0)||!has('arc',0))&&bldAd(!has('arc',0)?'arc':'sta','Suma tropas distintas',!has('arc',0)?'Los arqueros hieren de lejos y frenan a la infantería.':'La caballería es veloz y caza arqueros.')],
  ['smi',3,S=>S.p.age>1&&S.A.length>=8&&!has('smi',0)&&bldAd('smi','Mejora tus armas',`${F()==='m'?'El':'La'} ${nm(BL,'smi',F()).toLowerCase()} hace más fuertes a todas tus tropas.`)],
- ['tx',3,S=>S.tx&&{t:'Mejora disponible: '+TX[S.tx].n,x:TX[S.tx].d,a:['Investigar',()=>resAd(S.tx)],rec:'x:'+S.tx}],
+ ['tx',3,S=>S.tx&&!G.atx&&{t:'Mejora disponible: '+TX[S.tx].n,x:TX[S.tx].d,a:['Investigar',()=>resAd(S.tx)],rec:'x:'+S.tx}],
+ ['atx',2,S=>S.p.age>1&&!G.atx&&Object.keys(S.p.tx).length>=1&&{t:'¿Mejoras automáticas?',x:'Puedo investigar solo las mejoras cuando sobren recursos.',a:['Activar',()=>{G.atx=1;msg('Las mejoras se investigarán solas','g')}],rec:'atx'}],
  ['age3',3,S=>S.p.age===2&&S.V.length>=16&&!txBusy(0,'age3')&&has('tc')&&(can(S.p,TX.age3.c)?{t:'Puedes avanzar de edad',x:'La Edad de la Guerra trae el fuerte, el asedio y tu tropa de élite.',a:['Avanzar de edad',()=>resAd('age3')],rec:'x:age3'}:(m=>S.j[m].length<9&&{t:'Rumbo a la Edad de la Guerra',x:`Cuesta 700 de comida y 350 de oro. Lo que más te falta es ${RN[m]}.`,a:[`Mandar 3 por ${RN[m]}`,()=>moreOn(m,3)]})(miss(TX.age3.c)))],
  ['grp',2,S=>S.A.length>=10&&!G.gr.some(g=>g.length)&&new Set(S.A.map(u=>u.k==='cav')).size>1&&{t:'Separa tus tropas en grupos',x:'Así eliges a tus jinetes o a tu infantería con un solo toque.',a:['Crear 2 grupos',()=>{G.gr[0]=S.A.filter(u=>u.k!=='cav').map(u=>u.id);G.gr[1]=S.A.filter(u=>u.k==='cav').map(u=>u.id);msg('Grupo 1: a pie. Grupo 2: a caballo','g');groups()}]}],
  ['cor',2,S=>S.p.wood>140&&herdOf(0).filter(r=>!r.pen).length>=3&&!has('cor',0)&&bldAd('cor','Cuida tus animales','En el corral nadie los roba y, con dos o más, se crían.')],
@@ -80,7 +81,7 @@ function advS(){const p=me(),j=jobs(),V=myV(),A=army().filter(u=>u.k!=='her'||1)
  let ber=0;for(const r of G.res)if(r.k==='ber'&&r.a>0&&Math.hypot(r.x-bx,r.y-by)<18)ber+=r.a;
  let tx=0;for(const k of['axe','farm','cart','atk1','arm1','arr1','pick','atk2','arm2','arr2'])if(!tx&&txOk(p,k)&&!txBusy(0,k)&&can(p,TX[k].c)&&p.food>TX[k].c.food+90&&V.length>=9&&blds.some(b=>b.sd===0&&b.pr>=1&&(BL[b.k].tx||[]).includes(k)))tx=k;
  const saveAge=p.age===1&&V.length>=10;return{p,j,V,A,tr,best,cn,far,ber,tx,saveAge}}
-function advise(dt){const e=$('#adv');if(cfg.adv===0||!run||G.over||!blds.some(b=>b.sd===0&&b.k==='tc'&&b.pr>=1)){if(adv)advOff();e.classList.add('hide');return}
+function advise(dt){const e=$('#adv');if(G&&G.o.tut&&G.tut<TUT.length){e.classList.add('hide');return}if(cfg.adv===0||!run||G.over||!blds.some(b=>b.sd===0&&b.k==='tc'&&b.pr>=1)){if(adv)advOff();e.classList.add('hide');return}
  idleT=myV().some(u=>u.o.t==='idle')?idleT+dt:0;advT+=dt;advG-=dt;const S=advS();
  if(adv){const r=adv.r[2](S);if(!r||advT>40){advC[adv.r[0]]=G.time+(r?75:6);advOff();advG=r?6:2.5}else if(r.t!==adv.d.t||r.a[0]!==adv.d.a[0]||r.x!==adv.d.x){adv.d=r;advUI()}else if(advT>18&&!adv.min){adv.min=1;advUI()}}
  for(const r of ADV){if(adv?r[1]<=adv.r[1]||r[1]<6:advG>0)continue;if((advC[r[0]]||0)>G.time)continue;const d=r[2](S);if(d){adv={r,d,min:G.o.mis!=null&&H<520&&r[1]<8?1:0};advT=0;advUI();sfx('place',.25);break}}
@@ -88,3 +89,37 @@ function advise(dt){const e=$('#adv');if(cfg.adv===0||!run||G.over||!blds.some(b
 function advOff(){adv=null;dirty()}
 function advUI(){const e=$('#adv'),d=adv.d;e.className=adv.min?'min':'';e.innerHTML=adv.min?`<button data-v="o" aria-label="Ver consejo"><img src="g/lead_${F()}.webp" alt=""><b>${d.t}</b></button>`:`<img src="g/lead_${F()}.webp" alt=""><div><b>${d.t}</b><p>${d.x}</p><button class="ad" data-v="y">${d.a[0]}</button></div><button class="ax" data-v="n" aria-label="Cerrar consejo">${I.x.replace(/style="[^"]*"/,'')}</button>`;dirty()}
 function advClick(v){if(!adv)return;const id=adv.r[0];if(v==='o'){adv.min=0;advT=0;return advUI()}if(v==='y'){const f=adv.d.a[1];advC[id]=G.time+({vil:16,army:14,pop:10,idle:6,farm:14,camp:100,go:90,age3:60,cor:200,exp:120}[id]||25);advOff();advG=2;f()}else{advC[id]=G.time+150;advOff();advG=8}$('#adv').classList.add('hide');dirty()}
+
+// ===== Tutorial: una partida guiada, paso a paso, con el botón que toca resaltado =====
+const tB=()=>blds.find(b=>b.sd===0&&b.k==='bar'),hasB=(k,d)=>blds.some(b=>b.sd===0&&b.k===k&&(!d||b.pr>=1)),tq=()=>blds.reduce((a,b)=>a+(b.sd===0?b.q.filter(q=>q.u&&q.u!=='vil').length:0),0);
+const plcIs=k=>plc&&plc.k===k;
+const TUT=[
+ {t:'Bienvenido a Cintia Empire',x:'Tus aldeanos juntan recursos. Toca el + verde de Comida para mandar a uno.',h:'[data-a="wm:food"]',pre:()=>{setSel([],0);blq=1},ok:()=>jobs().food.length>=1},
+ {t:'Ahora, madera',x:'Toca el + de Madera. Con madera construyes casi todo.',h:'[data-a="wm:wood"]',ok:()=>jobs().wood.length>=1},
+ {t:'Mover en bloque',x:'Toca «De a uno» para mover de a 5 y después el + de Comida.',h:()=>blq===1?'[data-a=blq]':'[data-a="wm:food"]',ok:()=>jobs().food.length>=3},
+ {t:'Más gente, más recursos',x:'Toca «+1 obrero»: tu centro entrena un aldeano nuevo.',h:'[data-a=ovil]',ok:()=>myV().length>=5||blds.some(b=>b.sd===0&&b.k==='tc'&&b.q.length)},
+ {t:'Construye una casa',x:()=>`Toca «Construir» y después ${F()==='m'?'la ruka':'la casa'}. Los botones dorados son los que puedes pagar.`,h:()=>sel.some(u=>u.k==='vil')?'[data-a="b:house"]':'[data-a=obuild]',ok:()=>plcIs('house')||hasB('house')},
+ {t:'Elige el lugar',x:()=>touch?'Toca el mapa cerca de tu centro y después el ✓ verde de arriba.':'Haz clic en el mapa cerca de tu centro.',h:()=>ghost?'#ok':0,ok:()=>hasB('house'),back:()=>!plc&&!hasB('house')&&1},
+ {t:'Un cuartel para tus soldados',x:()=>`Ahora construye ${F()==='m'?'las konas':'el cuartel'}: Construir y después el botón con ese nombre.`,h:()=>sel.some(u=>u.k==='vil')?'[data-a="b:bar"]':'[data-a=obuild]',pre:()=>{const p=me();p.wood=Math.max(p.wood,200)},ok:()=>plcIs('bar')||hasB('bar')},
+ {t:'Elige el lugar',x:()=>touch?'Toca el mapa y confirma con el ✓ verde.':'Haz clic en el mapa para ubicarlo.',h:()=>ghost?'#ok':0,ok:()=>hasB('bar'),back:()=>!plc&&!hasB('bar')&&1},
+ {t:'Mientras lo levantan…',x:'Puedes acelerar el juego. Toca «1x» arriba hasta ver «2x».',h:'#sp',ok:()=>hasB('bar',1)||cfg.spd===2},
+ {t:'Espera un momento',x:'Los aldeanos están terminando la obra.',h:0,ok:()=>hasB('bar',1)},
+ {t:'Entrena soldados',x:'Elegí tu cuartel. Toca el primer soldado del panel tres veces.',h:'[data-a="u:inf"]',pre:()=>{const b=tB();if(b){setSel([b],0);look(b.x+1,b.y+1)}const p=me();p.food=Math.max(p.food,240);p.gold=Math.max(p.gold,60)},ok:()=>tq()+army().length>=4,back:()=>!sel.some(b=>b.k==='bar')&&tq()+army().length<4&&0,fix:()=>{const b=tB();if(b&&!sel.includes(b))setSel([b],0)}},
+ {t:'Ya vienen',x:'Cuando salgan, sigues. Mira la barra azul bajo el retrato.',h:0,ok:()=>army().length>=4},
+ {t:'Reúne a tu ejército',x:'Toca «Ejército» a la izquierda: elige a todas tus tropas de una vez.',h:'#qa',pre:()=>setSel([],0),ok:()=>sel.length>=3&&sel.every(u=>!u.b&&u.k!=='vil')},
+ {t:'¡Enemigos a la vista!',x:'Con tus tropas elegidas, toca a un enemigo para atacarlo.',h:()=>sel.length?0:'#qa',pre:()=>{const t=blds.find(b=>b.sd===0&&b.k==='tc'),dx=t.x<40?1:-1,dy=t.y<40?1:-1,x=t.x+2+dx*8,y=t.y+2+dy*3;G.tutE=[];for(let i=0;i<3;i++){const f=freeNear(x+i%2,y+(i>>1));const u=mkU('inf',1,f[0]+.5,f[1]+.5);u.hp=u.mhp=Math.round(u.mhp*.55);G.tutE.push(u.id)}for(let j=-4;j<5;j++)for(let i=-4;i<5;i++)if(inb(x+i,y+j))G.ex[idx(x+i,y+j)]=1;look(x,y);pings.push({x,y,t:0});sfx('atk_'+G.pl[1].f,.6)},ok:()=>!(G.tutE||[]).some(id=>ents.get(id))},
+ {t:'Guarda un grupo',x:'Con tus tropas elegidas, toca «Guardar grupo» a la derecha. Así las vuelves a elegir con un toque.',h:()=>mine_().length>1?'[data-g=n]':'#qa',ok:()=>G.gr.some(g=>g.length)},
+ {t:'¡Ya sabes lo básico!',x:'Desde ahora te aconsejo arriba a la derecha. Si te atacan, aparece un botón rojo para ir al lugar.',h:0,a:['Terminar',()=>tutEnd()]}];
+function tutEnd(){G.tut=TUT.length;G.o.tut=0;$('#tut').classList.add('hide');msg('Tutorial terminado. El rival ya puede atacar','g');G.ai.off=0;G.ai.next=G.time+240;sfx('done',.8);dirty()}
+let tutK='';
+function tutTick(){const e=$('#tut');document.querySelectorAll('.tg').forEach(q=>q.classList.remove('tg'));if(!G||!G.o.tut||G.tut>=TUT.length){e.classList.add('hide');return}
+ let s=TUT[G.tut];if(G.tutP!==G.tut){G.tutP=G.tut;s.pre&&s.pre()}s.fix&&s.fix();
+ const b=s.back&&s.back();if(b){G.tut-=b;G.tutP=G.tut;return tutTick()}
+ if(s.ok&&s.ok()&&(!s.next||s.next())){G.tut++;sfx('done',.45);return tutTick()}
+ const h=typeof s.h==='function'?s.h():s.h,t=h&&document.querySelector(h);if(t){t.classList.add('tg');if(t.closest('#cmd')&&tutK!==G.tut+h){t.scrollIntoView({inline:'nearest',block:'nearest'})}}tutK=G.tut+(h||'');
+ const sx=typeof s.x==='function'?s.x():s.x,k=G.tut+'|'+sx;if(e.dataset.k!==k){e.dataset.k=k;e.innerHTML=`<img src="g/lead_${F()}.webp" alt=""><div><small>Paso ${G.tut+1} de ${TUT.length}</small><b>${s.t}</b><p>${sx}</p>${s.a?`<button class="ad" data-t="y">${s.a[0]}</button>`:''}</div><button class="ax" data-t="x" aria-label="Saltar el tutorial">${I.x.replace(/style="[^"]*"/,'')}</button>`}e.classList.toggle('hide',!!plc&&!ghost&&G.tut!==5&&G.tut!==7);if(ghost)e.classList.remove('hide')}
+// ===== Mejoras automáticas: investiga solo, sin frenar a los aldeanos ni la subida de edad =====
+const ATX=['axe','farm','cart','pick','arm1','atk1','arr1','arm2','atk2','arr2'];
+function autoTx(){if(!G.atx)return;const p=me();for(const k of ATX){if(!txOk(p,k)||txBusy(0,k))continue;const c=TX[k].c,R_={food:p.age<3?260:150,wood:120,gold:p.age===2?180:80,stone:0};if(RES.some(r=>(c[r]||0)&&p[r]<c[r]+R_[r]))continue;const b=blds.filter(b=>b.sd===0&&b.pr>=1&&(BL[b.k].tx||[]).includes(k)&&!b.q.length)[0];if(!b)continue;if(!research(b,k)){msg('Mejora automática: '+TX[k].n,'g');dirty();return}}}
+// ===== Aviso de ataque: botón para ir al lugar =====
+let alT=0;function alarm(c){const e=$('#al');e.dataset.x=c[0];e.dataset.y=c[1];e.classList.remove('hide');clearTimeout(alT);alT=setTimeout(()=>e.classList.add('hide'),9000)}

@@ -54,6 +54,10 @@ function newGame0(o){
  if(o.mis!=null){MIS[o.mis].setup();recount();return}
  for(const[x,y]of[[40,40],[17,33],[33,17]]){const f=freeNear(x,y,14);G.rel.push({x:f[0]+.5,y:f[1]+.5,by:0,in:0})}
  for(let i=0;i<2;i++){const b=m.B[sw[i]];const t=mkB('tc',i,b.x,b.y,1);for(let k=0;k<4;k++)mkU('vil',i,b.x+.5+k*1,b.y+4.7);mkU('inf',i,b.x+5,b.y+3.5)}
+ // partida rápida: más recursos, más aldeanos y dos casas desde el comienzo
+ if(o.rap){G.ai.next*=.75;for(let i=0;i<2;i++){const p=G.pl[i],b=m.B[sw[i]];Object.assign(p,{wood:900,food:900,gold:500,stone:400});for(let k=0;k<6;k++){const f=freeNear(b.x+1+k%3,b.y+6+(k/3|0));mkU('vil',i,f[0]+.5,f[1]+.5)}for(let k=0;k<2;k++){const s=spot('house',b.x+2,b.y+2,1,4,10);if(s){mkB('house',i,s[0],s[1],1);recount()}}}}
+ // tutorial: sin ataques del rival y con lo justo para aprender
+ if(o.tut){G.ai.off=1;G.tut=0;Object.assign(G.pl[0],{wood:420,food:420,gold:120})}
  recount()}
 function rebuild(){ // índices a partir de G
  buildH();G.ct??={steal:0,born:0,tc:0,hill:0,wall:0};G.hs??=[];G.ev??=[];
@@ -131,7 +135,7 @@ function order(u,o){u.o=o;u.nk=null;u.pa=null;u.nt=0;u.sw=0;u.jam=0}
 function gather(u,r){order(u,{t:'gather',rid:r.id,rk:r.k});if(u.cr&&u.cr!==RK[r.k].r){u.c=0;u.cr=null}}
 function farmIt(u,b){b.w=u.id;order(u,{t:'gather',fid:b.id,rk:'farm'});if(u.cr&&u.cr!=='food'){u.c=0;u.cr=null}}
 function workAfter(u,b){ // qué hacer al terminar una construcción
- const o=u.o.prev;let t=null,bd=9;for(const q of blds)if(q.sd===u.sd&&q.pr<1&&eDist(u,q)<bd){bd=eDist(u,q);t=q}
+ const o=u.o.prev;while(u.bq&&u.bq.length){const n=ents.get(u.bq.shift());if(n&&n.pr<1&&n.hp>0)return order(u,{t:'build',id:n.id,prev:o})}let t=null,bd=9;for(const q of blds)if(q.sd===u.sd&&q.pr<1&&eDist(u,q)<bd){bd=eDist(u,q);t=q}
  if(b.k==='farm'&&(!b.w||!ents.get(b.w)||ents.get(b.w).o.fid!==b.id))return farmIt(u,b);
  if(t)return order(u,{t:'build',id:t.id,prev:o});
  const c=ctr(b);if(b.k==='camp'){let r=null,bd=9;for(const k of['wood','gold','stone']){const q=nearRes(k,c[0],c[1],7);if(q){const d=Math.hypot(q.x-c[0],q.y-c[1]);if(d<bd){bd=d;r=q}}}if(r)return gather(u,r)}

@@ -117,14 +117,14 @@ function glMap(){if(!GX.ok||!masks||!masks.raw)return;const S=N*8,R=masks.raw,n=
 const DECO=[,'tuf0','tuf1','tuf2','fer0','rok0','rok1'];
 function golden(){if(G.o.wx===0)return .22;const p=((G.time+(G.o.t0??50))%DAY)/DAY,B=(a,b,c,d)=>{const S=(x,y,v)=>{const q=Math.max(0,Math.min(1,(v-x)/(y-x)));return q*q*(3-2*q)};return S(a,b,p)*(1-S(c,d,p))};return Math.max(B(.40,.54,.60,.67),B(.90,.95,.99,1.01),p<.09?1-p/.09:0)}
 const L1=new Float32Array(64),L2=new Float32Array(96),C2=new Float32Array(96);
-function glDraw(dt,now,L,z){const n=night(),r=rain(),go=golden()*(1-r),t=(now*.001)%3600;GX.wet=Math.max(0,Math.min(1,GX.wet+(r>.2?dt/10:-dt/45)));
+function glDraw(dt,now,L,z){{const K=cam.x+'_'+cam.y+'_'+z+'_'+W+'_'+DPR+'_'+GX.q+GX.top;GX.dt=(GX.dt||0)+dt;if(K===GX.K&&!GX.lock&&(GX.sk=!GX.sk))return;GX.K=K;dt=GX.dt;GX.dt=0}const NL=NIV[RT.n].n;let nr=0;const n=night(),r=rain(),go=golden()*(1-r),t=(now*.001)%3600;GX.wet=Math.max(0,Math.min(1,GX.wet+(r>.2?dt/10:-dt/45)));
  // reflejos: sprites cercanos al agua dibujados al revés, a media resolución
- const rw=Math.ceil(W/2),rh=Math.ceil(H/2);if(rC.width!==rw||rC.height!==rh){rC.width=rw;rC.height=rh}rX.setTransform(1,0,0,1,0,0);rX.clearRect(0,0,rw,rh);const k=z/2,fl=(s,X,Y,kk)=>{rX.setTransform(.5,0,0,-.5,X*.5,Y*.5);spr(rX,s,0,0,kk)};
+ const rw=Math.ceil(W/2),rh=Math.ceil(H/2);if(rC.width!==rw||rC.height!==rh){rC.width=rw;rC.height=rh}rX.setTransform(1,0,0,1,0,0);rX.clearRect(0,0,rw,rh);const k=z/2,fl=(s,X,Y,kk)=>{nr++;rX.setTransform(.5,0,0,-.5,X*.5,Y*.5);spr(rX,s,0,0,kk)};
  for(const q of L){const o=q[2];let x=o.x,y=o.y;const m=q[1];if(m===4)continue;if(m===2){let c=0;for(let i=0;i<o.s&&!c;i++)c=GX.near[idx(x+i,y+o.s-1)]||GX.near[idx(x+o.s-1,y+i)];if(!c||o.k==='farm')continue;const s=BSP[bName(o)];if(s){if(o.fl){rX.save();rX.translate(q[3]*.5,0);rX.scale(-1,1);rX.translate(-q[3]*.5,0);fl(s,q[3],q[4]+o.s*9*z,k);rX.restore()}else fl(s,q[3],q[4]+o.s*9*z,k)}continue}
   if(!GX.near[idx(x|0,y|0)])continue;if(m===1){const[X,Y]=t2s(x+.5,y+.5),v=o.v;if(o.k==='tree')fl(NSP[(G.o.map==='bosque'?v%10<7:v%10<5)?'ara'+v%3:'coi'+v%3],X+(v%9-4)*z,Y+(v%5+2)*z,k*(.74+(v%7)*.025));else if(o.k!=='fish')fl(NSP[{ber:'ber',gold:'gol',stone:'sto'}[o.k]+v%2],X,Y+4*z,k*1.2)}
   else if(m===0)fl(uFrame(o),q[3],q[4],k/A.k)}
  // luces: fogones, ventanas de noche, disparos y reliquias
- let a=0,b=0;const add=(X,Y,R,I,c,gr)=>{if(b<24){L2.set([X,Y,R*z,I],b*4);C2.set([...c,0],b*4);b++}if(gr&&a<16)L1.set([(X-W/2)/z+cam.x,(gr-H/2)/z+cam.y,gr===Y?R*1.3:R*1.6,I],a++*4)},FC=[1,.52,.18];
+ let a=0,b=0;const add=(X,Y,R,I,c,gr)=>{if(b<NL*1.5){L2.set([X,Y,R*z,I],b*4);C2.set([...c,0],b*4);b++}if(gr&&a<NL)L1.set([(X-W/2)/z+cam.x,(gr-H/2)/z+cam.y,gr===Y?R*1.3:R*1.6,I],a++*4)},FC=[1,.52,.18];
  for(const f of fx)if(f.k==='flash'&&f.t<f.l){const[X,Y]=t2s(f.x,f.y,f.z),i=1-f.t/f.l;if(vis[idx(Math.max(0,Math.min(N-1,f.x|0)),Math.max(0,Math.min(N-1,f.y|0)))])add(X,Y,120*f.s,i*(.55+n*.6),[1,.72,.36],t2s(f.x,f.y)[1])}
  for(const q of L){const o=q[2];if(q[1]===2&&o.pr>=1&&(o.sd===0||vis[idx(o.x,o.y)])){const F=(A.fl||{})[baseN(o)]||[];for(const p of F)if(p.length>2){const f=1+Math.sin(now*.011+o.id)*.06+Math.sin(now*.027+o.id*3)*.04;add(q[3]+(o.fl?-p[0]:p[0])*z,q[4]-p[1]*z,(95+n*75)*p[2]*f,(.34+n*.62)*f,FC,q[4]-p[1]*z)}
    if(n>.05&&o.k!=='wall'&&!F.some(p=>p.length>2))add(q[3],q[4]-o.s*5*z,60+o.s*24,n*.34,[1,.60,.26],q[4]+o.s*7*z);if(o.hp/o.mhp<.62)add(q[3],q[4]-o.s*8*z,90+o.s*25,.5,FC,q[4]+o.s*6*z)}
@@ -133,7 +133,7 @@ function glDraw(dt,now,L,z){const n=night(),r=rain(),go=golden()*(1-r),t=(now*.0
  // suelo y agua
  const D=DPR*GX.q,w=Math.round(W*D),h=Math.round(H*D);if(gC.width!==w||gC.height!==h){gC.width=w;gC.height=h}
  g1.viewport(0,0,w,h);g1.clearColor(.024,.035,.031,1);g1.clear(g1.COLOR_BUFFER_BIT|g1.DEPTH_BUFFER_BIT);g1.enable(g1.DEPTH_TEST);g1.depthFunc(g1.LEQUAL);g1.disable(g1.BLEND);g1.useProgram(P1.p);
- g1.activeTexture(g1.TEXTURE0);g1.bindTexture(g1.TEXTURE_2D,TXG.tR);g1.pixelStorei(g1.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);g1.texImage2D(g1.TEXTURE_2D,0,g1.RGBA,g1.RGBA,g1.UNSIGNED_BYTE,rC);for(const[p,v]of[[g1.TEXTURE_MIN_FILTER,g1.LINEAR],[g1.TEXTURE_MAG_FILTER,g1.LINEAR],[g1.TEXTURE_WRAP_S,g1.CLAMP_TO_EDGE],[g1.TEXTURE_WRAP_T,g1.CLAMP_TO_EDGE]])g1.texParameteri(g1.TEXTURE_2D,p,v);
+ g1.activeTexture(g1.TEXTURE0);g1.bindTexture(g1.TEXTURE_2D,TXG.tR);g1.pixelStorei(g1.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);if(nr||GX.nr!==0)g1.texImage2D(g1.TEXTURE_2D,0,g1.RGBA,g1.RGBA,g1.UNSIGNED_BYTE,rC);GX.nr=nr;for(const[p,v]of[[g1.TEXTURE_MIN_FILTER,g1.LINEAR],[g1.TEXTURE_MAG_FILTER,g1.LINEAR],[g1.TEXTURE_WRAP_S,g1.CLAMP_TO_EDGE],[g1.TEXTURE_WRAP_T,g1.CLAMP_TO_EDGE]])g1.texParameteri(g1.TEXTURE_2D,p,v);
  let i=0;for(const s of['tR','m1','m2','tN','aG','aD','aF','aS','aW','aO','nG','nD','nF','nS']){g1.activeTexture(g1.TEXTURE0+i);g1.bindTexture(g1.TEXTURE_2D,TXG[s]);g1.uniform1i(P1.U[s],i++)}
  const U=P1.U;g1.uniform4f(U.cam,cam.x,cam.y,z,D);g1.uniform2f(U.res,W,H);g1.uniform1f(U.t,t);g1.uniform1f(U.night,n);g1.uniform1f(U.gold,go);g1.uniform1f(U.rainy,r);g1.uniform1f(U.wet,GX.wet);g1.uniform4fv(U.L,L1);g1.uniform1i(U.nL,a);
  g1.bindVertexArray(VT.v);g1.drawElements(g1.TRIANGLES,153600,g1.UNSIGNED_SHORT,0);
@@ -142,6 +142,18 @@ function glDraw(dt,now,L,z){const n=night(),r=rain(),go=golden()*(1-r),t=(now*.0
  if(GX.top){const E=.4,w=Math.ceil(W*E),h=Math.ceil(H*E),u=P3.U;if(pC.width!==w||pC.height!==h){pC.width=w;pC.height=h}g2.viewport(0,0,w,h);g2.useProgram(P3.p);g2.activeTexture(g2.TEXTURE0);g2.bindTexture(g2.TEXTURE_2D,TXG.fog);g2.pixelStorei(g2.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);g2.texImage2D(g2.TEXTURE_2D,0,g2.RGBA,g2.RGBA,g2.UNSIGNED_BYTE,fogD);for(const[p,v]of[[g2.TEXTURE_MIN_FILTER,g2.LINEAR],[g2.TEXTURE_MAG_FILTER,g2.LINEAR],[g2.TEXTURE_WRAP_S,g2.CLAMP_TO_EDGE],[g2.TEXTURE_WRAP_T,g2.CLAMP_TO_EDGE]])g2.texParameteri(g2.TEXTURE_2D,p,v);
   g2.uniform1i(u.fog,0);g2.activeTexture(g2.TEXTURE1);g2.bindTexture(g2.TEXTURE_2D,TXG.m12);g2.uniform1i(u.m1,1);g2.activeTexture(g2.TEXTURE2);g2.bindTexture(g2.TEXTURE_2D,TXG.tN2);g2.uniform1i(u.tN,2);g2.uniform4f(u.cam,cam.x,cam.y,z,E);g2.uniform2f(u.res,W,H);g2.uniform1f(u.t,t);g2.uniform1f(u.night,n);g2.uniform1f(u.gold,go);g2.uniform1f(u.rainy,r);g2.uniform4fv(u.L,L2);g2.uniform4fv(u.C,C2);g2.uniform1i(u.nL,b);g2.drawArrays(g2.TRIANGLES,0,3)}
  // corrección de color según la hora y el clima
- const q=v=>Math.round(v*50)/50,f=`contrast(${q(1.07+n*.05-r*.02)}) saturate(${q(1.13+go*.08-n*.14-r*.24)}) sepia(${q(go*.09)}) brightness(${q(1.05+n*.08)})`;if(GX.f!==f||!$('#v').style.filter){GX.f=f;$('#v').style.filter=f}}
-// si el equipo no alcanza, baja solo: primero resolución, después rayos, al final vuelve al dibujo simple
-let gA=0,gK=0;function glPace(ms){if(!GX.on||GX.lock||ms>200)return;gA+=ms;if(++gK<90)return;const m=gA/gK;gA=gK=0;if(m<27){GX.ph=0;return}if(++GX.ph<2)return;GX.ph=0;if(GX.q>.55)GX.q=GX.q>.8?.75:.5;else if(GX.top){GX.top=0;glSet()}else{cfg.gfx=0;glSet();msg('Gráfica simple para que corra más fluido')}}
+ const q=v=>Math.round(v*50)/50,f=NIV[RT.n].nf?'none':`contrast(${q(1.07+n*.05-r*.02)}) saturate(${q(1.13+go*.08-n*.14-r*.24)}) sepia(${q(go*.09)}) brightness(${q(1.05+n*.08)})`;if(GX.f!==f||!$('#v').style.filter){GX.f=f;$('#v').style.filter=f}}
+// ---- ritmo: mide los cuadros y ajusta la calidad sola, y la devuelve cuando hay holgura
+// d nitidez, q resolución del suelo, top rayos y brillos, n luces, e efectos épicos, st árboles quietos, nf sin corrección de color
+const NIV=[{d:2,q:1,top:1,n:16,e:1},{d:1.5,q:1,top:1,n:8,e:1,st:1},{d:1.35,q:.8,top:1,n:6,e:1,st:1},{d:1.2,q:.7,top:0,n:4,e:0,st:1,nf:1},{d:1,q:.6,top:0,n:3,e:0,st:1,nf:1}];
+const RT={n:0,a:0,s:0,k:0,bad:0,good:0,esp:8000,up:-1e9,cap:16.7,us:0,fr:0,peor:0};
+function setNiv(i){i=Math.max(0,Math.min(NIV.length-1,i));const q=NIV[i];RT.n=i;RT.a=RT.s=RT.k=RT.bad=RT.good=0;GX.q=q.q;GX.top=q.top;EPI=cfg.epi===0||!q.e?0:1;const d=Math.min(2,devicePixelRatio||1,q.d);if(d!==DPR)resize();glSet()}
+function ritmo(ms,now){if(GX.lock||!run||paused||ms>300||document.hidden){RT.a=RT.s=RT.k=0;return}RT.a+=ms;RT.s+=ms*ms;if(++RT.k<20)return;const m=RT.a/RT.k,sd=Math.sqrt(Math.max(0,RT.s/RT.k-m*m)),B=cfg.eco?33.4:RT.cap;RT.a=RT.s=RT.k=0;if(m<24)RT.cap=16.7;
+ if(touch&&!RT.n&&RT.us>90)return setNiv(1); // batalla grande en el teléfono: se adelanta
+ if(m>B*1.32){RT.good=0;if(m<B*2&&++RT.bad<2)return;
+  if(now-RT.up<12000)RT.esp=Math.min(120000,RT.esp*2);
+  if(RT.n<NIV.length-1)return setNiv(RT.n+(m>B*2.4&&RT.n<2?2:1));
+  // el teléfono está limitado a 30 cuadros (modo de bajo consumo): bajar más no sirve, se devuelve la calidad
+  if(!cfg.eco&&RT.cap<20&&m>31&&m<36&&sd<5){RT.cap=33.4;return setNiv(1)}
+  if(m>55&&GX.on&&++RT.peor>5){RT.peor=0;cfg.gfx=0;glSet();msg('Gráfica simple para que corra más fluido')}RT.bad=0;return}
+ RT.bad=0;if(m>B*1.12||!RT.n){RT.good=0;return}RT.good+=m*20;if(RT.good>RT.esp&&!(RT.n===1&&touch&&RT.us>60)){RT.up=now;setNiv(RT.n-1)}}

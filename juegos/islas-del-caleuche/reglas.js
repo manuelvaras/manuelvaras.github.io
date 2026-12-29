@@ -137,10 +137,10 @@ class Islas extends Anfitrion{
    if(S.ci>=S.or.length){const l=T.V[v.v].h.map(h=>[h,id,T.H[h].t,1]);for(const[,p,r,n]of l)this.da(p,r,n);this.ev({t:'prod',l},900)}this.coloca();return true}
   if(S.tp==='poneR'){if(v.a!=='ruta'||!en(inicioE(S),v.e))return;S.ru[v.e]=id;this.construye('ruta',id,v.e,600);this.coloca();return true}
   if(S.tp==='tira'){if(v.a!=='tira')return;const d=S.d=[1+rnd(6),1+rnd(6)];this.ev({t:'dados',p:id,d},1900);
-   if(d[0]===d[1]){const l=[];for(const q of vivos(S)){const m=S.ma[q],c=suma5(m);if(c>TOPE){let f=c>>1;l.push([q,f]);while(f--)m[m.indexOf(Math.max(...m))]--}}this.ev({t:'temporal',p:id,l},1500);if(blancosC(S).length)this.decide('cal',40);else this.produce(id,d[0],null)}
+   if(d[0]===d[1]){const l=[];for(const q of vivos(S)){const m=S.ma[q],c=suma5(m);if(c>TOPE){let f=c>>1;l.push([q,f]);while(f--)m[m.indexOf(Math.max(...m))]--}}this.ev({t:'temporal',p:id,l},1500);if(blancosC(S).length)this.decide('cal',40);else{S.ud=[...d,0];this.produce(id,d[0],null)}}
    else this.decide('elige',30);return true}
-  if(S.tp==='cal'){if(v.a!=='cal'||!this.barco(id,v.h,v.q))return;this.produce(id,S.d[0],null);return true}
-  if(S.tp==='elige'){if(v.a!=='dado'||(v.i!==0&&v.i!==1))return;this.produce(id,S.d[v.i],S.d[1-v.i]);return true}
+  if(S.tp==='cal'){if(v.a!=='cal'||!this.barco(id,v.h,v.q))return;S.ud=[...S.d,0];this.produce(id,S.d[0],null);return true}
+  if(S.tp==='elige'){if(v.a!=='dado'||(v.i!==0&&v.i!==1))return;S.ud=[...S.d,v.i];this.produce(id,S.d[v.i],S.d[1-v.i]);return true}
   if(S.tp!=='acc')return;
   const seguir=()=>{if(!this.gana()){S.dl=Math.max(S.dl,Date.now()+20000);this.decide('acc')}return true},c5=a=>Array.isArray(a)&&a.length===5&&a.every(n=>Number.isInteger(n)&&n>=0&&n<9);
   if(v.a==='fin'){this.turno();return true}
@@ -167,7 +167,7 @@ class Islas extends Anfitrion{
   if(S.tp==='tira')return{a:'tira'};if(S.tp==='elige')return{a:'dado',i:botDado(S,id)};if(S.tp==='cal'){const c=botCaleuche(S,id);return{a:'cal',...c}}
   return bot?botPaso(S,id,niv,this.mem??={}):S.gr?{a:'nogr'}:{a:'fin'}}
  paso({now,val}){const S=this.S;let ch=0;
-  if(S.fz){if(now<(this.esp||0)+900)return 0;for(const p of S.pl)if(S.ma[p.id])p.s=total(S,p.id);return this.fase('end',0,{aw:this.premios(),fz:0})}
+  if(S.fz){if(now<(this.esp||0)+900)return 0;for(const p of S.pl)if(S.ma[p.id])p.s=total(S,p.id);const dg={};for(const q of S.or)dg[q]=[1,2,3].map(k=>Object.values(S.ca).filter(c=>c[0]===q&&c[1]===k).length).concat([S.nv===q?2:0,S.bv===q?2:0,S.te[q]||0]);return this.fase('end',0,{aw:this.premios(),fz:0,dg})}
   const id=this.de(),p=this.jug(id);if(!p||p.fu){this.turno();return 1}
   /* Respuestas a la oferta en curso */
   if(S.of)for(const q of vivos(S))if(q!==id&&S.of.r[q]===undefined){const j=this.jug(q),v=j.b?null:val(q);if(v&&v.o===S.of.i&&(v.r===1||v.r===0)){j.mi=0;S.of.r[q]=v.r&&alcanza(S.ma[q],S.of.w)?1:0;ch=1}else if(j.b&&now>(this.of_?.[q]??0)){S.of.r[q]=botAcepta(S,q,S.of,S.set.b)?1:0;ch=1}else if(!j.b&&(!j.on||j.af)){S.of.r[q]=0;ch=1}}

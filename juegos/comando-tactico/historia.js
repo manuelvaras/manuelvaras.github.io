@@ -73,3 +73,17 @@ const HISTORIA = {
   },
   epilogo: 'Sin oro, la Legión de Hierro no pudo pagar a sus tropas. En una semana, sus soldados empezaron a rendirse en todo el país. El Mariscal Kresch huyó en un barco al amanecer y la capital fue liberada. Nadie supo nunca los nombres de Lince, Búho, Chispa, Sombra, Marea, Rueda y Gato. Pero el sur libre los recuerda.'
 };
+
+/* Mapa del país: posiciones de cada misión (x 0-100, y 0-140, norte arriba) y regiones de cada capítulo */
+const MAPA = { pos: { fiordo: [28, 12], cobre: [52, 22], puerto: [70, 13], bosque: [40, 30], tren: [60, 36], faro: [16, 48], submarinos: [24, 57], puente: [42, 52], prision: [8, 66], tormenta: [26, 72], paso: [70, 48], represa: [80, 58], mina: [66, 66], aerodromo: [82, 76], nido: [72, 86], barrio: [38, 96], cloacas: [46, 100], fabrica: [54, 95], estacion: [44, 106], golpe: [50, 102] },
+  reg: [[8, 2, 80, 40, 'El norte helado'], [2, 42, 40, 38, 'La costa'], [58, 42, 38, 52, 'La cordillera'], [30, 88, 34, 26, 'La ciudad']] };
+function mapaSVG(hasta) { // hasta: índice de la misión actual (las anteriores aparecen liberadas)
+  const d = (typeof store !== 'undefined' && store.get('done')) || {}, ids = MISIONES.map(m => m.id);
+  let s = `<svg class="mapa" viewBox="0 0 100 140" role="img" aria-label="Mapa de la campaña"><defs><pattern id="leg" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1.4" height="3" fill="#a22"/></pattern><radialGradient id="mar"><stop offset="0" stop-color="#2a4a5e"/><stop offset="1" stop-color="#16283a"/></radialGradient></defs><rect width="100" height="140" fill="url(#mar)"/>`;
+  s += `<path d="M14 2 L86 2 L92 18 L88 34 L95 52 L90 70 L94 92 L84 112 L72 126 L58 138 L40 138 L30 128 L24 114 L14 104 L8 92 L4 78 L2 62 L6 48 L4 34 L10 20 Z" fill="#c9b98e" stroke="#5a4a2a" stroke-width=".8"/>`;
+  for (let y = 6; y < 120; y += 7) s += `<path d="M${80 + (y % 3)} ${y} l3 -4 l3 4" fill="#8a7a58" stroke="#5a4a2a" stroke-width=".3"/>`;
+  MAPA.reg.forEach(([x, y, w, h, n], i) => { const libre = ids.slice(i * 5, i * 5 + 5).every(k => d[k]); s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${libre ? '#3a7a3a33' : 'url(#leg)'}" opacity="${libre ? 1 : .32}" stroke="${libre ? '#2a6a2a' : '#8a2222'}" stroke-width=".5" stroke-dasharray="1.5 1"/><text x="${x + 1.5}" y="${y + 4.5}" font-size="3.4" fill="#2a2010" font-weight="700">${n}</text>`; });
+  s += `<circle cx="50" cy="101" r="7" fill="none" stroke="#2a2010" stroke-width=".5"/><text x="58" y="114" font-size="3" fill="#2a2010">La capital</text><path d="M40 128 l3 -4 l3 4 z" fill="#2a6a2a"/><text x="47" y="129" font-size="3" fill="#2a2010">Búnker de Aldana</text>`;
+  ids.forEach((k, i) => { const p = MAPA.pos[k]; if (!p) return; const ok = d[k], cur = i === hasta; s += cur ? `<circle cx="${p[0]}" cy="${p[1]}" r="3.4" fill="none" stroke="#e8b020" stroke-width="1"><animate attributeName="r" values="2.2;4.2;2.2" dur="1.6s" repeatCount="indefinite"/></circle>` : ''; s += `<circle cx="${p[0]}" cy="${p[1]}" r="1.9" fill="${ok ? '#2a7a2a' : cur ? '#e8b020' : '#7a1a1a'}" stroke="#fff" stroke-width=".4"/><text x="${p[0]}" y="${p[1] + .9}" font-size="2.2" text-anchor="middle" fill="#fff" font-weight="700">${i + 1}</text>`; });
+  const hechos = ids.filter(k => d[k]).length; s += `<text x="50" y="137" font-size="3.4" text-anchor="middle" fill="#f2e3b0">Misiones cumplidas: ${hechos} de ${ids.length}</text></svg>`; return s;
+}

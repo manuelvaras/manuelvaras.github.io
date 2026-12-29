@@ -400,7 +400,7 @@ const MISIONES = [
       L.bush(12, 30, 3, 2); L.bush(18, 34, 2, 2); L.bush(34, 30, 3, 2); L.bush(42, 14, 2, 2); L.bush(16, 12, 2, 3); L.bush(48, 18, 2, 2); L.bush(26, 30, 2, 2);
       L.reinf.push([42, 23], [30, 20]);
       L.foe('soldado', 0, [28, 11.5], [32, 11.5]); L.foe('soldado', Math.PI, [30.5, 5.6]); L.foe('soldado', Math.PI, [29, 15.4]); L.foe('soldado', Math.PI, [31.5, 15.4]); L.foe('oficial', 0, [30, 18.5], [40, 21], [30, 18.5]);
-      L.foe('soldado', Math.PI / 2, [22, 22], [16, 26], [22, 22]); L.foe('soldado', 0, [40, 15], [47, 17], [40, 15]); L.foe('soldado', Math.PI / 2, [46, 24.5]); L.foe('soldado', 0, [50, 27.8]); L.foe('soldado', Math.PI, [36, 32], [26, 34], [36, 32]); L.foe('soldado', 0, [14, 15], [16.5, 9], [14, 15]);
+      L.foe('soldado', Math.PI / 2, [24, 21], [19, 24], [24, 21]); L.foe('soldado', 0, [40, 15], [47, 17], [40, 15]); L.foe('soldado', Math.PI / 2, [46, 24.5]); L.foe('soldado', 0, [50, 27.8]); L.foe('soldado', Math.PI, [36, 32], [26, 34], [36, 32]); L.foe('soldado', 0, [14, 15], [16.5, 9], [14, 15]);
       L.perro(0, [20, 28], [32, 27], [38, 30], [32, 27]); L.lancha(Math.PI / 2, [8, 4], [30, 0.6], [56, 6], [58, 18]);
       L.scatter(26, (x, z) => L.pine(x, z), 0); L.scatter(22, (x, z) => L.rock(x, z, rr(.7, 1.6)), 1); L.rim(40, (x, z) => L.rock(x, z, rr(1.5, 3.4)));
     } },
@@ -420,7 +420,7 @@ const MISIONES = [
       L.bush(10, 33, 3, 2); L.bush(18, 30, 2, 2); L.bush(24, 33, 3, 2); L.bush(34, 32, 3, 2); L.bush(3, 30, 2, 3); L.bush(42, 36, 3, 2); L.bush(50, 21, 2, 2); L.bush(14, 16, 2, 2); L.bush(36, 38, 2, 2);
       L.reinf.push([30, 23], [44, 22]);
       L.foe('soldado', Math.PI, [26.5, 7.5]); L.foe('soldado', 0, [28, 14.6], [40, 14.6], [28, 14.6]); L.foe('oficial', Math.PI / 2, [32, 19.5], [44, 19.5], [32, 19.5]); L.foe('soldado', -Math.PI / 2, [43.5, 13.8]);
-      L.foe('soldado', Math.PI / 2, [20, 22.5]); L.foe('soldado', 0, [8, 16.8], [16, 16.8], [8, 16.8]); L.foe('soldado', 0, [8, 20.3], [16.5, 20.3]); L.foe('soldado', Math.PI, [8, 31.5], [20, 31.5], [8, 31.5]);
+      L.foe('soldado', Math.PI / 2, [20, 22.5]); L.foe('soldado', 0, [8, 16.8], [16, 16.8], [8, 16.8]); L.foe('soldado', 0, [8, 20.3], [16.5, 20.3]); L.foe('soldado', Math.PI, [13, 31.5], [22, 31.5], [13, 31.5]);
       L.foe('soldado', 0, [38, 30.5]); L.foe('oficial', -Math.PI / 2, [46.5, 32]); L.foe('soldado', Math.PI, [52, 28], [52, 37], [52, 28]); L.foe('soldado', Math.PI / 2, [36, 34.5], [28, 34.5], [36, 34.5]);
       L.perro(0, [20, 37], [30, 33], [40, 38], [30, 33]); L.lancha(Math.PI / 2, [6, 5], [22, 1.4], [46, 1.4], [56, 4]); L.lancha(0, [56, 6], [56.5, 20], [48, 2.2], [56, 6]);
       L.scatter(22, (x, z) => L.pine(x, z), 0); L.scatter(18, (x, z) => L.rock(x, z, rr(.7, 1.6)), 1); L.rim(36, (x, z) => L.rock(x, z, rr(1.5, 3.4)));
@@ -465,7 +465,7 @@ const MISIONES = [
       L.bush(6, 18, 3, 2); L.bush(10, 32, 2, 2); L.bush(20, 26, 3, 2); L.bush(24, 40, 3, 2); L.bush(40, 39, 3, 2); L.bush(50, 41, 2, 2); L.bush(55, 18, 2, 3); L.bush(16, 14, 2, 1);
       L.reinf.push([40, 33], [16, 28]);
       L.foe('soldado', 0, [18, 12.6], [28, 12.6], [18, 12.6]); L.foe('oficial', 0, [33, 12.8], [44, 12.8], [33, 12.8]); L.foe('soldado', Math.PI, [30, 13.1]); L.foe('soldado', -Math.PI / 2, [47, 15]);
-      L.foe('soldado', Math.PI / 2, [15, 27.5], [20, 31], [15, 27.5]); L.foe('soldado', 0, [10, 12.2], [16, 12.2]); L.foe('soldado', Math.PI / 2, [24, 32], [24, 39]);
+      L.foe('soldado', Math.PI / 2, [19, 26.5], [22, 31], [19, 26.5]); L.foe('soldado', 0, [10, 12.2], [16, 12.2]); L.foe('soldado', Math.PI / 2, [24, 32], [24, 39]);
       L.foe('soldado', 0, [41, 29.2]); L.foe('soldado', Math.PI / 2, [39, 18.6], [44, 18.6]); L.foe('soldado', 0, [38, 26], [38, 20]); L.foe('soldado', -Math.PI / 2, [34.2, 33.2]); L.foe('soldado', -Math.PI / 2, [34.2, 37.8]); L.foe('oficial', Math.PI, [51, 35], [46, 40], [51, 35]); L.foe('soldado', Math.PI, [50, 28.5], [55, 28.5]);
       L.perro(0, [44, 37], [38, 41], [48, 42], [44, 37]); L.lancha(Math.PI / 2, [8, 4], [30, 2.2], [52, 4], [30, 6.5]);
       L.scatter(26, (x, z) => L.pine(x, z), 0); L.scatter(18, (x, z) => L.rock(x, z, rr(.7, 1.6)), 1); L.rim(46, (x, z) => L.rock(x, z, rr(1.6, 3.6)));
@@ -487,8 +487,8 @@ const MISIONES = [
       L.bush(4, 30, 3, 2); L.bush(8, 22, 2, 3); L.bush(16, 39, 3, 2); L.bush(28, 39, 3, 2); L.bush(6, 10, 2, 2); L.bush(25, 33, 2, 1); L.bush(35, 9, 1, 2);
       L.reinf.push([30, 20], [20, 22]);
       L.rehen('ingeniero', 0, [20, 18.5], [30, 18.5], [30, 23.5], [24, 23.5]); L.foe('soldado', 0, [21.6, 18.5], [31.6, 18.5], [31.6, 23.5], [25.6, 23.5]); L.foe('soldado', 0, [18.4, 18.5], [28.4, 18.5], [28.4, 23.5], [22.4, 23.5]);
-      L.foe('oficial', Math.PI, [27, 13.5], [33, 13.5]); L.foe('soldado', -Math.PI / 2, [41.6, 21.2]); L.foe('soldado', -Math.PI / 2, [41.6, 24.4]); L.foe('soldado', Math.PI / 2, [12, 25], [12, 33]);
-      L.foe('soldado', 0, [14, 37.5], [30, 37.5], [14, 37.5]); L.foe('soldado', Math.PI, [26, 28.2]); L.foe('soldado', 0, [38.5, 8], [38.5, 14]); L.foe('soldado', -Math.PI / 2, [46.5, 18.6]); L.foe('soldado', -Math.PI / 2, [46.5, 26.4]);
+      L.foe('oficial', Math.PI, [27, 13.5], [33, 13.5]); L.foe('soldado', -Math.PI / 2, [41.6, 21.2]); L.foe('soldado', -Math.PI / 2, [41.6, 24.4]); L.foe('soldado', Math.PI / 2, [12, 22], [12, 29]);
+      L.foe('soldado', 0, [19, 37.5], [30, 37.5], [19, 37.5]); L.foe('soldado', Math.PI, [26, 28.2]); L.foe('soldado', 0, [38.5, 8], [38.5, 14]); L.foe('soldado', -Math.PI / 2, [46.5, 18.6]); L.foe('soldado', -Math.PI / 2, [46.5, 26.4]);
       L.perro(0, [16, 3], [36, 3], [16, 3]); L.perro(0, [8, 8], [6, 26], [8, 8]);
       L.scatter(14, (x, z) => L.rock(x, z, rr(.8, 1.8)), 1); L.scatter(8, (x, z) => L.pine(x, z), 0); L.rim(56, (x, z) => L.rock(x, z, rr(1.8, 4)));
     } },
@@ -555,7 +555,7 @@ const MISIONES = [
       L.bush(22, 28.2, 2, 1); L.bush(5, 12, 2, 1); L.bush(41, 31, 2, 1);
       L.reinf.push([33, 30], [17, 14]);
       L.foe('soldado', 0, [4, 13], [30, 13], [4, 13]); L.foe('soldado', Math.PI, [52, 15], [36, 15], [52, 15]); L.foe('oficial', Math.PI, [40.5, 28.2]); L.foe('soldado', 0, [38, 18.6], [46, 18.6]); L.foe('soldado', Math.PI / 2, [38, 25.5]);
-      L.foe('soldado', Math.PI / 2, [4, 29], [30, 29], [4, 29]); L.foe('soldado', 0, [16.5, 4], [16.5, 25]); L.foe('soldado', Math.PI, [33.5, 42], [33.5, 33]); L.foe('soldado', -Math.PI / 2, [6, 38], [12, 35]); L.foe('soldado', Math.PI, [10, 31]);
+      L.foe('soldado', Math.PI / 2, [4, 29], [30, 29], [4, 29]); L.foe('soldado', 0, [16.5, 4], [16.5, 25]); L.foe('soldado', Math.PI, [33.5, 37.5], [33.5, 31]); L.foe('soldado', -Math.PI / 2, [6, 38], [12, 35]); L.foe('soldado', Math.PI, [10, 31]);
       L.foe('soldado', 0, [49.5, 33], [49.5, 43], [49.5, 33]); L.foe('soldado', Math.PI / 2, [21, 8.5], [24, 10.5]);
       L.perro(0, [36, 29], [46, 31], [36, 29]);
     } },
@@ -602,7 +602,7 @@ const MISIONES = [
       L.reinf.push([34, 10], [40, 22]);
       L.foe('soldado', 0, [14.4, 5.4]); L.foe('soldado', Math.PI, [14.4, 12.6]); L.foe('oficial', Math.PI / 2, [16, 8.5], [24, 8.5], [16, 8.5]); L.foe('soldado', 0, [26, 12.8], [46, 12.8], [26, 12.8]); L.foe('soldado', Math.PI, [36, 3.6], [44, 3.6]); L.foe('soldado', Math.PI / 2, [31.5, 14.6]);
       L.foe('soldado', Math.PI / 2, [16, 18.5], [28, 18.5], [16, 18.5]); L.foe('soldado', 0, [34, 22.6], [46, 22.6], [34, 22.6]); L.foe('oficial', Math.PI, [34.5, 22.4]); L.foe('soldado', 0, [33, 26], [33, 34]); L.foe('soldado', -Math.PI / 2, [45, 27]);
-      L.foe('soldado', Math.PI, [50, 26], [50, 34]); L.foe('soldado', -Math.PI / 2, [56, 20], [56, 30]); L.foe('soldado', 0, [22, 28], [28, 32]); L.perro(0, [20, 22], [30, 22], [20, 22]); L.perro(0, [34, 11], [46, 11], [34, 11]);
+      L.foe('soldado', Math.PI, [47, 23.5], [47, 29]); L.foe('soldado', -Math.PI / 2, [56, 18], [56, 26]); L.foe('soldado', 0, [22, 28], [28, 32]); L.perro(0, [20, 22], [30, 22], [20, 22]); L.perro(0, [34, 11], [46, 11], [34, 11]);
     } },
   { id: 'estacion', olas: 0.12, nombre: 'La estación central', lugar: 'Estación Central, 02:40, tormenta', semilla: 19191, salida: [55, 41, 'el refugio'], relampago: 1, fusil: 5, equipo: ['lince', 'buho', 'chispa', 'marea', 'sombra', 'gato'], inicio: [[3.5, 41], [5.1, 42.4], [3, 43], [6.2, 40.6], [4.4, 39.6], [7, 42.2]], camara: .8,
     texto: 'Desde la estación central salen los trenes blindados hacia el frente, y por el canal llegan las barcazas de municiones. La tormenta nos cubre, pero cada relámpago ilumina la ciudad. El canal parte el barrio en dos: solo dos puentes, muy vigilados, y una alcantarilla por debajo.',
@@ -623,7 +623,7 @@ const MISIONES = [
       L.tower(54, 27, 13, -2.2, -3.6); L.tower(18, 9, 12, .6, 2); L.tower(2, 12, 0); L.vigia(2, 12, 1.6); L.alarma(30, 26); L.alarma(40, 9.4); L.alarma(24, 40.5);
       L.balcon(30.5, 33.2, Math.PI); L.balcon(52, 33.2, Math.PI);
       L.reinf.push([28, 24], [46, 14]);
-      L.foe('soldado', Math.PI, [13.5, 28.4]); L.foe('soldado', 0, [13.5, 34.6]); L.foe('soldado', Math.PI, [45.5, 28.4]); L.foe('oficial', 0, [45.5, 34.6]);
+      L.foe('soldado', Math.PI, [13.5, 28.4]); L.foe('soldado', Math.PI / 2, [13.5, 34.6]); L.foe('soldado', Math.PI, [45.5, 28.4]); L.foe('oficial', 0, [45.5, 34.6]);
       L.foe('soldado', 0, [2, 26], [4, 28.6]); L.foe('soldado', Math.PI / 2, [18, 39], [42, 39], [18, 39]); L.foe('soldado', 0, [52, 39.5], [57, 42]);
       L.foe('soldado', Math.PI / 2, [20, 25.5], [42, 25.5], [20, 25.5]); L.foe('soldado', 0, [8, 22], [14, 22]); L.foe('soldado', -Math.PI / 2, [18.4, 23.6]); L.foe('oficial', Math.PI, [24, 6.6], [28.5, 6.6]); L.foe('soldado', 0, [22, 14], [50, 14], [22, 14]);
       L.foe('soldado', Math.PI, [24, 9.4], [29, 9.4]); L.foe('soldado', 0, [48, 5], [54, 5]); L.foe('soldado', Math.PI / 2, [4, 14], [4, 18.4]); L.perro(0, [22, 19.4], [40, 19.4], [22, 19.4]); L.perro(0, [36, 42], [50, 42], [36, 42]); L.lancha(Math.PI / 2, [2, 31.5], [58, 31.5]);
@@ -649,5 +649,5 @@ const MISIONES = [
       L.foe('soldado', Math.PI, [21.5, 32.6]); L.foe('soldado', 0, [21.5, 37.6]); L.foe('soldado', Math.PI / 2, [2, 29.4], [18, 29.4], [2, 29.4]); L.foe('soldado', Math.PI / 2, [24, 29.6], [44, 29.6], [24, 29.6]);
       L.foe('soldado', 0, [2, 13.4], [19, 13.4], [2, 13.4]); L.foe('soldado', Math.PI, [24, 15.4], [44, 15.4], [24, 15.4]); L.foe('soldado', Math.PI / 2, [6, 10], [14, 6]); L.foe('soldado', 0, [32, 11.6], [37, 11.6]); L.foe('oficial', -Math.PI / 2, [48.4, 9], [48.4, 13]);
       L.foe('soldado', -Math.PI / 2, [48.6, 17.2]); L.foe('soldado', -Math.PI / 2, [48.6, 23.6]); L.foe('soldado', 0, [28, 33.2], [42, 33.2]); L.foe('soldado', Math.PI, [36, 43], [44, 43]);
-      L.perro(0, [24, 25], [24, 18], [24, 25]); L.perro(0, [26, 37.2], [40, 37.2], [26, 37.2]); L.lancha(Math.PI / 2, [12, 35], [48, 35], [12, 35]);
+      L.perro(0, [24, 25], [24, 18], [24, 25]); L.perro(0, [26, 37.2], [40, 37.2], [26, 37.2]); L.lancha(Math.PI / 2, [18, 35], [48, 35], [18, 35]);
     } }];

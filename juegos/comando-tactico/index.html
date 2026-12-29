@@ -17,6 +17,8 @@ h1,h2{font-family:"Saira Stencil One","Arial Black",sans-serif;font-weight:400;m
 #c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #men.muchos .man span{font-size:.8em;letter-spacing:-.02em}#men.muchos .all{font-size:.82em}
 .cap{font-weight:700;font-size:.82em;letter-spacing:.12em;text-transform:uppercase;color:#7a4a10;margin:.2em 0 -.2em}.hist{font-style:italic;color:#4a3518;border-left:3px solid #8a6a2a;padding-left:.7em}
+.mapa{display:block;width:min(100%,320px);margin:.4em auto;border:2px solid #5a4a2a;border-radius:6px;background:#16283a}#tip{cursor:pointer}#tip small{display:block;font-size:.72em;opacity:.75;letter-spacing:.05em}#tip u{display:block;font-size:.72em;font-weight:400;opacity:.7;margin-top:3px}
+.logro{position:fixed;left:50%;top:14%;transform:translateX(-50%);z-index:50;background:#23271cf2;color:#f2e3b0;border:2px solid #d8b464;border-radius:8px;padding:10px 16px;text-align:center;box-shadow:0 4px 18px #000a;transition:opacity .7s,transform .7s;pointer-events:none}.logro b{display:block;font-size:17px}.logro span{font-size:14px;opacity:.85}.logro.fuera{opacity:0;transform:translate(-50%,-14px)}ul.logros{list-style:none;padding:0}ul.logros li{opacity:.55;margin:.35em 0}ul.logros li.si{opacity:1}
 #vent{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 45%,#f4f8fcb0,#dfe7eef0 70%)}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -59,6 +61,8 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
     <button class="btn" id="snd1">Sonido: sí</button>
     <button class="btn" id="calidad">Imagen: normal</button>
     <button class="btn" id="diario">Diario de guerra</button>
+    <button class="btn" id="logros">Logros</button>
+    <p id="estrellas" class="est"></p>
   </div>
 </section>
 
@@ -172,6 +176,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 <script src="sonido.js"></script>
 <script src="misiones.js"></script>
 <script src="historia.js"></script>
+<script src="historia_voz.js"></script>
 <script src="juego.js"></script>
 </body>
 </html>

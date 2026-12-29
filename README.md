@@ -16,6 +16,7 @@ Pantalla de bienvenida: https://manuelvaras.github.io/juegos/
 | Pun!!! | https://manuelvaras.github.io/juegos/pun/ |
 | Comando Táctico | https://manuelvaras.github.io/juegos/comando-tactico/ |
 | Fórmula GT | https://manuelvaras.github.io/juegos/formula-gt/ |
+| Marea Estelar | https://manuelvaras.github.io/juegos/marea-estelar/ |
 | Mawetris | https://manuelvaras.github.io/juegos/mawetris/ |
 | Ratón en el laberinto | https://manuelvaras.github.io/juegos/raton-en-el-laberinto/ |
 

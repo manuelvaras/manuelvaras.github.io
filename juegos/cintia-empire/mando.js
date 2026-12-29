@@ -114,7 +114,7 @@ const TUT=[
  {t:'¡Ya sabes lo básico!',x:'Desde ahora te aconsejo arriba a la derecha. Si te atacan, aparece un botón rojo para ir al lugar.',h:0,a:['Terminar',()=>tutEnd()]}];
 function tutEnd(){G.tut=TUT.length;G.o.tut=0;$('#tut').classList.add('hide');msg('Tutorial terminado. El rival ya puede atacar','g');G.ai.off=0;G.ai.next=G.time+240;sfx('done',.8);dirty()}
 let tutK='';
-function tutTick(){const e=$('#tut');document.querySelectorAll('.tg').forEach(q=>q.classList.remove('tg'));if(!G||!G.o.tut||G.tut>=TUT.length){e.classList.add('hide');return}
+function tutTick(){if(G.tut!=null&&$('#s').classList.contains('pmin'))$('#s').classList.remove('pmin');const e=$('#tut');document.querySelectorAll('.tg').forEach(q=>q.classList.remove('tg'));if(!G||!G.o.tut||G.tut>=TUT.length){e.classList.add('hide');return}
  let s=TUT[G.tut];if(G.tutP!==G.tut){G.tutP=G.tut;s.pre&&s.pre()}s.fix&&s.fix();
  const b=s.back&&s.back();if(b){G.tut-=b;G.tutP=G.tut;return tutTick()}
  if(s.ok&&s.ok()&&(!s.next||s.next())){G.tut++;sfx('done',.45);return tutTick()}

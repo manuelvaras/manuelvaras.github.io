@@ -9,7 +9,7 @@
 <link rel="icon" href="g/lead_m.webp"><meta name="theme-color" content="#0b0f0b"><meta name="apple-mobile-web-app-capable" content="yes">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Almendra:wght@700&display=swap" rel="stylesheet">
 <style>
-:root{--gold:#e8c46a;--ink:#f6edd8;--W:100vw;--H:100vh;--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--ph:118px;--k:54px}
+:root{--gold:#e8c46a;--ink:#f6edd8;--W:100vw;--H:100vh;--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--ph:68px;--k:54px;--rows:1}
 .rot{--l:env(safe-area-inset-top,0px);--r:env(safe-area-inset-bottom,0px);--t:0px;--b:0px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b0f0b;color:var(--ink);font:500 15px/1.25 "Alegreya Sans",system-ui,sans-serif;overscroll-behavior:none;position:fixed;inset:0;touch-action:none}
@@ -20,7 +20,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0f0b;color:var(--in
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .hide{display:none!important}
 svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-@media(min-width:1100px) and (min-height:640px){:root{--ph:158px;--k:68px}}
+@media(min-width:1100px) and (min-height:640px){:root{--ph:158px;--k:68px;--rows:2}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* barra de recursos */
 #top{position:absolute;left:0;right:0;top:0;height:calc(34px + var(--t));padding:var(--t) calc(8px + var(--r)) 0 calc(8px + var(--l));display:flex;align-items:center;gap:4px;background:linear-gradient(#0006,#0000 40%,#0006),var(--ui) center/200px;border-bottom:2px solid #14100a;box-shadow:0 1px 0 var(--gold),0 5px 10px #0007}
@@ -37,8 +37,13 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 #pan::before{content:"";position:absolute;left:0;right:0;top:-7px;height:9px;border-block:1px solid #14100a}
 .m #pan::before{background:repeating-linear-gradient(90deg,#f0ece0 0 6px,#1d3f8f 6px 12px,#c8242a 12px 18px,#1d3f8f 18px 24px)}
 .e #pan::before{background:linear-gradient(#f0d58a,#9a7429);}
-#cmd{flex:1 1 0;min-width:0;display:grid;grid-template-rows:repeat(2,var(--k));grid-auto-flow:column;grid-auto-columns:calc(var(--k) + 10px);gap:3px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x;align-content:start}
+#cmd{flex:1 1 0;min-width:0;display:grid;grid-template-rows:repeat(var(--rows),var(--k));grid-auto-flow:column;grid-auto-columns:calc(var(--k) + 10px);gap:3px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x;align-content:start}
 #cmd::-webkit-scrollbar{display:none}
+#s.pmin{--ph:0px}#s.pmin #pan{visibility:hidden}
+#pt{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--ph) + var(--b) + 2px);width:54px;height:20px;border:0;border-radius:8px 8px 0 0;background:#1b140cd9;box-shadow:0 0 0 1px #c79f4f88;color:var(--gold);display:grid;place-items:center;z-index:5;padding:0}
+#pt svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}#s.pmin #pt svg{transform:rotate(180deg)}
+#s.pmin #pt{bottom:calc(var(--b) + 2px)}
+#inf h3{font-size:15px}#inf p{font-size:12px}
 .bt{position:relative;width:calc(var(--k) + 10px);height:var(--k);border-radius:5px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#6c5a3b,#2a2115);box-shadow:inset 0 0 0 1.5px #c79f4f,inset 0 0 0 3px #1b140a,0 1px 3px #000;display:grid;place-items:center;color:#ffe9b0}
 .bt .ic{margin-top:-9px}.bt.nc .ic{margin-top:0}
 .bt:active{filter:brightness(1.4)}.bt.on{box-shadow:inset 0 0 0 2.5px #8dff7a,0 0 8px #8dff7a}
@@ -133,7 +138,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
  </div>
  <div id="gr"></div><div id="rel" class="hide"></div>
  <div id="pl" class="hide"><span></span><button id="rot" class="hide" aria-label="Girar el edificio"><svg class="i" viewBox="0 0 24 24" stroke-width="2.6"><path d="M4 12a8 8 0 0114-5.3L20 9M20 4v5h-5M20 12a8 8 0 01-14 5.3L4 15M4 20v-5h5"/></svg></button><button id="mas" class="hide" aria-label="Construir aquí y poner otra más"><svg class="i" viewBox="0 0 24 24" stroke-width="3"><path d="M12 5v14M5 12h14"/></svg></button><button id="ok" aria-label="Construir aquí"><svg class="i" viewBox="0 0 24 24" stroke-width="3"><path d="M5 13l5 5L19 7"/></svg></button><button id="no" aria-label="Cancelar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
- <div id="pan"><div id="cmd"></div><div id="inf"></div><div id="mw"><canvas id="mm" width="380" height="190"></canvas></div></div>
+ <button id="pt" aria-label="Esconder o mostrar el panel"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div id="pan"><div id="cmd"></div><div id="inf"></div><div id="mw"><canvas id="mm" width="380" height="190"></canvas></div></div>
 </div>
 <div id="home" class="ov"><a id="salon" href="../" style="position:absolute;z-index:1;left:calc(16px + var(--l));top:calc(12px + var(--t));height:44px;padding:0 13px;display:flex;align-items:center;border-radius:7px;background:#15100bd9;box-shadow:0 0 0 1.5px #b9975588;font-weight:800;color:var(--gold);text-decoration:none">Más juegos</a><button id="lg" aria-label="Logros"></button><button id="fh" class="hide"></button><h1>Cintia Empire</h1><p class="sub">Arauco, 1553: levanta tu pueblo y conquista la frontera</p>
  <div id="fc"></div>

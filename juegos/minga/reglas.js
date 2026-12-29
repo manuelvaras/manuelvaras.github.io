@@ -1,4 +1,4 @@
-/* Reglas de Islas del Caleuche: archipiélago al azar, dos dados, marea y trueque.
+/* Reglas de Minga: archipiélago al azar, dos dados, marea y trueque.
    Las usan el anfitrión, los bots y la pantalla de cada jugador, para que todos calculen lo mismo. */
 'use strict';
 const REC=[{n:'alerce',c:'#4f9a5b'},{n:'papas',c:'#d9a441'},{n:'lana',c:'#f1ece0'},{n:'piedra',c:'#93a0ad'},{n:'cobre',c:'#e07b45'}];
@@ -14,7 +14,7 @@ const LEY=[
  {n:'La Pincoya',w:5,d:'Baila en la playa y trae abundancia: elige 2 recursos gratis.'},
  {n:'El Camahueto',w:4,d:'Abre camino con su cuerno: 2 pasarelas gratis.'},
  {n:'El Caleuche',w:8,d:'Mueves el barco fantasma y le quitas una carta a alguien.'},
- {n:'La Minga',w:4,d:'Los vecinos ayudan: cada rival te da 1 del recurso que pidas, si tiene.'},
+ {n:'La Tiradura',w:4,d:'Los vecinos te ayudan a tirar tu casa: cada rival te da 1 del recurso que pidas, si tiene.'},
  {n:'Tesoro hundido',w:4,d:'1 punto secreto. Se cuenta solo.'}];
 const MAREA=['Marea baja','Marea media','Marea alta'];
 const PUENTES=3,VECINO=3,TOPE=9;

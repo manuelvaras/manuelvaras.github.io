@@ -1,4 +1,4 @@
-/* Pantalla de Islas del Caleuche: mano, obras, trueque, leyendas y avisos sobre el mundo 3D */
+/* Pantalla de Minga: mano, obras, trueque, leyendas y avisos sobre el mundo 3D */
 'use strict';
 const NS=c=>`<svg viewBox="0 0 100 100" aria-hidden="true" stroke="#0a2e38" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">${c}</svg>`;
 const IREC=['<path d="M18 66l44-34 18 24-44 34Z" fill="#a9683c"/><ellipse cx="27" cy="78" rx="11" ry="15" transform="rotate(-38 27 78)" fill="#f0c98e"/><ellipse cx="27" cy="78" rx="4" ry="6" transform="rotate(-38 27 78)" fill="none" stroke-width="3"/><path d="M62 32C58 14 74 6 90 10 90 28 80 38 66 36Z" fill="#4fae5e"/>',
@@ -137,7 +137,7 @@ async function tutorial(){store(LS,'ic_tuto',1);guia=1;vistos.clear();await crea
 
 /* ───────── Definición del juego ───────── */
 const DUR=[0,0,16,22,28,36,44];
-const JUEGO={id:'islascaleuche',nombre:'Islas del Caleuche',lema:'Junta, cambia y construye en un archipiélago donde sube la marea y ronda un barco fantasma.',min:2,max:6,Anfitrion:Islas,fijos:[],conReloj:['juego'],
+const JUEGO={id:'minga',nombre:'Minga',lema:'Junta, cambia y construye en un archipiélago donde sube la marea y ronda un barco fantasma.',min:2,max:6,Anfitrion:Islas,fijos:[],conReloj:['juego'],
  set:{pts:12,mapa:0,luz:0,vel:0,t:90,b:1,lim:0,ch:1},conRisas:s=>s.ph==='juego'||s.ph==='lobby',conChat:s=>s.ph==='juego'||s.ph==='lobby',
  dura:s=>s.set.pts/12*DUR[s.pl.length]*60*(s.set.vel?.8:1),marca:s=>s.ph==='juego'?(sala?sala+' · ':'')+'Meta '+s.set.pts:'',
  como:['Al empezar pones 2 palafitos y 2 pasarelas donde quieras.','En tu turno tiras 2 dados y eliges cuál rinde: todos los terrenos con ese número dan recursos a quienes tienen construcciones al lado.','El otro dado mueve la marea: par sube, impar baja. Los terrenos bajos (ficha celeste) rinden doble con marea baja y nada con marea alta.','Con tus recursos construyes pasarelas, palafitos (1 punto), iglesias (2 puntos) y faros (1 punto), o compras leyendas.','Haz trueques con los demás, o cambia 4 iguales por 1 en la feria. Cada faro tuyo mejora ese cambio.','Con dobles llega el Caleuche: tapa un terreno y quita una carta. Los faros lo mantienen lejos.','Hay 2 puntos extra para quien esté en más islas y para quien cierre más tratos.','Gana quien llega primero a la meta de puntos.'],
@@ -150,5 +150,5 @@ const JUEGO={id:'islascaleuche',nombre:'Islas del Caleuche',lema:'Junta, cambia 
 reac.querySelector('.abre').after(h('button',{type:'button','aria-label':'Reacciones',cls:'mr',on:{click(){reac.classList.toggle('ab')}}},icono(0)));reac.querySelector('.mr+button').remove();
 {const b=h('button',{type:'button','aria-label':NICO[0],on:{click(){lanza(0,me.pid);net?.fx(0,me.pid)}}},icono(0));reac.querySelector('.mr').after(b)}
 document.querySelector('#charla .rap').replaceChildren(...['¿Quién tiene cobre?','¿Quién tiene alerce?','¡Te cambio!','¡Buen trato!','¡Nooo, el barco!','¡Apúrate!','¡Jajaja!'].map(t=>h('button',{type:'button',on:{click(){const f=document.querySelector('#charla form'),i=f.querySelector('input'),a=i.value;i.value=t;f.requestSubmit();i.value=a;document.activeElement.blur()}}},t)));
-const inicioB=inicio;inicio=function(e){cierraHojas();inicioB(e);const t=document.querySelector('#home h1');t.replaceChildren('Islas del',h('span',{},'Caleuche'));guia=0;const nuevo=!store(LS,'ic_tuto'),b=boton(nuevo?'¿Primera vez? Aprende jugando':'Tutorial',()=>{const n=$('nm').value.trim();if(n&&!feo(n)){me.nm=clean(n,12);store(LS,'gb_nm',me.nm)}tutorial()},nuevo?'aprende':'');if(nuevo)document.querySelector('#home .pick').after(b);else{const r=[...document.querySelectorAll('#home .row')].at(-1);r.insertBefore(b,r.children[1])}};
+const inicioB=inicio;inicio=function(e){cierraHojas();inicioB(e);const t=document.querySelector('#home h1');t.replaceChildren('Minga',h('span',{cls:'sub'},'Chiloé, marea y Caleuche'));guia=0;const nuevo=!store(LS,'ic_tuto'),b=boton(nuevo?'¿Primera vez? Aprende jugando':'Tutorial',()=>{const n=$('nm').value.trim();if(n&&!feo(n)){me.nm=clean(n,12);store(LS,'gb_nm',me.nm)}tutorial()},nuevo?'aprende':'');if(nuevo)document.querySelector('#home .pick').after(b);else{const r=[...document.querySelectorAll('#home .row')].at(-1);r.insertBefore(b,r.children[1])}};
 arranca();

@@ -1,4 +1,4 @@
-/* Sonidos y música de Islas del Caleuche, hechos en el momento con Web Audio (sin archivos) */
+/* Sonidos y música de Minga, hechos en el momento con Web Audio (sin archivos) */
 'use strict';
 const SON=(()=>{let bus,ru,mar;
  const listo=()=>{if(!AC)return false;if(!bus){const c=AC.createDynamicsCompressor(),v=AC.createConvolver(),w=AC.createGain(),n=AC.sampleRate*2.2|0,b=AC.createBuffer(2,n,AC.sampleRate);bus=AC.createGain();for(let k=0;k<2;k++){const d=b.getChannelData(k);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**3.2}v.buffer=b;w.gain.value=.26;bus.connect(c);bus.connect(v).connect(w).connect(c);c.connect(AC.destination);

@@ -1,4 +1,4 @@
-/* Mundo 3D de Islas del Caleuche. Todo se genera en el equipo: terreno, texturas PBR, mar y cielo.
+/* Mundo 3D de Minga. Todo se genera en el equipo: terreno, texturas PBR, mar y cielo.
    Orden de cada cuadro: reflejo plano → escena en HDR → luz volumétrica → brillo → corrección de color. */
 'use strict';
 const hay3D=()=>{try{const c=document.createElement('canvas').getContext('webgl2');return!!(window.THREE&&c&&c.getExtension('EXT_color_buffer_float')||c?.getExtension('EXT_color_buffer_half_float'))}catch(e){return false}};

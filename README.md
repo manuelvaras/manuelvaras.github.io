@@ -8,7 +8,7 @@ Pantalla de bienvenida: https://manuelvaras.github.io/juegos/
 | Mentira la Verdad | https://manuelvaras.github.io/juegos/mentira-la-verdad/ |
 | Basta | https://manuelvaras.github.io/juegos/basta/ |
 | El Impostor | https://manuelvaras.github.io/juegos/el-impostor/ |
-| Islas del Caleuche | https://manuelvaras.github.io/juegos/islas-del-caleuche/ |
+| Minga | https://manuelvaras.github.io/juegos/minga/ |
 | Ludo Loco | https://manuelvaras.github.io/juegos/ludo-loco/ |
 | Bomber Laly | https://manuelvaras.github.io/juegos/bomber-laly/ |
 | ¡Qué Desorden! | https://manuelvaras.github.io/juegos/que-desorden/ |
@@ -21,4 +21,4 @@ Pantalla de bienvenida: https://manuelvaras.github.io/juegos/
 | Mawetris | https://manuelvaras.github.io/juegos/mawetris/ |
 | Ratón en el laberinto | https://manuelvaras.github.io/juegos/raton-en-el-laberinto/ |
 
-Cada juego vive en su propia carpeta dentro de `juegos/`, con su portada (`portada.jpg`) y su ícono. Comando Táctico, Ludo Loco e Islas del Caleuche incluyen [three.js](https://threejs.org) (licencia MIT). Mentira la Verdad, Basta, El Impostor, Ludo Loco e Islas del Caleuche comparten el motor de salas en línea de `juegos/comun/`, que incluye [PeerJS](https://peerjs.com) (licencia MIT). La batalla en línea de Bomber Laly usa `juegos/comun/directo.js`.
+Cada juego vive en su propia carpeta dentro de `juegos/`, con su portada (`portada.jpg`) y su ícono. Comando Táctico, Ludo Loco y Minga incluyen [three.js](https://threejs.org) (licencia MIT). Mentira la Verdad, Basta, El Impostor, Ludo Loco y Minga comparten el motor de salas en línea de `juegos/comun/`, que incluye [PeerJS](https://peerjs.com) (licencia MIT). La batalla en línea de Bomber Laly usa `juegos/comun/directo.js`.

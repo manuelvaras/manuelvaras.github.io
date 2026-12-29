@@ -53,11 +53,11 @@ function sfx(tipo, x, z, vol = 1) {
 const EXG = { bola: new THREE.SphereGeometry(.11, 10, 8), mina: new THREE.CylinderGeometry(.24, .28, .09, 14), radio: new THREE.BoxGeometry(.42, .3, .24), loma: new THREE.SphereGeometry(.58, 14, 7, 0, Math.PI * 2, 0, Math.PI / 2), vara: new THREE.CylinderGeometry(.02, .02, .9, 5) };
 const EXM = { gran: new THREE.MeshStandardMaterial({ color: '#3b4a2c', roughness: .6, metalness: .3 }), mina: new THREE.MeshStandardMaterial({ color: '#33352e', roughness: .5, metalness: .5 }), radio: new THREE.MeshStandardMaterial({ color: '#4a4436', roughness: .7, metalness: .2 }), bala: new THREE.MeshBasicMaterial({ color: '#ffd27a' }), vara: new THREE.MeshStandardMaterial({ color: '#8a8a86', metalness: .8, roughness: .3 }) };
 function tanqueM() { // tanque mediano: casco, orugas con ruedas, torreta con cañón
-  const g = new THREE.Group(), b = new Builder(), col = '#4c5146', osc = '#2e322b';
-  for (const x of [-1.02, 1.02]) { b.box(x, 0, 0, .52, .66, 3.9, '#22241f', K.metal); for (const z of [-1.45, -.72, 0, .72, 1.45]) b.cyl(x * 1.06, .3, z, .25, .25, .5, '#3c3e38', K.metal, 10, 0, 0, Math.PI / 2); }
-  b.box(0, .3, 0, 1.6, .5, 3.5, col, K.chapa); b.box(0, .8, -.15, 2.2, .3, 3.3, col, K.chapa); b.box(0, .72, 1.6, 1.8, .2, .4, osc, K.metal); b.box(-.6, 1.1, -1.4, .5, .25, .5, osc, K.metal);
+  const g = new THREE.Group(), b = new Builder(), col = '#454d33', osc = '#23271c';
+  for (const x of [-1.02, 1.02]) { b.box(x, 0, 0, .52, .66, 3.9, '#22241f', K.blindado); for (const z of [-1.45, -.72, 0, .72, 1.45]) b.cyl(x * 1.06, .3, z, .25, .25, .5, '#3c3e38', K.blindado, 10, 0, 0, Math.PI / 2); }
+  b.box(0, .3, 0, 1.6, .5, 3.5, col, K.blindado); b.box(0, .8, -.15, 2.2, .3, 3.3, col, K.blindado); b.box(0, .72, 1.6, 1.8, .2, .4, osc, K.blindado); b.box(-.6, 1.1, -1.4, .5, .25, .5, osc, K.blindado);
   const m = b.mesh(matSolid); m.castShadow = true; g.add(m);
-  const t = new THREE.Group(), c = new Builder(); c.box(0, 0, -.1, 1.45, .55, 1.7, col, K.chapa); c.cyl(.3, .62, -.35, .3, .3, .16, osc, K.metal, 12); c.cyl(0, .3, 1.55, .085, .1, 1.9, osc, K.metal, 8, Math.PI / 2); c.box(-.45, .55, .2, .2, .1, .2, '#ffe2a0');
+  const t = new THREE.Group(), c = new Builder(); c.box(0, 0, -.1, 1.45, .55, 1.7, col, K.blindado); c.cyl(.3, .62, -.35, .3, .3, .16, osc, K.blindado, 12); c.cyl(0, .3, 1.55, .085, .1, 1.9, osc, K.blindado, 8, Math.PI / 2); c.box(-.45, .55, .2, .2, .1, .2, '#ffe2a0');
   const tm = c.mesh(matSolid); tm.castShadow = true; t.add(tm); t.position.y = 1.1; g.add(t); g.torre = t; return g;
 }
 
@@ -75,7 +75,12 @@ function llamasSetup(o) {
   o.llamas = 1; o.range = 8.5 * dif(1, .86); const b = new Builder(); for (const x of [-.11, .11]) b.cyl(x, 1.12, -.26, .1, .1, .5, '#7a2a1c', K.metal, 10); b.box(0, .9, -.26, .34, .06, .14, '#2a2a28', K.metal); b.cyl(0, 1.42, -.26, .03, .03, .1, '#2a2a28', K.metal, 6);
   const m = b.mesh(matSolid); m.castShadow = true; o.g.pose.add(m);
 }
-function addTanque(f) { const g = tanqueM(); G.root.add(g); const [x, z] = f.route[0]; const o = { kind: 'tanque', tanque: 1, x, z, a: f.look, look: f.look, tor: f.look, route: f.route, ri: 0, wait: 1, g, cone: coneMesh(), state: 'patrol', meter: 0, hp: 1, range: 12 * dif(1, .84), path: null, cd: 2, t: 0, step: 0, ph: Math.random() * 6 }; g.position.set(x, 0, z); g.rotation.y = f.look; o.sp = new THREE.Sprite(bQ); o.sp.scale.setScalar(1.1); o.sp.renderOrder = 10; o.sp.visible = false; G.root.add(o.cone, o.sp); G.foes.push(o); return o; }
+function ancho(v, f, bar) { // el tanque es ancho: solo pasa por donde cabe, a una casilla de muros, torres y cajas
+  const g = L.g, n = g.slice(), b = g.slice(); if (bar) for (const i of L.barI || []) b[i] = n[i] = 0; const vx = Math.floor(v.x), vz = Math.floor(v.z);
+  for (let z = 0; z < H; z++) for (let x = 0; x < W; x++) if (b[z * W + x]) for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const u = x + i, w = z + j; if (u >= 0 && w >= 0 && u < W && w < H && !n[w * W + u] && (Math.abs(u - vx) > 1 || Math.abs(w - vz) > 1)) n[w * W + u] = 2; }
+  L.g = n; try { return f(); } finally { L.g = g; }
+}
+function addTanque(f) { const g = tanqueM(); G.root.add(g); { f.route = f.route.map(q => ancho({ x: -9, z: -9 }, () => { let b = null, d = 9; for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) { const a = Math.floor(q[0]) + i + .5, c = Math.floor(q[1]) + j + .5, e = Math.hypot(a - q[0], c - q[1]); if (e < d && clear(a, c)) { d = e; b = [a, c]; } } return b || q; })); } const [x, z] = f.route[0]; const o = { kind: 'tanque', tanque: 1, x, z, a: f.look, look: f.look, tor: f.look, route: f.route, ri: 0, wait: 1, g, cone: coneMesh(), state: 'patrol', meter: 0, hp: 1, range: 12 * dif(1, .84), path: null, cd: 2, t: 0, step: 0, ph: Math.random() * 6 }; g.position.set(x, 0, z); g.rotation.y = f.look; o.sp = new THREE.Sprite(bQ); o.sp.scale.setScalar(1.1); o.sp.renderOrder = 10; o.sp.visible = false; G.root.add(o.cone, o.sp); G.foes.push(o); return o; }
 
 /* ---------- el guardia corre a la sirena ---------- */
 function avisar(f, x, z) {
@@ -114,11 +119,11 @@ function tanqueTick(f, dt) {
     if (best) { f.lx = best.x; f.lz = best.z; f.t = 0; } const tx = f.lx ?? f.x, tz = f.lz ?? f.z, aim = Math.atan2(tx - f.x, tz - f.z); f.tor += clamp(angd(aim, f.tor), -dt * 1.4, dt * 1.4);
     if (best && bd < 16) { f.path = null; f.v = 0; if (f.cd <= 0 && Math.abs(angd(aim, f.tor)) < .12) { f.cd = dif(3.4, 4.6); const e = best.run ? 1.6 : .9; disparo(f.x, f.z, f.tor, best.x + rr(-e, e), best.z + rr(-e, e), 2.2, f); } return; }
     if (!best && G.alarm <= 0) { f.t = (f.t || 0) + dt; if (f.t > 8) { f.state = 'patrol'; f.t = 0; f.path = null; } }
-    if (!f.path && f.lx !== undefined && Math.hypot(f.lx - f.x, f.lz - f.z) > 5) f.path = near(f.lx, f.lz, f.x, f.z, 4);
+    if (!f.path && f.lx !== undefined && Math.hypot(f.lx - f.x, f.lz - f.z) > 5) f.path = ancho(f, () => near(f.lx, f.lz, f.x, f.z, 4));
   } else {
     f.tor += clamp(angd(f.a + Math.sin(f.ph * .45) * .7, f.tor), -dt * .8, dt * .8);
     if (best && f.meter > .15) { f.path = null; f.v = 0; f.a += clamp(angd(Math.atan2(best.x - f.x, best.z - f.z), f.a), -dt * .9, dt * .9); return; }
-    if (!f.path) { const [x, z] = f.route[f.ri]; if (Math.hypot(x - f.x, z - f.z) > .8) f.path = near(x, z, f.x, f.z, 1); if (!f.path || Math.hypot(x - f.x, z - f.z) <= .8) { f.wait -= dt; if (f.wait <= 0) { f.wait = rr(1.5, 3); f.ri = (f.ri + 1) % f.route.length; f.path = near(...f.route[f.ri], f.x, f.z, 1); } } }
+    if (!f.path) { const [x, z] = f.route[f.ri]; if (Math.hypot(x - f.x, z - f.z) > .8) f.path = ancho(f, () => near(x, z, f.x, f.z, 1)); if (!f.path || Math.hypot(x - f.x, z - f.z) <= .8) { f.wait -= dt; if (f.wait <= 0) { f.wait = rr(1.5, 3); f.ri = (f.ri + 1) % f.route.length; f.path = ancho(f, () => near(...f.route[f.ri], f.x, f.z, 1)); } } }
   }
   if (f.path) { const a0 = f.a; move(f, f.state === 'combat' ? 2.2 : 1.6, dt); f.a = a0 + clamp(angd(f.a, a0), -dt * 1.3, dt * 1.3); if ((f.mT = (f.mT || 0) - dt) <= 0) { f.mT = .85; sfx('motor', f.x, f.z, .8); } } else f.v = 0;
 }
@@ -174,9 +179,9 @@ function arponFx(m, T) {
 
 /* ---------- toques en el mapa ---------- */
 function describe(f) { const q = f.tanque ? 'tanque' : f.llamas ? 'soldado con lanzallamas' : f.perro ? 'perro' : f.lancha ? 'lancha' : f.kind === 'oficial' ? 'oficial' : 'guardia', e = { patrol: 'patrulla tranquilo', invest: 'investiga un ruido', search: 'busca intrusos', combat: 'está en combate', aviso: 'corre a la sirena' }[f.state] || ''; return 'Cono de este ' + q + (e ? ': ' + e + '.' : '.'); }
-function ojoClick(px, py) { if (!G || !playing) return false; const f = pick(px, py, G.foes.filter(f => !f.dead), 42); if (!f) return false; G.focus = G.focus === f ? null : f; say(G.focus ? describe(f) : 'Cono quitado.', 2.5); Snd.play('tap'); return true; }
+function ojoClick(px, py) { if (!G || !playing) return false; const f = pick(px, py, G.foes.filter(f => !f.dead), 42); if (!f) return false; G.solo = G.focus = unSolo() && G.solo === f ? null : f; say(G.focus ? describe(f) : 'Cono quitado.', 2.5); Snd.play('tap'); return true; }
 function extTap(px, py, x, z, a, m, foe, body) {
-  if (G.ojo) { G.ojo = false; $('#bOjo')?.classList.remove('on'); if (!ojoClick(px, py)) { G.focus = null; say('Ningún guardia elegido.', 1.5); } return true; }
+  if (G.ojo) { G.ojo = false; $('#bOjo')?.classList.remove('on'); if (!ojoClick(px, py)) { G.solo = G.focus = null; say('Ningún guardia elegido.', 1.5); } return true; }
   if (a === 'canon') { canon(m, x, z, foe && !foe.dead ? foe : null); setAct(null); return true; }
   if (a === 'granada') { granada(m, x, z); setAct(null); return true; }
   if (a === 'trampa' || a === 'radio') { setAct(null); if (L.at(x, z) || L.wat(x, z) > .3) { say(a === 'radio' ? 'Ahí no se puede dejar la radio.' : 'Ahí no se puede enterrar la mina.'); return true; } if (a === 'radio' && !(m.ammo.radio > 0)) return say('La radio ya está colocada.'), true; if (a === 'trampa' && !(m.ammo.trampa > 0)) return say('No quedan minas.'), true; order(m, { type: a, x, z, R: .5 }); return true; }
@@ -223,4 +228,4 @@ function extStep(dt) {
   G.minas = G.minas.filter(q => !q.boom); proyTick(dt);
 }
 
-$('#bOjo').onclick = () => { if (!G || !playing) return; G.ojo = !G.ojo; $('#bOjo').classList.toggle('on', G.ojo); Snd.play('tap'); say(G.ojo ? 'Toca a un guardia para ver solo su cono.' : (G.focus = null, 'Cono quitado.'), 2.5); };
+$('#bOjo').onclick = () => { if (!G || !playing) return; G.ojo = !G.ojo; $('#bOjo').classList.toggle('on', G.ojo); Snd.play('tap'); say(G.ojo ? 'Toca a un guardia para ver solo su cono.' : (G.solo = G.focus = null, 'Vuelven los conos de antes.'), 2.5); };

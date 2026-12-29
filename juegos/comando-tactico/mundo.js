@@ -15,7 +15,7 @@ function vnoise(x, y) {
 const fbm = (x, y) => vnoise(x, y) * .55 + vnoise(x * 2.1, y * 2.1) * .3 + vnoise(x * 4.3, y * 4.3) * .15;
 
 /* ---------- constructor de geometría fusionada ---------- */
-const K = { liso: 0, ladrillo: 1, tabla: 2, chapa: 3, piedra: 4, teja: 5, hoja: 6, tela: 7, metal: 8 };
+const K = { liso: 0, ladrillo: 1, tabla: 2, chapa: 3, piedra: 4, teja: 5, hoja: 6, tela: 7, metal: 8, blindado: 10 };
 class Builder {
   constructor() { this.p = []; this.n = []; this.c = []; this.k = []; this.base = new THREE.Matrix4(); }
   add(geo, m, color, kind = 0) {
@@ -97,12 +97,13 @@ function solidMat() {
         else if(k==5){ly=4.;gQ=(an.y>.8?q.yx:q)*vec2(.55,.62);fz=1.7;}
         else if(k==6||k==9){g*=mix(.6,1.35,vn(vWP.xz*7.+vWP.y*5.));gH=n2*.05;gR=.95;}
         else if(k==7){ly=11.;gQ=q*2.6;fz=1.;gH=n1*.05;}
+        else if(k==10){gR=.55;gMe=.2;g*=mix(.75,1.1,n2)*(uSnow>.5?1.:2.3);}
         else if(k==8){gR=.42;gMe=.35;g*=mix(.8,1.1,n2);}
         if(k==0||k==8){vec3 tw=vec3(q*.9,3.);diffuseColor.rgb*=mix(1.,texture(tC,tw).g*2.5,.5);gN=vec3((texture(tN,tw).xy*2.-1.)*.5,1.);float ru=smoothstep(.62,.85,fb(q*2.3+5.)+.12*smoothstep(.6,.0,vWP.y));if(k==8){diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.06,.03),ru*.6);gR=mix(gR,.9,ru);gMe*=1.-ru;}}
         if(ly>=0.){vec3 tx=texture(tC,vec3(gQ,ly)).rgb*2.5;vec3 tn=texture(tN,vec3(gQ,ly)).xyz;g=mix(1.,g,.55);diffuseColor.rgb*=k==1||k==5?mix(vec3(dot(tx,vec3(.33))),tx,.55):tx;gR=mix(.35,1.,tn.b);gN=vec3((tn.rg*2.-1.)*fz,1.);if(k==3){gR*=.8;gMe=.3;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.07,.03),smoothstep(.55,.8,n1)*.75);}}
         diffuseColor.rgb*=g;
         float up=smoothstep(.35,.75,vWN.y+(n1-.5)*.35);
-        float top=up*max(uSnow,uSand*.55); if(k==8||k==0)top*=.75;if(k==9)top*=.3;gN.xy*=1.-top*.75;gMe*=1.-top;
+        float top=up*max(uSnow,uSand*.55); if(k==8||k==0)top*=.75;if(k==9)top*=.3;if(k==10)top*=.7*smoothstep(.56,.74,n1);gN.xy*=1.-top*.75;gMe*=1.-top;
         diffuseColor.rgb=mix(diffuseColor.rgb,uTop*mix(.88,1.05,n2),top); gH*=1.-top; gR=mix(gR,.8,top);
         if(k<=5||k==8){float wl=1.-smoothstep(.4,.7,an.y),bs=smoothstep(.9,0.,vWP.y)*wl,st=smoothstep(.52,.86,fb(vec2(q.x*2.2,vWP.y*.16)+3.))*wl;
           if(uWet>.5){diffuseColor.rgb*=1.-.3*st-.22*bs;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.1,.13,.07),bs*.4*n1);gR=mix(gR,.38,st*.6);float ms=smoothstep(.58,.8,fb(q*1.3+7.))*up*(k==8?.3:1.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.2,.09)*mix(.8,1.2,n2),ms*.55);}

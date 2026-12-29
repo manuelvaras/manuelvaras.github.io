@@ -510,7 +510,7 @@ const MISIONES = [
       L.tower(7, 18, 13, .6, 2.2); L.tower(30, 5, 12, -.8, .8); L.tower(50, 10, 13, -1.4, -3); L.tower(14, 35, 0); L.vigia(14, 35, 2.4); L.alarma(31, 20); L.alarma(18, 29); L.alarma(47, 23);
       L.bush(6, 12, 2, 2); L.bush(12, 6, 3, 1); L.bush(31, 9, 2, 2); L.bush(43, 7, 2, 1); L.bush(8, 22, 1, 3); L.bush(28, 36, 3, 2); L.bush(51, 36, 2, 2); L.bush(38, 25, 2, 1);
       L.reinf.push([30, 28], [44, 22]);
-      L.foe('soldado', 0, [12, 18.6], [44, 18.6], [12, 18.6]); L.foe('soldado', Math.PI, [44, 25.4], [12, 25.4], [44, 25.4]); L.foe('soldado', Math.PI / 2, [21.5, 9]); L.foe('soldado', -Math.PI / 2, [32.5, 9]); L.foe('soldado', 0, [43, 15.5]);
+      L.foe('soldado', 0, [21, 18.6], [44, 18.6], [21, 18.6]); L.foe('soldado', Math.PI, [44, 25.4], [12, 25.4], [44, 25.4]); L.foe('soldado', Math.PI / 2, [21.5, 9]); L.foe('soldado', -Math.PI / 2, [32.5, 9]); L.foe('soldado', 0, [43, 15.5]);
       L.foe('oficial', Math.PI, [20, 31.2], [24, 31.2]); L.foe('soldado', 0, [24.5, 34.6]); L.foe('soldado', Math.PI / 2, [16, 27.5], [16, 32]); L.foe('soldado', -Math.PI / 2, [34, 32.5]); L.foe('soldado', Math.PI, [40, 28.2]);
       L.foe('soldado', -Math.PI / 2, [52.8, 17.2]); L.foe('soldado', -Math.PI / 2, [52.8, 23.6]); L.foe('oficial', -Math.PI / 2, [50, 26], [50, 34]); L.foe('soldado', 0, [8, 37], [30, 37.4], [8, 37]);
       L.perro(0, [18, 6], [42, 6], [48, 14], [42, 6]); L.perro(0, [32, 34], [32, 28], [26, 28]);
@@ -636,7 +636,7 @@ const MISIONES = [
     tema: { suelo: ['#5c5a54', '#504e48', '#68665e', '#48463f'], camino: ['#3c3a38', '#2a2826', '#58544e'], ao: '14,16,18', sol: [-.4, .75, -.5], solC: '#b0b8d0', solI: 1.2, cielo: '#2a2e3e', tierra: '#363432', hemi: 1.0, niebla: '#22262e', nieve: 0, arena: 0, mojado: 1, top: '#a09e98', clima: 'lluvia', lampara: '#ffc070', ventana: '#ffb455', roca: '#5c5c5a', mata: ['#4c5a30', '#5e5a2a'], hojas: ['#5a5a2a', '#4e5a30', '#6a5a2a', '#4a5634'], agua: ['#050e16', '#142834', '#4a6472'], tinte: [.98, 1.0, 1.04], ex: 1.16, sat: .86 },
     agua: (x, z) => (1.6 - Math.abs(z - 35)) * 3, base: (x, z) => x > 4 && x < 49 && z > 3 && z < 32,
     build(L) {
-      L.wall(50, 0, 50, 18, 4.4, '#6e6a62'); L.wall(50, 23, 50, 34, 4.4, '#6e6a62'); L.wall(50, 36, 50, 44, 4.4, '#6e6a62'); L.barrera(50, 18, 5, false); L.puente(20, 23, 33, 37); L.tanqueE(Math.PI / 2, [6, 14.5], [46, 14.5]); L.alcantarilla([38, 40.5], [38, 31.5]);
+      L.wall(50, 0, 50, 18, 4.4, '#6e6a62'); L.wall(50, 23, 50, 34, 4.4, '#6e6a62'); L.wall(50, 36, 50, 44, 4.4, '#6e6a62'); L.barrera(50, 18, 5, false); L.puente(20, 23, 33, 37); L.tanqueE(Math.PI / 2, [32.5, 14.5], [46.5, 14.5]); L.alcantarilla([38, 40.5], [38, 31.5]);
       L.road(3, [21.5, 44], [21.5, 2]); L.road(3, [2, 14], [49, 14]); L.road(3, [2, 30], [49, 30]); L.road(2.6, [46, 14], [46, 20], [58, 20]); L.reserve([1, 38], [9, 44], 1); L.reserve([51, 17], [58, 24], 1);
       L.objective('generador', 9.5, 8, 'Central eléctrica'); L.objective('antena', 34.5, 7, 'Radio del gobierno'); L.objective('casco', 8, 35, 'Lancha del gobernador'); L.boat(8, 35, Math.PI / 2);
       L.fence(4, 3, 16, 3); L.fence(4, 3, 4, 12); L.fence(16, 3, 16, 12); L.fence(4, 12, 8, 12); L.fence(11, 12, 16, 12); L.puerta(8, 12, 3, true); L.barrels(14, 4, 4);

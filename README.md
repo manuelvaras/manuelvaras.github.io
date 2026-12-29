@@ -11,6 +11,7 @@ Pantalla de bienvenida: https://manuelvaras.github.io/juegos/
 | Islas del Caleuche | https://manuelvaras.github.io/juegos/islas-del-caleuche/ |
 | Ludo Loco | https://manuelvaras.github.io/juegos/ludo-loco/ |
 | Bomber Laly | https://manuelvaras.github.io/juegos/bomber-laly/ |
+| ¡Qué Desorden! | https://manuelvaras.github.io/juegos/que-desorden/ |
 | Cintia Empire | https://manuelvaras.github.io/juegos/cintia-empire/ |
 | Mawel al rescate | https://manuelvaras.github.io/juegos/mawel-al-rescate/ |
 | Pun!!! | https://manuelvaras.github.io/juegos/pun/ |

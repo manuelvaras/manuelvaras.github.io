@@ -121,7 +121,7 @@ function glDraw(dt,now,L,z){const n=night(),r=rain(),go=golden()*(1-r),t=(now*.0
  // reflejos: sprites cercanos al agua dibujados al revés, a media resolución
  const rw=Math.ceil(W/2),rh=Math.ceil(H/2);if(rC.width!==rw||rC.height!==rh){rC.width=rw;rC.height=rh}rX.setTransform(1,0,0,1,0,0);rX.clearRect(0,0,rw,rh);const k=z/2,fl=(s,X,Y,kk)=>{rX.setTransform(.5,0,0,-.5,X*.5,Y*.5);spr(rX,s,0,0,kk)};
  for(const q of L){const o=q[2];let x=o.x,y=o.y;const m=q[1];if(m===4)continue;if(m===2){let c=0;for(let i=0;i<o.s&&!c;i++)c=GX.near[idx(x+i,y+o.s-1)]||GX.near[idx(x+o.s-1,y+i)];if(!c||o.k==='farm')continue;const s=BSP[bName(o)];if(s){if(o.fl){rX.save();rX.translate(q[3]*.5,0);rX.scale(-1,1);rX.translate(-q[3]*.5,0);fl(s,q[3],q[4]+o.s*9*z,k);rX.restore()}else fl(s,q[3],q[4]+o.s*9*z,k)}continue}
-  if(!GX.near[idx(x|0,y|0)])continue;if(m===1){const[X,Y]=t2s(x+.5,y+.5),v=o.v;if(o.k==='tree')fl(NSP[(G.o.map==='bosque'?v%10<7:v%10<5)?'ara'+v%3:'coi'+v%3],X+(v%9-4)*z,Y+(v%5+2)*z,k*(.74+(v%7)*.025));else fl(NSP[{ber:'ber',gold:'gol',stone:'sto'}[o.k]+v%2],X,Y+4*z,k*1.2)}
+  if(!GX.near[idx(x|0,y|0)])continue;if(m===1){const[X,Y]=t2s(x+.5,y+.5),v=o.v;if(o.k==='tree')fl(NSP[(G.o.map==='bosque'?v%10<7:v%10<5)?'ara'+v%3:'coi'+v%3],X+(v%9-4)*z,Y+(v%5+2)*z,k*(.74+(v%7)*.025));else if(o.k!=='fish')fl(NSP[{ber:'ber',gold:'gol',stone:'sto'}[o.k]+v%2],X,Y+4*z,k*1.2)}
   else if(m===0)fl(uFrame(o),q[3],q[4],k/A.k)}
  // luces: fogones, ventanas de noche, disparos y reliquias
  let a=0,b=0;const add=(X,Y,R,I,c,gr)=>{if(b<24){L2.set([X,Y,R*z,I],b*4);C2.set([...c,0],b*4);b++}if(gr&&a<16)L1.set([(X-W/2)/z+cam.x,(gr-H/2)/z+cam.y,gr===Y?R*1.3:R*1.6,I],a++*4)},FC=[1,.52,.18];

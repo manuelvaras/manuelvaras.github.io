@@ -14,6 +14,14 @@ const UN={
  cav:{n:['Jinete weichafe','Jinete lancero'],hp:105,a:10,ar:[1,2],r:.3,rl:1.8,sp:2.0,t:19,c:{food:70,gold:50},los:7,age:2,cl:'cav',bo:{arc:3,sie:8},d:'Veloz. Caza arqueros y asedio.'},
  mon:{n:['Machi','Fraile'],hp:38,a:0,ar:[0,0],r:3.5,rl:1,sp:1.0,t:20,c:{gold:80},los:7,age:2,cl:'arc',d:'Sana a las tropas heridas. Toca un enemigo para convertirlo a tu bando.'},
  uni:{n:['Toki','Arcabucero'],hp:[110,48],a:[13,19],ar:[[2,2],[0,0]],r:[0,6.2],rl:[1.7,3.3],sp:[1.3,1.1],t:20,c:[{food:80,gold:50},{food:60,gold:65}],los:8,age:3,cl:['inf','arc'],p:[null,'ball'],d:['Tropas cercanas golpean con +2.','Su disparo atraviesa armaduras.']},
+ fis:{n:['Wampo pesquero','Bote pesquero'],hp:60,a:0,ar:[0,2],r:0,rl:1.6,sp:1.5,t:16,c:{wood:75},los:6,age:1,cl:'shp',sea:1,civ:1,d:'Pesca en el agua y lleva la comida al muelle.'},
+ war:{n:['Wampo de guerra','Galera'],hp:[125,165],a:[6,7],ar:[[0,3],[1,5]],r:5.5,rl:2.2,sp:[1.9,1.6],t:24,c:[{wood:90,gold:30},{wood:110,gold:40}],los:8,age:2,cl:'shp',sea:1,p:'arrow',bo:{shp:3},d:'Barco de guerra: dispara desde el agua.'},
+ trd:{n:['Recua de chilihueques','Recua de mulas'],hp:70,a:0,ar:[0,1],r:0,rl:2,sp:1.4,t:25,c:{wood:100,food:50},los:5,age:2,cl:'trd',civ:1,d:'Va y viene entre dos de tus mercados y trae oro. Mientras más lejos estén, más oro.'},
+ sco:{n:['Ballesta de colihue','Escorpión'],hp:70,a:8,ar:[0,6],r:7,rl:3.6,sp:.9,t:28,c:{wood:75,gold:75},los:9,age:3,cl:'sie',bo:{inf:4},p:'arrow',d:'Dardos pesados. Fuerte contra la infantería.'},
+ tre:{n:['Lanzapiedras','Trabuco'],hp:150,a:2,ar:[2,8],r:12,rl:7,sp:.6,t:40,c:{wood:200,gold:200},los:10,age:4,cl:'sie',bo:{bld:190},p:'rock',bOnly:1,d:'Derriba edificios desde muy lejos. No ataca tropas.'},
+ hon:{n:['Hondero lafkenche','Hondero'],hp:40,a:6,ar:[0,1],r:5.5,rl:2,sp:1.2,t:15,c:{food:35,gold:30},los:7,age:3,cl:'arc',bo:{inf:3},p:'rock',d:'Tropa única lafkenche: su honda es fuerte contra la infantería.'},
+ jpe:{n:['Jinete pehuenche','Jinete'],hp:90,a:7,ar:[1,1],r:4.5,rl:2,sp:2.1,t:22,c:{food:60,gold:60},los:8,age:3,cl:'cav',p:'arrow',d:'Tropa única pehuenche: jinete arquero muy veloz.'},
+ ghu:{n:['Guerrero huilliche','Guerrero'],hp:95,a:11,ar:[1,2],r:0,rl:1.8,sp:1.2,t:16,c:{food:60,gold:35},los:6,age:3,cl:'inf',bo:{bld:6},d:'Tropa única huilliche: su mazo de piedra rompe edificios.'},
  her:{n:['Lautaro','Valdivia'],hp:480,a:18,ar:[4,4],r:.3,rl:1.5,sp:1.9,t:1,c:{},los:9,age:9,cl:'cav',hero:1,d:'Héroe. Se recupera solo fuera del combate.'},
  sie:{n:['Ariete de tronco','Cañón'],hp:[210,75],a:[4,42],ar:[[0,20],[0,4]],r:[0,7.8],rl:[2.4,4.6],sp:[.95,.75],t:28,c:[{wood:150,gold:50},{wood:140,gold:125}],los:7,age:3,cl:'sie',bo:{bld:[75,65]},p:[null,'cannon'],d:['Derriba edificios. Resiste flechas.','Largo alcance y daño en área.']}};
 const BL={
@@ -29,14 +37,16 @@ const BL={
  smi:{n:['Taller de armas','Herrería'],s:3,hp:1100,c:{wood:130},t:28,age:2,tx:['atk1','atk2','atk3','arm1','arm2','arm3','arr1','arr2','arr3'],los:6,key:1,d:'Mejora armas y armaduras.'},
  wall:{n:['Empalizada','Muralla'],s:1,hp:[420,800],c:[{wood:4},{stone:4}],t:4,age:1,los:2,d:'Arrastra para trazarla. Nadie la cruza.'},
  gate:{n:['Portón','Puerta'],s:2,hp:[800,1500],c:[{wood:30},{stone:30}],t:12,age:1,los:4,d:'Solo pasan tus tropas. Ponla sobre tu muralla.'},
- mar:{n:['Trafkintu','Mercado'],s:3,hp:1000,c:{wood:140},t:26,age:2,los:6,d:'Compra y vende recursos por oro.'},
+ mar:{n:['Trafkintu','Mercado'],s:3,hp:1000,c:{wood:140},t:26,age:2,tr:['trd'],los:6,d:'Compra y vende recursos por oro.'},
  tow:{n:['Atalaya','Torre'],s:2,hp:900,c:{wood:40,stone:110},t:32,age:2,los:10,a:8,r:7.5,rl:1.6,d:'Defensa que dispara sola.'},
  tem:{n:['Rewe','Capilla'],s:3,hp:1000,c:{wood:150,gold:40},t:30,age:2,tr:['mon'],tx:['sant','fer','illu','faith','redm'],los:7,key:1,d:'Entrena sanadores y guarda reliquias.'},
- sie:{n:['Taller de asedio','Fundición'],s:3,hp:1200,c:{wood:200,gold:50},t:34,age:3,tr:['sie'],los:6,key:1,d:'Construye armas de asedio.'},
- cas:{n:['Malal','Fuerte'],s:4,hp:3600,c:{stone:450,wood:100},t:75,age:3,tr:['uni'],tx:['eli'],los:11,a:12,r:8.5,rl:1.1,key:1,d:'Fortaleza. Entrena la unidad de élite.'},
+ sie:{n:['Taller de asedio','Fundición'],s:3,hp:1200,c:{wood:200,gold:50},t:34,age:3,tr:['sie','sco'],los:6,key:1,d:'Construye armas de asedio.'},
+ cas:{n:['Malal','Fuerte'],s:4,hp:3600,c:{stone:450,wood:100},t:75,age:3,tr:['uni','tre'],tx:['eli'],los:11,a:12,r:8.5,rl:1.1,key:1,d:'Fortaleza. Entrena la unidad de élite.'},
+ dock:{n:['Muelle','Puerto'],s:3,hp:1500,c:{wood:150},t:35,age:1,drop:['food'],tr:['fis','war'],tx:['gill','hull'],los:7,shore:1,d:'Va en la orilla del agua. Hace botes y recibe el pescado.'},
+ won:{n:['Gran rewe','Catedral'],s:5,hp:4500,c:{wood:1000,stone:1000,gold:1000},t:240,age:4,los:9,key:1,d:'Maravilla: si la mantienes en pie 5 minutos, ganas la partida.'},
  unv:{n:['Ruka del saber','Colegio real'],s:3,hp:1100,c:{wood:200,gold:50},t:40,age:3,tx:['mas','arq','gtow','chem','sieng'],los:6,key:1,d:'Investiga mejoras para edificios, torres y asedio.'}};
-const BO=['house','mill','camp','farm','cor','bar','wall','gate','tow','arc','sta','smi','mar','tem','sie','cas','unv','tc'];
-const fv=(v,f)=>Array.isArray(v)?v[f==='m'?0:1]:v, bcost=(k,f)=>fv(BL[k].c,f), bhp=(k,f)=>fv(BL[k].hp,f);
+const BO=['house','mill','camp','farm','cor','bar','wall','gate','tow','arc','sta','smi','mar','tem','sie','cas','unv','dock','won','tc'];
+const fv=(v,f)=>Array.isArray(v)?v[f==='m'?0:1]:v, bcost=(k,f)=>{const c=fv(BL[k].c,f),p=typeof G!=='undefined'&&G&&G.pl&&G.pl.find(q=>q.f===f),u=p&&p.f==='m'&&p.pu;if(!u||u==='maj')return c;const m=u==='laf'&&k==='dock'?.67:u==='hui'&&!c.stone&&!c.gold?.85:1;if(m===1)return c;const o={};for(const r in c)o[r]=Math.round(c[r]*m);return o}, bhp=(k,f)=>fv(BL[k].hp,f);
 const FORM=[['linea','Línea'],['caja','Cuadro'],['cuna','Cuña'],['libre','Libre']];
 const TX={
  age2:{n:'Edad de la Frontera',ic:'age2',c:{food:400},t:36,age:1,d:'Desbloquea jinetes, arqueros, lanceros, torres y herrería.'},
@@ -61,15 +71,21 @@ const TX={
  gtow:{n:'Torre de guardia',ic:'b_#_tow',c:{food:100,stone:250},t:40,age:3,d:'Torres con +40 % de vida y +2 de ataque.'},
  chem:{n:'Química',ic:'t_arr',c:{food:300,gold:200},t:45,age:4,d:'+1 de ataque a distancia, torres y cañones.'},
  sieng:{n:'Ingeniería de asedio',ic:'b_#_sie',c:{food:250,wood:350},t:45,age:4,d:'Asedio de largo alcance con +1 de alcance y todo el asedio hace +20 % a edificios.'},
+ gill:{n:'Redes de pesca',ic:'b_#_dock',c:{food:100,wood:100},t:30,age:2,d:'Los botes pescan 25 % más rápido.'},
+ hull:{n:'Casco reforzado',ic:'#_war',c:{wood:200,gold:100},t:40,age:3,d:'Barcos con +20 % de vida y +1 de ataque.'},
  sant:{n:'Santidad',ic:'#_mon',c:{gold:120},t:30,age:2,d:'Sanadores con +50 % de vida.'},
  fer:{n:'Fervor',ic:'#_mon',c:{gold:140},t:30,age:2,d:'Sanadores 15 % más rápidos.'},
  illu:{n:'Iluminación',ic:'#_mon',c:{gold:200},t:40,age:3,d:'Recuperan la fe para convertir en 18 s en vez de 30 s.'},
  faith:{n:'Fe',ic:'b_#_tem',c:{food:500,gold:300},t:45,age:3,d:'Al rival le cuesta el doble convertir a tus tropas.'},
  redm:{n:'Redención',ic:'b_#_tem',c:{gold:450},t:45,age:3,d:'Convierten también asedio y edificios, salvo centros, fuertes y murallas.'}};
 const AGEN=['','Edad de los Pueblos','Edad de la Frontera','Edad de la Guerra','Edad de la Gloria'];
-const RK={tree:{r:'wood',n:'Árbol',a:110,v:.58},ber:{r:'food',n:'Murtas',a:160,v:.62},gold:{r:'gold',n:'Mina de oro',a:600,v:.52},stone:{r:'stone',n:'Cantera',a:420,v:.48},ani:{r:'food',n:'Rebaño',a:120,v:.8}};
+const RK={fish:{r:'food',n:'Peces',a:260,v:.62},tree:{r:'wood',n:'Árbol',a:110,v:.58},ber:{r:'food',n:'Murtas',a:160,v:.62},gold:{r:'gold',n:'Mina de oro',a:600,v:.52},stone:{r:'stone',n:'Cantera',a:420,v:.48},ani:{r:'food',n:'Rebaño',a:120,v:.8}};
 const DIF={facil:{n:'Fácil',g:.7,vil:15,wave:570,w0:5,grow:3,army:22},normal:{n:'Normal',g:1,vil:25,wave:400,w0:8,grow:5,army:38},dificil:{n:'Difícil',g:1.3,vil:34,wave:285,w0:10,grow:8,army:60}};
-const MAPS={rio:{n:'Río',d:'Un río separa los bandos: se cruza por los vados'},valle:{n:'Valle',d:'Campo ancho, ataques rápidos'},bosque:{n:'Bosque',d:'Araucarias y senderos estrechos'}};
+const MAPS={rio:{n:'Río',d:'Un río separa los bandos: se cruza por los vados'},valle:{n:'Valle',d:'Campo ancho, ataques rápidos'},bosque:{n:'Bosque',d:'Araucarias y senderos estrechos'},lago:{n:'Lago',d:'Un gran lago al centro: pesca, barcos y dos pasos por tierra'}};
+const WON_T=300; // segundos que debe resistir la maravilla
+// pueblos mapuches: cada uno con su ventaja y su tropa única
+const PU={maj:{n:'Mapuches',b:'Tropas a pie 10 % más rápidas. Aldeanos traen 10 % más comida.',uu:'uni'},laf:{n:'Lafkenches',b:'Gente del mar: pescan 25 % más rápido, sus barcos son 15 % más veloces y el muelle cuesta 33 % menos.',uu:'hon'},peh:{n:'Pehuenches',b:'Gente del pehuén: recolectan murtas y cazan 20 % más rápido, y su caballería tiene +15 % de vida.',uu:'jpe'},hui:{n:'Huilliches',b:'Gente del sur: talan 15 % más rápido y sus edificios de madera cuestan 15 % menos.',uu:'ghu'}};
+const puOf=p=>p&&p.f==='m'?PU[p.pu||'maj']:null;
 const uv=(k,f,p)=>{const v=UN[k][p];return Array.isArray(v)&&p!=='ar'?v[f==='m'?0:1]:p==='ar'&&Array.isArray(v[0])?v[f==='m'?0:1]:v};
 const nm=(D,k,f)=>D[k].n[f==='m'?0:1];
 const REL_T=300, REL_G=.7; // segundos para ganar con todas las reliquias, oro por segundo
@@ -94,5 +110,8 @@ const LOG=[
  ['gloria','Edad de la Gloria','Llega a la cuarta edad',g=>g.pl[0].age>=4],
  ['fe','Palabra que convence','Convierte 5 unidades o edificios del rival',g=>(g.pl[0].st.cv||0)>=5],
  ['cazador','Buen cazador','Caza un puma',g=>g.ct.pum>=1],
+ ['puerto','Gente del mar','Junta 1000 de comida pescando',g=>(g.ct.fish||0)>=1000],
+ ['ruta','Ruta del trafkintu','Gana 500 de oro comerciando',g=>(g.ct.trade||0)>=500],
+ ['maravilla','Maravilla del mundo','Gana con una maravilla',(g,w)=>w&&g.why==='won'],
  ['parte1','Tras los pasos de Lautaro','Completa la primera parte de la campaña',(g,w,x)=>x.camp>=5],
  ['parte2','Guerra de Arauco','Completa toda la campaña',(g,w,x)=>x.camp>=9]];

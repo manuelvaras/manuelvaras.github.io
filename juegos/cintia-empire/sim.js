@@ -100,7 +100,7 @@ function autoTrade(u,dest){const M=blds.filter(b=>b.sd===u.sd&&b.k==='mar'&&b.pr
  order(u,{t:'trade',m:[o.id,b.id],i:0,ld:0});return 1}
 // maravillas: la que resiste WON_T segundos gana
 function wonders(dt){G.wnT??=[0,0];for(let s=0;s<2;s++){const w=blds.some(b=>b.sd===s&&b.k==='won'&&b.pr>=1);if(!w){G.wnT[s]=0;continue}if(!G.wnT[s]){evt('wonder',s);if(s===0)G.ai.next=Math.min(G.ai.next,G.time+25)}G.wnT[s]+=dt;if(G.wnT[s]>=WON_T&&!G.over&&G.o.mis==null){G.over=s?'lose':'win';G.why='won';evt('over',G.over)}}}
-function recount(){for(const p of G.pl){p.pop=0;p.cap=0}for(const u of units)G.pl[u.sd].pop++;for(const b of blds)if(b.pr>=1&&BL[b.k].pop)G.pl[b.sd].cap+=BL[b.k].pop;for(const p of G.pl)p.cap=Math.min(120,p.cap)}
+function recount(){for(const p of G.pl){p.pop=0;p.cap=0}for(const u of units)G.pl[u.sd].pop++;for(const b of blds)if(b.pr>=1&&BL[b.k].pop)G.pl[b.sd].cap+=BL[b.k].pop;for(const p of G.pl)p.cap=Math.min(120,p.cap);if(G.capX)G.pl[0].cap=Math.min(200,G.pl[0].cap+G.capX)}
 // ---- relieve: altura en cada esquina de casilla (se recalcula desde la semilla)
 let HGT=new Float32Array((N+1)*(N+1)),HMAX=0;
 function buildH(){HGT.fill(0);HMAX=0;if(!G.hl)return;const r=rngf(G.o.seed+77),M=N+1,L=[],wat=(x,y,R)=>{for(let b=Math.max(0,y-R|0);b<=Math.min(N-1,y+R);b++)for(let a=Math.max(0,x-R|0);a<=Math.min(N-1,x+R);a++)if(G.ter[idx(a,b)]>=3&&Math.hypot(a+.5-x,b+.5-y)<R)return Math.hypot(a+.5-x,b+.5-y);return R};
@@ -235,7 +235,7 @@ function upUnit(u,dt){if(u.wk_&&G.time>u.wk_){u.wk_=0;wake(u)}u.cd-=dt;u.ft+=dt;
  case'build':{const b=ents.get(o.id);if(!b||(b.pr>=1&&b.hp>=b.mhp)){order(u,{t:'idle'});break}
   const at=BL[b.k].flat?eDist(u,b)<=.3:eDist(u,b)<=.95;if(!at){if(nav(u,b.x,b.y,b.x+b.s-1,b.y+b.s-1,!BL[b.k].flat,dt)&&eDist(u,b)>1.5){o.f=(o.f||0)+1;u.nk=null;if(o.f>4)order(u,{t:'idle'})}break}
   u.pa=null;const c=ctr(b);face(u,c[0]-u.x,c[1]-u.y);u.an=BL[b.k].flat?'work':'atk';u.wk=1;tick(u,dt,'ham',.5);
-  if(b.pr<1){b.wn=(b.wn||0)+1;const f=dt/BL[b.k].t*(b.wn===1?1:.55);b.pr+=f;b.hp=Math.min(b.mhp,b.hp+f*b.mhp*.96);if(b.pr>=1){b.pr=1;if(b.k==='wall'&&b.sd===0)G.ct.wall++;recount();evt('built',b);for(const q of units)if(q.o.t==='build'&&q.o.id===b.id)workAfter(q,b)}}
+  if(b.pr<1){b.wn=(b.wn||0)+1;const f=dt/BL[b.k].t*(b.wn===1?1:.55)*(u.sd===0&&G.ae?20:1);b.pr+=f;b.hp=Math.min(b.mhp,b.hp+f*b.mhp*.96);if(b.pr>=1){b.pr=1;if(b.k==='wall'&&b.sd===0)G.ct.wall++;recount();evt('built',b);for(const q of units)if(q.o.t==='build'&&q.o.id===b.id)workAfter(q,b)}}
   else{const p=G.pl[u.sd];const f=dt*b.mhp/70;if(p.wood>0){b.hp=Math.min(b.mhp,b.hp+f);p.wood=Math.max(0,p.wood-f*.05);if(b.hp>=b.mhp)workAfter(u,b)}else order(u,{t:'idle'})}break}
  case'gather':doGather(u,o,dt);break;
  case'gar':{const b=ents.get(o.id);if(!b){order(u,{t:'idle'});break}if(eDist(u,b)<1){if(b.g.length<20){u.gar=b.id;b.g.push(u.id);u.pa=null}else order(u,{t:'idle'});break}nav(u,b.x,b.y,b.x+b.s-1,b.y+b.s-1,1,dt);break}
@@ -290,7 +290,7 @@ function upBld(b,dt){b.wn=0;if(b.pr<1)return;const D=BL[b.k],p=G.pl[b.sd];
  if(D.a&&(b.cd-=dt)<0){b.cd=.3;const c=ctr(b),R=D.r+(p.tx.arr1?1:0)+b.s/2;let t=null,bd=1e9;around(c[0],c[1],R,q=>{if(q.sd!==b.sd&&q.hp>0&&!q.gar){const d=Math.hypot(q.x-c[0],q.y-c[1]);if(d<R&&d<bd){bd=d;t=q}}});
   if(t){b.cd=D.rl;const n=1+(b.k==='cas'?1:0)+Math.min(4,(b.g.length/2)|0);const dm=Math.max(1,D.a+(p.tx.arr1?1:0)+(p.tx.arr2?2:0)+(p.tx.arr3?2:0)+(p.tx.chem?1:0)+(b.k==='tow'&&p.tx.gtow?2:0)-armOf(t,1));for(let i=0;i<n;i++)shoot(b,c[0]+(Math.random()-.5)*.8,c[1]+(Math.random()-.5)*.8,b.k==='tow'?2.1:1.4,t,'arrow',dm);evt('sfx',['bow',c[0],c[1],.5])}}
  if(b.rep&&!(trOf(b)||[]).includes(b.rep))b.rep=null;if(b.rep&&!b.q.length&&(b.rt=(b.rt||0)-dt)<=0){b.rt=1;if(p.pop<p.cap&&can(p,uv(b.rep,p.f,'c')))train(b,b.rep)}
- const q=b.q[0];if(q){const T=q.u?UN[q.u].t:TX[q.x].t;if(q.u&&p.pop>=p.cap){b.full=1;return}b.full=0;b.qt+=dt*(b.sd===1&&G.o.dif==='dificil'?1.15:1);
+ const q=b.q[0];if(q){const T=q.u?UN[q.u].t:TX[q.x].t;if(q.u&&p.pop>=p.cap){b.full=1;return}b.full=0;b.qt+=dt*(b.sd===1&&G.o.dif==='dificil'?1.15:1)*(b.sd===0&&G.ae?20:1);
   if(b.qt>=T){b.qt=0;b.q.shift();if(q.u){let f;if(UN[q.u].sea){W_=1;f=freeNear(b.x+b.s/2,b.y+b.s/2,8);W_=0}else f=freeNear(b.x+b.s/2+(b.rx!==undefined?Math.sign(b.rx-b.x-b.s/2)*b.s/2:0),b.y+b.s+.2);const u=mkU(q.u,b.sd,f[0]+.5,f[1]+.5);recount();
     if(b.rx!==undefined){const X=b.rx|0,Y=b.ry|0,r=resAt[idx(X,Y)]||G.res.find(r=>r.k==='ani'&&Math.hypot(r.x-b.rx,r.y-b.ry)<1.2),fb=bldAt[idx(X,Y)];if(q.u==='vil'&&r)gather(u,r);else if(q.u==='vil'&&fb&&fb.k==='farm'&&fb.sd===b.sd)farmIt(u,farmFree(u,b.rx,b.ry)||fb);else order(u,{t:'move',x:b.rx,y:b.ry})}evt('ready',u)}
    else{p.tx[q.x]=1;if(q.x==='age2')p.age=2;if(q.x==='age3')p.age=3;if(q.x==='age4')p.age=4;applyTx(b.sd,q.x);if(q.x.startsWith('age'))G.ev.push([G.time|0,b.sd,p.age]);evt(q.x.startsWith('age')?'age':'tech',{sd:b.sd,k:q.x})}}}}

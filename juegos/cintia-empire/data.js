@@ -23,7 +23,7 @@ const UN={
  jpe:{n:['Jinete pehuenche','Jinete'],hp:90,a:7,ar:[1,1],r:4.5,rl:2,sp:2.1,t:22,c:{food:60,gold:60},los:8,age:3,cl:'cav',p:'arrow',d:'Tropa única pehuenche: jinete arquero muy veloz.'},
  ghu:{n:['Guerrero huilliche','Guerrero'],hp:95,a:11,ar:[1,2],r:0,rl:1.8,sp:1.2,t:16,c:{food:60,gold:35},los:6,age:3,cl:'inf',bo:{bld:6},d:'Tropa única huilliche: su mazo de piedra rompe edificios.'},
  lon:{n:['Arquero inglés','Arquero de arco largo'],hp:40,a:6,ar:[0,1],r:7,rl:2,sp:1.15,t:16,c:{wood:35,gold:40},los:9,age:3,cl:'arc',p:'arrow',d:'Tropa única inglesa: arco largo de gran alcance.'},
- her:{n:['Lautaro','Valdivia'],hp:480,a:18,ar:[4,4],r:.3,rl:1.5,sp:1.9,t:1,c:{},los:9,age:9,cl:'cav',hero:1,d:'Héroe. Se recupera solo fuera del combate.'},
+ her:{n:['Lautaro','Valdivia'],hp:480,a:18,ar:[4,4],r:.3,rl:1.5,sp:1.9,t:35,c:{food:300,gold:250},los:9,age:2,cl:'cav',hero:1,d:'Héroe. Se recupera solo fuera del combate.'},
  sie:{n:['Ariete de tronco','Cañón'],hp:[210,75],a:[4,42],ar:[[0,20],[0,4]],r:[0,7.8],rl:[2.4,4.6],sp:[.95,.75],t:28,c:[{wood:150,gold:50},{wood:140,gold:125}],los:7,age:3,cl:'sie',bo:{bld:[75,65]},p:[null,'cannon'],d:['Derriba edificios. Resiste flechas.','Largo alcance y daño en área.']}};
 const BL={
  tc:{n:['Gran ruka','Plaza mayor'],s:4,hp:2200,c:{wood:300,stone:150},t:90,age:2,drop:RES,tr:['vil'],tx:['age2','age3','age4','cart'],pop:10,los:9,a:6,r:6.5,rl:1.8,key:1,d:'Centro de tu pueblo.'},
@@ -81,7 +81,7 @@ const TX={
  redm:{n:'Redención',ic:'b_#_tem',c:{gold:450},t:45,age:3,d:'Convierten también asedio y edificios, salvo centros, fuertes y murallas.'}};
 const AGEN=['','Edad de los Pueblos','Edad de la Frontera','Edad de la Guerra','Edad de la Gloria'];
 const RK={fish:{r:'food',n:'Peces',a:260,v:.62},tree:{r:'wood',n:'Árbol',a:110,v:.58},ber:{r:'food',n:'Murtas',a:160,v:.62},gold:{r:'gold',n:'Mina de oro',a:600,v:.52},stone:{r:'stone',n:'Cantera',a:420,v:.48},ani:{r:'food',n:'Rebaño',a:120,v:.8}};
-const DIF={facil:{n:'Fácil',g:.7,vil:15,wave:570,w0:5,grow:3,army:22},normal:{n:'Normal',g:1,vil:25,wave:400,w0:8,grow:5,army:38},dificil:{n:'Difícil',g:1.3,vil:34,wave:285,w0:10,grow:8,army:60}};
+const DIF={facil:{n:'Fácil',g:.7,vil:15,wave:570,w0:5,grow:3,army:22},normal:{n:'Normal',g:1,vil:26,wave:400,w0:8,grow:6,army:48},dificil:{n:'Difícil',g:1.3,vil:36,wave:285,w0:10,grow:9,army:80}};
 const MAPS={rio:{n:'Río',d:'Un río separa los bandos: se cruza por los vados'},valle:{n:'Valle',d:'Campo ancho, ataques rápidos'},bosque:{n:'Bosque',d:'Araucarias y senderos estrechos'},lago:{n:'Lago',d:'Un gran lago al centro: pesca, barcos y dos pasos por tierra'}};
 const WON_T=300; // segundos que debe resistir la maravilla
 // pueblos mapuches: cada uno con su ventaja y su tropa única
@@ -95,6 +95,17 @@ const nm=(D,k,f)=>D[k].n[f==='m'?0:1];
 const REL_T=300, REL_G=.7; // segundos para ganar con todas las reliquias, oro por segundo
 const PEN=8, BREED=180, CORMAX=2; // cupo del corral, segundos por cría y corrales por bando
 const ANI={chi:{n:'Chilihueque',a:120},ove:{n:'Oveja',a:150},gua:{n:'Guanaco',a:200,w:1},hue:{n:'Huemul',a:180,w:1},pum:{n:'Puma',a:100,w:1,hp:60}};
+// héroes: uno a la vez por bando. Su grito fortalece a las tropas cercanas (at ataque, df daño recibido, sp velocidad, rl recarga a distancia)
+const HER={
+ lau:{n:'Lautaro',f:'m',v:'h_lau',p:'Escuadrones frescos',d:'Su grito cura un 35 % y acelera un 25 % a las tropas cercanas.',heal:.35,sp:1.25},
+ cau:{n:'Caupolicán',f:'m',v:'h_cau',p:'Fuerza del toqui',d:'Su grito da 40 % más de ataque a las tropas cercanas.',at:1.4},
+ gal:{n:'Galvarino',f:'m',sk:'gal',foot:1,v:'h_gal',p:'Sin miedo',d:'Su grito reduce a la mitad el daño que reciben las tropas cercanas.',df:.5},
+ jan:{n:'Janequeo',f:'m',sk:'jan',v:'h_jan',p:'Emboscada',d:'Su grito da 40 % más de velocidad y 20 % más de ataque a las tropas cercanas.',sp:1.4,at:1.2},
+ val:{n:'Valdivia',f:'e',v:'h_val',p:'¡Santiago!',d:'Su grito da 40 % más de ataque a las tropas cercanas.',at:1.4},
+ vil:{n:'Francisco de Villagra',f:'e',v:'h_vil',p:'Disciplina',d:'Su grito reduce un 40 % el daño y hace disparar más rápido a las tropas cercanas.',df:.6,rl:.75},
+ dra:{n:'Francis Drake',f:'e',sk:'dra',foot:1,v:'h_dra',p:'Andanada',d:'Su grito hace que arqueros, cañones y barcos cercanos disparen mucho más rápido.',rl:.55,at:1.1}};
+const PUH={maj:['lau','cau','gal'],laf:['cau','gal'],peh:['jan','lau'],hui:['gal','cau'],esp:['val','vil'],ing:['dra']};
+const CRY_T=12,CRY_CD=60,CRY_R=7,HERO_CD=60; // duración y espera del grito, alcance, y espera para volver a llamar al héroe
 const STANCE=[['agr','Agresiva','Atacan a quien vean y lo persiguen.'],['def','Defensiva','Atacan cerca y no se alejan de su lugar.'],['hold','Firme','No se mueven: solo golpean lo que alcanzan.'],['pas','Pasiva','No atacan ni responden.']];
 const DAY=540, SPD=[1,1.5,2]; // segundos de un día completo y velocidades
 // ---- logros: f(partida, ganó) se revisa durante el juego y al terminar
@@ -118,4 +129,7 @@ const LOG=[
  ['ruta','Ruta del trafkintu','Gana 500 de oro comerciando',g=>(g.ct.trade||0)>=500],
  ['maravilla','Maravilla del mundo','Gana con una maravilla',(g,w)=>w&&g.why==='won'],
  ['parte1','Tras los pasos de Lautaro','Completa la primera parte de la campaña',(g,w,x)=>x.camp>=5],
- ['parte2','Guerra de Arauco','Completa toda la campaña',(g,w,x)=>x.camp>=9]];
+ ['parte2','Guerra de Arauco','Completa toda la campaña',(g,w,x)=>x.camp>=9],
+ ['historias','Otras voces','Completa las historias de Drake y Janequeo',(g,w,x)=>x.ext>=2],
+ ['grito','Grito de guerra','Fortalece a 20 tropas con un solo grito de tu héroe',g=>(g.ct.cry||0)>=20],
+ ['epica','Batalla épica','Vive un choque de 80 combatientes',g=>(g.ct.bat||0)>=80]];

@@ -7,7 +7,7 @@ function mRing(sd,x0,y0,x1,y1,gates){const cx=(x0+x1)>>1,cy=(y0+y1)>>1,G_=[];con
  for(const g of gates){let x,y,or,sh;if(g==='x0'){x=x0;y=cy;or='y';sh=-.5}if(g==='x1'){x=x1;y=cy;or='y';sh=-.5}if(g==='y0'){x=cx;y=y0;or='x';sh=-.5}if(g==='y1'){x=cx;y=y1;or='x';sh=-.5}for(let j=0;j<2;j++)for(let i=0;i<2;i++)if(inb(x+i,y+j))mClear(x+i,y+j);if(placeOk('gate',x,y,1)){const b=mkB('gate',sd,x,y,1);b.or=or;b.sh=sh}}
  for(let x=x0;x<=x1;x++){wall(x,y0);wall(x,y1)}for(let y=y0;y<=y1;y++){wall(x0,y);wall(x1,y)}}
 function mTC(sd,vil,age,res){const p=G.pl[sd],x=p.hx-2,y=p.hy-2;Object.assign(p,res);p.age=age;const b=mkB('tc',sd,x,y,1);for(let i=0;i<vil;i++)mkU('vil',sd,x+.5+(i%5)*.9,y+4.7+(i/5|0)*.8);return b}
-const hero=(sd,x,y,nom)=>{const f=freeNear(x,y),u=mkU('her',sd,f[0]+.5,f[1]+.5);u.nom=nom;return u};
+const hero=(sd,x,y,nom)=>{const f=freeNear(x,y),u=mkU('her',sd,f[0]+.5,f[1]+.5);const k=Object.keys(HER).find(k=>HER[k].f===u.f&&(nom===HER[k].n||nom==='Villagra'&&k==='vil'))||(u.f==='m'?'cau':'val');return setH(u,k,nom)};
 const alive=id=>ents.has(id), nU=sd=>units.filter(u=>u.sd===sd).length, dn=(k,sd=0)=>blds.some(b=>b.sd===sd&&b.k===k&&b.pr>=1);
 const mTxt=t=>evt('say',t);
 const once=(k,t,f)=>{if(!G.ms[k]&&G.time>=t){G.ms[k]=1;f()}};
@@ -36,7 +36,7 @@ const MIS=[
  setup(){mTC(0,10,2,{wood:600,food:600,gold:350,stone:300});G.pl[1].age=3;G.ai.off=1;const[x,y]=hm(0);G.ms.h=hero(0,x+3,y-3,'Lautaro').id;for(const k of['bar','house','house','sta'])mPut(k,0,x,y,5);mWave(0,[['inf',4],['spe',4],['arc',4]],x+4,y-4)},
  obj:[['Resiste la vanguardia',()=>G.ms.w2&&G.time>330],['Destruye los tres cañones',()=>G.ms.c&&!G.ms.c.some(alive)],['Vence al resto de la columna',()=>G.ms.c&&nU(1)===0]],
  lose:()=>!dn('tc')?'Perdiste la gran ruka.':0,
- tick(){const M=G.ms,[x,y]=hm(0),[a,b]=hm(1);once('a1',5,()=>mTxt('Villagra trae cañones. Los jinetes son lo mejor contra ellos.'));once('w1',170,()=>{mWave(1,[['cav',5]],a,b,x,y);evt('wave');mTxt('La caballería de Villagra se adelanta')});once('w2',300,()=>{mWave(1,[['inf',7],['arc',5]],a,b,x,y);evt('wave')});once('w3',450,()=>{M.c=mWave(1,[['sie',3]],a,b,x,y);mWave(1,[['uni',5],['spe',4],['cav',3]],a,b,x,y);evt('wave');mTxt('¡Llegan los cañones! Destrúyelos.')});mHunt(1,x,y)}},
+ tick(){const M=G.ms,[x,y]=hm(0),[a,b]=hm(1);once('a1',5,()=>mTxt('Villagra trae cañones. Los jinetes son lo mejor contra ellos.'));once('w1',170,()=>{mWave(1,[['cav',5]],a,b,x,y);evt('wave');mTxt('La caballería de Villagra se adelanta')});once('w2',300,()=>{mWave(1,[['inf',7],['arc',5]],a,b,x,y);evt('wave')});once('w3',450,()=>{M.c=mWave(1,[['sie',3]],a,b,x,y);mWave(1,[['uni',5],['spe',4],['cav',3]],a,b,x,y);hero(1,a,b,'Francisco de Villagra');evt('wave');mTxt('¡Villagra llega con los cañones! Destrúyelos.')});mHunt(1,x,y)}},
 {n:'La caída de Concepción',nom:'Lautaro',y:'1554',fac:'m',o:{fac:'m',map:'rio',dif:'facil',seed:1554,dm:{vil:11,army:15,w0:5,grow:1,wave:420}},
  brief:'Tras Marihueñu, el camino a Concepción queda abierto. La ciudad tiene murallas, torres y un fuerte. Lleva arietes: sin ellos no caerá.',
  fin:'Concepción fue saqueada y destruida. Los españoles la reconstruyeron y Lautaro volvió a tomarla.',
@@ -56,7 +56,7 @@ const MIS=[
 {n:'Millarapue',p:2,nom:'Caupolicán',y:'Noviembre de 1557',fac:'m',o:{fac:'m',map:'bosque',dif:'facil',seed:3011,t0:DAY*.9},
  brief:'García Hurtado de Mendoza avanza por Arauco con cañones y arcabuces. Galvarino, a quien mandó mutilar, vuelve junto al toqui Caupolicán. Al amanecer caerán sobre su campamento.',
  fin:'En la historia real la emboscada fue descubierta y Galvarino murió. Su valor quedó en la memoria de los dos bandos.',
- setup(){mTC(0,11,3,{wood:650,food:700,gold:450,stone:250});const[x,y]=hm(0),[a,b]=hm(1);G.pl[1].age=3;G.ai.off=1;G.ms.h=hero(0,x+3,y-3,'Caupolicán').id;const g=mWave(0,[['uni',1]],x+4,y-3);ents.get(g[0]).nom='Galvarino';for(const k of['bar','house','house','sta','smi'])mPut(k,0,x,y,5);mWave(0,[['inf',6],['spe',5],['arc',4]],x+4,y-4);
+ setup(){mTC(0,11,3,{wood:650,food:700,gold:450,stone:250});const[x,y]=hm(0),[a,b]=hm(1);G.pl[1].age=3;G.ai.off=1;G.ms.h=hero(0,x+3,y-3,'Caupolicán').id;hero(0,x+4,y-2,'Galvarino');for(const k of['bar','house','house','sta','smi'])mPut(k,0,x,y,5);mWave(0,[['inf',6],['spe',5],['arc',4]],x+4,y-4);
   G.ms.c=mWave(1,[['sie',3]],a-3,b+4);G.ms.g=hero(1,a,b+3,'Hurtado de Mendoza').id;mPut('tow',1,a-5,b+3,0,5);mPut('house',1,a,b,0,6);mPut('house',1,a,b,2,7);mPut('bar',1,a,b,0,6);mWave(1,[['uni',6],['spe',4],['cav',4],['inf',4]],a-2,b+3)},
  obj:[['Destruye los tres cañones',()=>!G.ms.c.some(alive)],['Derrota a Hurtado de Mendoza',()=>!alive(G.ms.g)]],
  lose:()=>!dn('tc')?'Perdiste la gran ruka.':0,
@@ -81,7 +81,23 @@ const MIS=[
  setup(){const[x,y]=hm(0),[a,b]=hm(1);G.ai.off=1;G.pl[0].age=G.pl[1].age=3;G.ms.h=hero(0,x,y,'Pelantaro').id;G.ms.h2=hero(0,x+2,y+1,'Anganamón').id;mWave(0,[['cav',9],['inf',8],['spe',4],['arc',6]],x+1,y+2);G.ms.g=hero(1,a,b,'Óñez de Loyola').id;for(let i=0;i<4;i++)mPut('house',1,a,b,1,8);mWave(1,[['inf',5],['uni',3]],a-4,b+3);mWave(1,[['spe',3],['arc',4]],a+4,b-4);mWave(1,[['cav',3]],a+3,b+5);mWave(1,[['mon',1]],a,b+1);for(const u of units)if(u.sd===1)u.slp=1},
  obj:[['Vence al gobernador Óñez de Loyola',()=>!alive(G.ms.g)],['Derrota a toda su escolta',()=>nU(1)===0]],
  lose:()=>!alive(G.ms.h)&&!alive(G.ms.h2)?'Pelantaro y Anganamón cayeron.':G.time>330?'Amaneció y la columna escapó hacia Angol.':0,
- tick(){once('a1',4,()=>mTxt('Duermen sin guardia. Ataca por un costado: despiertan de a poco.'));once('a2',240,()=>mTxt('Queda poco para el amanecer'))}}];
+ tick(){once('a1',4,()=>mTxt('Duermen sin guardia. Ataca por un costado: despiertan de a poco.'));once('a2',240,()=>mTxt('Queda poco para el amanecer'))}},
+{n:'Drake en la isla Mocha',lib:1,nr:1,im:'ing',y:'Noviembre de 1578',fac:'e',o:{fac:'e',pu:'ing',pu1:'laf',map:'lago',dif:'facil',seed:1578},
+ brief:'El corsario inglés Francis Drake llega a la isla Mocha en busca de agua y alimentos. Los mapuches de la isla no confían en los extraños. Reúne provisiones y vuelve al muelle.',
+ fin:'En la historia real, los isleños rechazaron el desembarco: Drake perdió a dos hombres y una flecha lo hirió en la cara. Siguió al norte y en diciembre saqueó Valparaíso.',
+ setup(){const[x,y]=hm(0);Object.assign(G.pl[0],{wood:120,food:80,gold:120,stone:0});G.pl[0].age=G.pl[1].age=2;G.ai.off=1;const d=mPut('dock',0,x,y,0,40);G.ms.d=d.id;const f=freeNear(d.x+(x>d.x?5:-3),d.y+(y>d.y?5:-3));for(const k of['mill','camp','house'])mPut(k,0,f[0],f[1],1,9);G.ms.h=hero(0,f[0],f[1],'Francis Drake').id;mWave(0,[['vil',9],['lon',7],['inf',6]],f[0],f[1]);G.ms.f=[f[0],f[1]]},
+ obj:[['Reúne 500 de comida',()=>G.pl[0].food>=500],['Reúne 450 de madera',()=>G.pl[0].wood>=450],['Lleva a Drake de vuelta al muelle',()=>{const h=ents.get(G.ms.h),d=ents.get(G.ms.d);return G.ms.ok[0]&&G.ms.ok[1]&&h&&d&&eDist(h,d)<2.2&&G.time>60}]],
+ lose:()=>!alive(G.ms.h)?'Drake cayó en la isla.':!alive(G.ms.d)?'Perdiste el muelle: no hay cómo volver al barco.':!units.some(u=>u.sd===0&&u.k==='vil')&&!(G.ms.ok||[])[1]?'Sin tripulantes no hay provisiones.':0,
+ tick(){const M=G.ms,[x,y]=M.f,h=ents.get(M.h),E=()=>{const a=Math.random()*6.28;return[Math.max(4,Math.min(75,x+Math.cos(a)*20)),Math.max(4,Math.min(75,y+Math.sin(a)*20))]};once('a1',4,()=>mTxt('Manda a tu gente por bayas y madera. Los arqueros vigilan.'));M.n??=0;if(G.time>85+M.n*80&&M.n<9){const[a,b]=E(),n=M.n++;mWave(1,[['inf',2+(n>>1)],['hon',1+(n*.5|0)],['spe',n>>2]],a,b,x,y);evt('wave');const d=ents.get(M.d);if(d&&n>0&&n<6&&n%2){mWave(0,[['inf',2],['lon',2]],d.x+1,d.y+1,x,y);mTxt('Llegan más marineros del barco')}if(!n)mTxt('Los isleños creen que son españoles y atacan')}
+  if(M.ok&&M.ok[0]&&M.ok[1]&&!M.em){M.em=1;const[a,b]=E();mWave(1,[['inf',6],['hon',4],['spe',3]],a,b,x,y);evt('wave');mTxt('¡Emboscada! Lleva a Drake al muelle')}mHunt(1,h?h.x:x,h?h.y:y)}},
+{n:'Janequeo en Puchunqui',lib:1,nom:'Janequeo',im:'peh',y:'1587',fac:'m',o:{fac:'m',pu:'peh',map:'bosque',dif:'facil',seed:1587},
+ brief:'El lonco Huepotaén fue ejecutado por orden del gobernador Alonso de Sotomayor. Janequeo, su esposa, toma el mando de mapuches y pehuenches. Ante ella está el fuerte de Puchunqui.',
+ fin:'Según las crónicas, el comandante Aranda murió en aquel ataque y Janequeo siguió la guerra hasta 1590. Las crónicas la recuerdan como una mujer al mando de un ejército.',
+ setup(){mTC(0,11,3,{wood:650,food:700,gold:500,stone:250});const[x,y]=hm(0),[a,b]=hm(1);G.pl[1].age=3;G.ai.off=1;G.ms.h=hero(0,x+3,y-3,'Janequeo').id;for(const k of['bar','house','house','sta','smi'])mPut(k,0,x,y,5);mWave(0,[['jpe',5],['inf',5],['spe',4],['cav',4],['sie',2]],x+4,y-4);
+  for(let j=b-10;j<b+11;j++)for(let i=a-10;i<a+11;i++)if(inb(i,j))mClear(i,j);G.ms.c=(mPut('cas',1,a,b,0,5)||mPut('bar',1,a,b,0,8)).id;mPut('tow',1,a-6,b+5,0,4);mPut('tow',1,a+5,b-6,0,4);mPut('house',1,a,b,3,8);mPut('bar',1,a,b,3,8);mRing(1,Math.max(1,a-10),Math.max(1,b-9),Math.min(78,a+9),Math.min(78,b+9),['x0','y1']);G.ms.g=hero(1,a-3,b+3,'Aranda').id;mWave(1,[['inf',8],['arc',6],['uni',5],['spe',4],['cav',3]],a-3,b+4)},
+ obj:[['Derriba el fuerte',()=>!alive(G.ms.c)],['Derrota al comandante Aranda',()=>!alive(G.ms.g)]],
+ lose:()=>!dn('tc')?'Perdiste la gran ruka.':0,
+ tick(){const M=G.ms,[x,y]=hm(0),[a,b]=hm(1);once('a1',5,()=>mTxt('Tus jinetes pehuenches disparan al galope. Usa el grito de Janequeo al atacar.'));once('w1',240,()=>{mWave(1,[['cav',4],['inf',3]],a-13,b+5,x,y);evt('wave')});once('w2',430,()=>{mWave(1,[['cav',4],['uni',3],['spe',3]],a-13,b+5,x,y);evt('wave')});if(G.time>200&&dn('tc')&&!alive(M.c)===false&&!units.some(u=>u.sd===0&&u.k==='sie')){if(!M.rt)M.rt=G.time+70;else if(G.time>M.rt){M.rt=0;mWave(0,[['sie',2]],x+5,y-4);mTxt('Tu gente terminó dos arietes más')}}}}];
 // los atacantes ociosos vuelven a buscar el objetivo
 function mHunt(sd,x,y){if((G.ms.hn=(G.ms.hn||0)+1)%4)return;for(const u of units)if(u.sd===sd&&u.o.t==='idle'&&G.time>20){const f=freeNear(x+Math.random()*4-2,y+Math.random()*4-2);order(u,{t:'amove',x:f[0]+.5,y:f[1]+.5})}}
 let misA=0;function misTick(dt){if((misA-=dt)>0)return;misA=1;const m=MIS[G.o.mis],M=G.ms;

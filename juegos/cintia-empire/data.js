@@ -107,6 +107,7 @@ const HER={
 const PUH={maj:['lau','cau','gal'],laf:['cau','gal'],peh:['jan','lau'],hui:['gal','cau'],esp:['val','vil'],ing:['dra']};
 const CRY_T=12,CRY_CD=60,CRY_R=7,HERO_CD=60; // duración y espera del grito, alcance, y espera para volver a llamar al héroe
 const STANCE=[['agr','Agresiva','Atacan a quien vean y lo persiguen.'],['def','Defensiva','Atacan cerca y no se alejan de su lugar.'],['hold','Firme','No se mueven: solo golpean lo que alcanzan.'],['pas','Pasiva','No atacan ni responden.']];
+const PUE=11,ASA=12; // misiones especiales: mi pueblo y expedición
 const DAY=540, SPD=[1,1.5,2]; // segundos de un día completo y velocidades
 // ---- logros: f(partida, ganó) se revisa durante el juego y al terminar
 const LOG=[

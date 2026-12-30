@@ -30,7 +30,7 @@ let shk=0,shT=0,zi=0,epB=0,epN=0,epH=0;
 function boom(x,y,a){if(!EPI||calm)return;const[X,Y]=t2s(x,y),d=Math.hypot((X-W/2)/W,(Y-H/2)/H);if(d>.95||!vis[idx(Math.max(0,Math.min(N-1,x|0)),Math.max(0,Math.min(N-1,y|0)))])return;shk=Math.min(1.25,Math.max(shk,a*(1.05-d)))}
 function drawE(dt,now){if(!paused){if(EPI){epN-=dt;if(epN<0){epN=.09;let c=0;for(let i=0;i<6&&c<3;i++){const u=units[Math.random()*units.length|0];if(u&&u.pa&&!u.gar&&(u.k==='cav'||u.k==='jpe'||u.k==='her'&&!u.sp_)&&G.ter[idx(u.x|0,u.y|0)]<4&&seeU(u)){puff(u.x,u.y,.05,'dust',.75);c++}}}}
   if((epH-=dt)<0){epH=.4;calor(.4);narTick()}if(zi>0){zi-=dt;const q=Math.max(0,zi/2.4),e=q*q*(3-2*q);if(pt.size||vel[0]||vel[1])zi=0;else cam.z=ziT*(1-.42*e)}shk=Math.max(0,shk-dt*1.7)}
- const ox=cam.x,oy=cam.y;if(shk>.01&&!paused){const a=shk*shk*11/cam.z;cam.x+=Math.sin(now*.071)*a+Math.sin(now*.113)*a*.5;cam.y+=Math.cos(now*.083)*a*.7}draw(dt,now);cam.x=ox;cam.y=oy;
+ const ox=cam.x,oy=cam.y;if(shk>.01&&!paused){const a=shk*shk*11/cam.z;cam.x+=Math.sin(now*.071)*a+Math.sin(now*.113)*a*.5;cam.y+=Math.cos(now*.083)*a*.7}draw(dt,now);cam.x=ox;cam.y=oy;pueDraw();
  if(flo.length){cx.setTransform(DPR,0,0,DPR,0,0);cx.textAlign='center';for(let i=flo.length-1;i>=0;i--){const f=flo[i];if(!paused)f.t+=dt;const q=f.t/2.4;if(q>=1){flo.splice(i,1);continue}const[X,Y]=t2s(f.x,f.y),s=Math.round((calm?26:20+Math.min(1,q*7)*8)*Math.max(.85,Math.min(1.2,cam.z)));cx.globalAlpha=q>.7?(1-q)/.3:1;cx.font=`700 ${s}px Almendra,serif`;const x=Math.max(130,Math.min(W-130,X)),y=Math.max(90,Math.min(H-150,Y-(62+q*26)*cam.z));cx.lineWidth=5;cx.strokeStyle='#1a0d04';cx.lineJoin='round';cx.strokeText(f.s,x,y);cx.fillStyle=f.c;cx.fillText(f.s,x,y)}cx.globalAlpha=1;cx.textAlign='start'}}
 let ziT=1;
 // flechas clavadas y edificios que se desploman (se dibuja sobre el suelo, antes de las unidades)
@@ -38,7 +38,7 @@ function epiSuelo(z,k,inV){for(let i=stuck.length-1;i>=0;i--){const s=stuck[i],e
  for(let i=falls.length-1;i>=0;i--){const f=falls[i],q=(G.time-f.t)/1.7,b=f.b;if(q>=1||q<0){falls.splice(i,1);continue}if(!seeB(b)||!vis[idx(b.x,b.y)]&&b.sd)continue;const[X,Y]=bPos(b);if(!inV(X,Y,260*z))continue;const S=BSP[bName(b)]||BSP[b.f+'_'+b.k];if(!S)continue;const g=Y+b.s*16*z;cx.save();cx.beginPath();cx.moveTo(X-b.s*46*z,Y-900);cx.lineTo(X+b.s*46*z,Y-900);cx.lineTo(X+b.s*46*z,Y);cx.lineTo(X,g);cx.lineTo(X-b.s*46*z,Y);cx.closePath();cx.clip();cx.globalAlpha=q>.8?(1-q)*5:1;cx.translate(X+(calm?0:Math.sin(G.time*70)*2.2*z*(1-q)),Y+q*q*b.s*62*z);cx.rotate((b.id%2?1:-1)*q*q*.16);sprB(cx,S,0,0,k,b.fl);cx.restore();if(!paused&&Math.random()<.5)puff(b.x+Math.random()*b.s,b.y+Math.random()*b.s,.1,'dust',2.2)}}
 function epiIni(o){EPI=cfg.epi===0?0:1;shk=0;flo.length=0;heat=hotA=0;batT=-999e3;batOn=0;criT={};narQ=null;narT=0;$('#nar').classList.add('hide');G.ct.bat??=0;warStop();ziT=cam.z;zi=o&&!o.tut||calm?0:2.4}
 // ---- avisos del juego
-function epiEvt(t,d){if(fast||!run&&t!=='over')return;
+function epiEvt(t,d){if(G.o.mis>=PUE)pueEvt(t,d);if(fast||!run&&t!=='over')return;
  if(t==='boom')boom(...d);
  else if(t==='hero'){if(d.nom!==HER[d.h].n||G.time<1)return;if(d.sd===0){sfx('hero',.8);dirty()}else msg('El rival llamó a '+d.nom,'r');setTimeout(()=>run&&nar(HER[d.h].v,3),d.sd?0:900)}
  else if(t==='hdie'){nar(d.sd?'hk':'hd',3);msg(d.nom+' ha caído',d.sd?'g':'r');dirty()}
@@ -50,7 +50,7 @@ function epiEvt(t,d){if(fast||!run&&t!=='over')return;
 // ---- botones de héroe
 function cryB(u){const c=Math.ceil(cryIn(u)),D=HER[u.h];return`<button class="bt cry ${c?'nc':'si'}" data-a="cry" aria-label="${D.p}. ${D.d}">${ic(u.sp_?u.f+'_'+u.sp_:u.f+'_her',42)}<i>${c?c+' s':'¡Grito!'}</i></button>`}
 function heroBs(p){if(heroOf(0)||heroQ(0))return'';const w=Math.ceil((p.hcd||0)-G.time),c=UN.her.c;return(PUH[p.pu]||[]).map(h=>{const st=w>0?'poor':bst(UN.her.age,c);return`<button class="bt co ${st}" data-a="h:${h}" aria-label="${HER[h].n}. ${HER[h].d}">${ic(hIc(h),42)}<em>${HER[h].n.split(' ').pop()}</em>${st==='lock'?`<i>${LK} Edad II</i>`:w>0?`<i>${w} s</i>`:`<i>${cost(c)}</i>`}</button>`}).join('')}
-function actE(k,v,b){if(k==='cry'){const u=mine_().find(u=>u.k==='her');if(u&&!cry(u)){msg('El grito estará listo en '+Math.ceil(cryIn(u))+' s','r');sfx('err',.5)}return 1}
+function actE(k,v,b){if(k==='up'){upAct(b);return 1}if(k==='cry'){const u=mine_().find(u=>u.k==='her');if(u&&!cry(u)){msg('El grito estará listo en '+Math.ceil(cryIn(u))+' s','r');sfx('err',.5)}return 1}
  if(k==='h'){const e=trainH(b,v);if(!e)msg(HER[v].n+' viene en camino. '+HER[v].d,'g');else if(e.startsWith('Falta'))poor(UN.her.c);else{msg(e,'r');sfx('err',.5)}return 1}return 0}
 function epiUI(){let l=$('#qu');if(!l){const e=document.createElement('label');e.className='ql hide';e.innerHTML='<button class="q" id="qu" aria-label="Tu héroe"></button><span>Héroe</span>';$('#qk').append(e);l=$('#qu');l.onclick=()=>{const u=heroOf(0);if(!u)return;if(sel.length===1&&sel[0]===u&&cryIn(u)<=0)act('cry');else{setSel([u]);look(u.x,u.y);if(cryIn(u)<=0)msg('Toca otra vez para lanzar su grito','g')}}}
  const u=heroOf(0),r=u&&cryIn(u),h=u?ic(u.sp_?u.f+'_'+u.sp_:u.f+'_her',38)+(r>0?`<b class="n">${Math.ceil(r)}</b>`:''):'';l.parentNode.classList.toggle('hide',!u);l.classList.toggle('lis',!!u&&r<=0);l.nextSibling.textContent=u&&r<=0?'¡Grito!':'Héroe';if(l.dataset.h!==h){l.dataset.h=h;l.innerHTML=h}}

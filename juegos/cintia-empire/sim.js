@@ -388,7 +388,7 @@ function ai(){if(G.ai.off)return;const A=G.ai,p=G.pl[1],D={...DIF[G.o.dif],...G.
  const put=(k,cx,cy,r0,r)=>{if(p.age<BL[k].age||!can(p,bcost(k,p.f))||!V.length)return 0;const s=spot(k,cx,cy,1,r0,r);if(!s)return 0;pay(p,bcost(k,p.f));mkB(k,1,s[0],s[1],0);return 1};
  aiWalls(A,p,my,V,hx,hy,wipA);
  // aldeanos y edad
- const ageGoal=p.age===1?(V.length>=(G.o.dif==='facil'?10:G.o.dif==='normal'?14:16)):p.age===2?(V.length>=D.vil*.68&&M.length>=4):p.age===3?(G.o.dif!=='facil'&&V.length>=D.vil*.85&&M.length>=10&&txOk(p,'age4')&&p.gold>500):0;const saving=ageGoal&&!txBusy(1,'age'+(p.age+1));
+ const ageGoal=p.age===1?(V.length>=(G.o.dif==='facil'?10:G.o.dif==='normal'?14:16)):p.age===2?(V.length>=D.vil*.68&&M.length>=4):p.age===3?(G.o.dif!=='facil'&&V.length>=D.vil*.85&&M.length>=10&&txOk(p,'age4')&&p.gold>500):0;const calmo=G.o.rap&&G.o.dif==='facil'&&G.time<(p.age===1?85:p.age===2?370:0);const saving=ageGoal&&!calmo&&!txBusy(1,'age'+(p.age+1));
  if(tc&&tc.pr>=1){if(saving)research(tc,'age'+(p.age+1));if(V.length+tc.q.filter(q=>q.u).length<D.vil&&tc.q.length<(G.o.dif==='dificil'?2:1)&&!(saving&&V.length>D.vil*.6))train(tc,'vil');if(p.age>1&&V.length>14&&p.food>300&&txOk(p,'cart'))research(tc,'cart')}
  if(V.length>=9&&!cnt('dock')&&!wip.some(b=>b.k==='dock')&&p.wood>200&&nearWater(hx,hy,26))put('dock',hx,hy,3,26);
  {const dk=my.find(b=>b.k==='dock'&&b.pr>=1),nf=units.filter(u=>u.sd===1&&u.k==='fis').length;if(dk&&!dk.q.length&&nf<(G.o.dif==='facil'?2:4)&&p.food>60&&G.res.some(r=>r.k==='fish'&&Math.hypot(r.x-dk.x,r.y-dk.y)<14))train(dk,'fis');

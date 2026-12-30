@@ -14,7 +14,7 @@ function resFor(u,k,load){const J=myV().find(q=>q!==u&&jobOf(q)===k&&q.o.rid),d=
  if(k==='food'){for(const[x,y,R]of P){const r=find(['ber'],x,y,R);if(r)return r}const f=farmFree(u,bx,by,40);if(f)return f;for(const[x,y,R]of P){const r=find(['ani'],x,y,R);if(r)return r}return null}
  const K=[{wood:'tree',gold:'gold',stone:'stone'}[k]];for(const[x,y,R]of P){const r=find(K,x,y,R);if(r)return r}return null}
 function assignTo(L,k){const load=new Map();for(const u of myV())if(u.o.t==='gather'&&u.o.rid&&!L.includes(u)){const r=resById(u.o.rid);if(r)load.set(r,(load.get(r)||0)+1)}let n=0,last=null;for(const u of L){const r=resFor(u,k,load);if(!r)break;if(r.b)farmIt(u,r);else{gather(u,r);load.set(r,(load.get(r)||0)+1)}last=r;n++}
- if(last)ping_={x:last.x+(last.b?1.5:.5),y:last.y+(last.b?1.5:.5),r:1.2,t:0,c:'#8dff7a'};
+ if(last)ping_={x:last.x+(last.b?1.5:.5),y:last.y+(last.b?1.5:.5),r:1.2,t:0,c:'#ffc94d'};
  if(!n)msg(k==='food'?`No queda comida a la vista: construye una ${nm(BL,'farm',F()).toLowerCase()}`:`No se ve ${RN[k]} cerca: explora más terreno`,'r');dirty();return n}
 // toma primero a los que están sin trabajo y después a los del recurso con más gente
 function moreOn(k,n){const j=jobs(),L=j.idle.splice(0,n),c={};for(const r of NRES)c[r]=j[r].slice();while(L.length<n){const r=NRES.filter(r=>r!==k&&c[r].length>(n>1?1:0)).sort((a,b)=>c[b].length-c[a].length)[0];if(!r)break;L.push(c[r].pop())}if(!L.length)return msg('No hay más aldeanos: entrena algunos','r'),0;const m=assignTo(L,k);if(m){sfx('cmd_'+F(),.2);vox(L[0],'w');msg(`${m} ${m>1?'aldeanos van':'aldeano va'} por ${RN[k]}`,'g')}return m}

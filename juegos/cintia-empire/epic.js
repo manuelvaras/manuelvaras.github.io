@@ -38,7 +38,7 @@ function epiSuelo(z,k,inV){for(let i=stuck.length-1;i>=0;i--){const s=stuck[i],e
  for(let i=falls.length-1;i>=0;i--){const f=falls[i],q=(G.time-f.t)/1.7,b=f.b;if(q>=1||q<0){falls.splice(i,1);continue}if(!seeB(b)||!vis[idx(b.x,b.y)]&&b.sd)continue;const[X,Y]=bPos(b);if(!inV(X,Y,260*z))continue;const S=BSP[bName(b)]||BSP[b.f+'_'+b.k];if(!S)continue;const g=Y+b.s*16*z;cx.save();cx.beginPath();cx.moveTo(X-b.s*46*z,Y-900);cx.lineTo(X+b.s*46*z,Y-900);cx.lineTo(X+b.s*46*z,Y);cx.lineTo(X,g);cx.lineTo(X-b.s*46*z,Y);cx.closePath();cx.clip();cx.globalAlpha=q>.8?(1-q)*5:1;cx.translate(X+(calm?0:Math.sin(G.time*70)*2.2*z*(1-q)),Y+q*q*b.s*62*z);cx.rotate((b.id%2?1:-1)*q*q*.16);sprB(cx,S,0,0,k,b.fl);cx.restore();if(!paused&&Math.random()<.5)puff(b.x+Math.random()*b.s,b.y+Math.random()*b.s,.1,'dust',2.2)}}
 function epiIni(o){EPI=cfg.epi===0?0:1;shk=0;flo.length=0;heat=hotA=0;batT=-999e3;batOn=0;criT={};narQ=null;narT=0;$('#nar').classList.add('hide');G.ct.bat??=0;warStop();ziT=cam.z;zi=o&&!o.tut||calm?0:2.4}
 // ---- avisos del juego
-function epiEvt(t,d){if(G.o.mis>=PUE)pueEvt(t,d);if(fast||!run&&t!=='over')return;
+function epiEvt(t,d){if(enP()||enA())pueEvt(t,d);if(fast||!run&&t!=='over')return;
  if(t==='boom')boom(...d);
  else if(t==='hero'){if(d.nom!==HER[d.h].n||G.time<1)return;if(d.sd===0){sfx('hero',.8);dirty()}else msg('El rival llamó a '+d.nom,'r');setTimeout(()=>run&&nar(HER[d.h].v,3),d.sd?0:900)}
  else if(t==='hdie'){nar(d.sd?'hk':'hd',3);msg(d.nom+' ha caído',d.sd?'g':'r');dirty()}
@@ -49,7 +49,7 @@ function epiEvt(t,d){if(G.o.mis>=PUE)pueEvt(t,d);if(fast||!run&&t!=='over')retur
  else if(t==='wonder')nar(d?'wr':'wo',4)}
 // ---- botones de héroe
 function cryB(u){const c=Math.ceil(cryIn(u)),D=HER[u.h];return`<button class="bt cry ${c?'nc':'si'}" data-a="cry" aria-label="${D.p}. ${D.d}">${ic(u.sp_?u.f+'_'+u.sp_:u.f+'_her',42)}<i>${c?c+' s':'¡Grito!'}</i></button>`}
-function heroBs(p){if(heroOf(0)||heroQ(0))return'';const w=Math.ceil((p.hcd||0)-G.time),c=UN.her.c;return(PUH[p.pu]||[]).map(h=>{const st=w>0?'poor':bst(UN.her.age,c);return`<button class="bt co ${st}" data-a="h:${h}" aria-label="${HER[h].n}. ${HER[h].d}">${ic(hIc(h),42)}<em>${HER[h].n.split(' ').pop()}</em>${st==='lock'?`<i>${LK} Edad II</i>`:w>0?`<i>${w} s</i>`:`<i>${cost(c)}</i>`}</button>`}).join('')}
+function heroBs(p){if(heroOf(0)||heroQ(0))return'';const w=Math.ceil((p.hcd||0)-G.time),c=UN.her.c;return puhD(p.pu).map(h=>{const st=w>0?'poor':bst(UN.her.age,c);return`<button class="bt co ${st}" data-a="h:${h}" aria-label="${HER[h].n}. ${HER[h].d}">${ic(hIc(h),42)}<em>${HER[h].n.split(' ').pop()}</em>${st==='lock'?`<i>${LK} Edad II</i>`:w>0?`<i>${w} s</i>`:`<i>${cost(c)}</i>`}</button>`}).join('')}
 function actE(k,v,b){if(k==='up'){upAct(b);return 1}if(k==='cry'){const u=mine_().find(u=>u.k==='her');if(u&&!cry(u)){msg('El grito estará listo en '+Math.ceil(cryIn(u))+' s','r');sfx('err',.5)}return 1}
  if(k==='h'){const e=trainH(b,v);if(!e)msg(HER[v].n+' viene en camino. '+HER[v].d,'g');else if(e.startsWith('Falta'))poor(UN.her.c);else{msg(e,'r');sfx('err',.5)}return 1}return 0}
 function epiUI(){let l=$('#qu');if(!l){const e=document.createElement('label');e.className='ql hide';e.innerHTML='<button class="q" id="qu" aria-label="Tu héroe"></button><span>Héroe</span>';$('#qk').append(e);l=$('#qu');l.onclick=()=>{const u=heroOf(0);if(!u)return;if(sel.length===1&&sel[0]===u&&cryIn(u)<=0)act('cry');else{setSel([u]);look(u.x,u.y);if(cryIn(u)<=0)msg('Toca otra vez para lanzar su grito','g')}}}

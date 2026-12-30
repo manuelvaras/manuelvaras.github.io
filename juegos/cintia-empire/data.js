@@ -101,10 +101,11 @@ const HER={
  cau:{n:'Caupolicán',f:'m',v:'h_cau',p:'Fuerza del toqui',d:'Su grito da 40 % más de ataque a las tropas cercanas.',at:1.4},
  gal:{n:'Galvarino',f:'m',sk:'gal',foot:1,v:'h_gal',p:'Sin miedo',d:'Su grito reduce a la mitad el daño que reciben las tropas cercanas.',df:.5},
  jan:{n:'Janequeo',f:'m',sk:'jan',v:'h_jan',p:'Emboscada',d:'Su grito da 40 % más de velocidad y 20 % más de ataque a las tropas cercanas.',sp:1.4,at:1.2},
+ pel:{n:'Pelantaro',f:'m',lk:15,v:'h_pel',p:'Asalto nocturno',d:'Su grito da 30 % más de ataque y 25 % más de velocidad, y cura un 10 % a las tropas cercanas.',at:1.3,sp:1.25,heal:.1},
  val:{n:'Valdivia',f:'e',v:'h_val',p:'¡Santiago!',d:'Su grito da 40 % más de ataque a las tropas cercanas.',at:1.4},
  vil:{n:'Francisco de Villagra',f:'e',v:'h_vil',p:'Disciplina',d:'Su grito reduce un 40 % el daño y hace disparar más rápido a las tropas cercanas.',df:.6,rl:.75},
  dra:{n:'Francis Drake',f:'e',sk:'dra',foot:1,v:'h_dra',p:'Andanada',d:'Su grito hace que arqueros, cañones y barcos cercanos disparen mucho más rápido.',rl:.55,at:1.1}};
-const PUH={maj:['lau','cau','gal'],laf:['cau','gal'],peh:['jan','lau'],hui:['gal','cau'],esp:['val','vil'],ing:['dra']};
+const PUH={maj:['lau','cau','gal','pel'],laf:['cau','gal'],peh:['jan','lau'],hui:['gal','cau','pel'],esp:['val','vil'],ing:['dra']};
 const CRY_T=12,CRY_CD=60,CRY_R=7,HERO_CD=60; // duración y espera del grito, alcance, y espera para volver a llamar al héroe
 const STANCE=[['agr','Agresiva','Atacan a quien vean y lo persiguen.'],['def','Defensiva','Atacan cerca y no se alejan de su lugar.'],['hold','Firme','No se mueven: solo golpean lo que alcanzan.'],['pas','Pasiva','No atacan ni responden.']];
 const PUE=11,ASA=12; // misiones especiales: mi pueblo y expedición
@@ -130,7 +131,9 @@ const LOG=[
  ['ruta','Ruta del trafkintu','Gana 500 de oro comerciando',g=>(g.ct.trade||0)>=500],
  ['maravilla','Maravilla del mundo','Gana con una maravilla',(g,w)=>w&&g.why==='won'],
  ['parte1','Tras los pasos de Lautaro','Completa la primera parte de la campaña',(g,w,x)=>x.camp>=5],
- ['parte2','Guerra de Arauco','Completa toda la campaña',(g,w,x)=>x.camp>=9],
+ ['parte2','Guerra de Arauco','Completa las dos primeras campañas',(g,w,x)=>x.camp>=9],
  ['historias','Otras voces','Completa las historias de Drake y Janequeo',(g,w,x)=>x.ext>=2],
+ ['ciudades','Las siete ciudades','Completa la campaña de Pelantaro',(g,w,x)=>x.sie],
+ ['estrellas','Leyenda de Arauco','Junta 30 estrellas en las campañas',(g,w,x)=>x.est>=30],
  ['grito','Grito de guerra','Fortalece a 20 tropas con un solo grito de tu héroe',g=>(g.ct.cry||0)>=20],
  ['epica','Batalla épica','Vive un choque de 80 combatientes',g=>(g.ct.bat||0)>=80]];

@@ -178,7 +178,9 @@ function train(b,k){const p=G.pl[b.sd],c=uv(k,p.f,'c');if(!(trOf(b)||[]).include
 const heroOf=sd=>units.find(u=>u.sd===sd&&u.k==='her');
 const heroQ=sd=>blds.some(b=>b.sd===sd&&b.q.some(q=>q.h));
 function setH(u,h,nom){const D=HER[h];u.h=h;u.nom=nom||D.n;if(!nom||nom===D.n){if(D.sk)u.sp_=D.sk}evt('hero',u);return u}
-function trainH(b,h){const p=G.pl[b.sd],c=UN.her.c;if(G.o.mis!=null&&G.o.mis!==PUE||!(PUH[p.pu]||[]).includes(h))return'No disponible';if(p.age<UN.her.age)return'Necesitas la '+AGEN[UN.her.age];if(heroOf(b.sd)||heroQ(b.sd))return'Solo puedes tener un héroe a la vez';if((p.hcd||0)>G.time)return`Podrás llamar a otro héroe en ${Math.ceil(p.hcd-G.time)} s`;if(b.q.length>=8)return'La cola está llena';if(!can(p,c))return lack(p,c);pay(p,c);b.q.push({u:'her',h});return 0}
+// héroes disponibles: algunos se ganan en la campaña
+const puhD=pu=>(PUH[pu]||[]).filter(h=>!HER[h].lk||typeof cpX!=='undefined'&&cpX.includes(HER[h].lk));
+function trainH(b,h){const p=G.pl[b.sd],c=UN.her.c;if(G.o.mis!=null&&G.o.mis!==PUE||!puhD(p.pu).includes(h))return'No disponible';if(p.age<UN.her.age)return'Necesitas la '+AGEN[UN.her.age];if(heroOf(b.sd)||heroQ(b.sd))return'Solo puedes tener un héroe a la vez';if((p.hcd||0)>G.time)return`Podrás llamar a otro héroe en ${Math.ceil(p.hcd-G.time)} s`;if(b.q.length>=8)return'La cola está llena';if(!can(p,c))return lack(p,c);pay(p,c);b.q.push({u:'her',h});return 0}
 const cryIn=u=>Math.max(0,(u.cy||0)-G.time);
 function cry(u){if(!u||u.hp<=0||cryIn(u)>0)return 0;const D=HER[u.h]||HER[u.f==='m'?'cau':'val'];let n=0;u.cy=G.time+CRY_CD;around(u.x,u.y,CRY_R,q=>{if(q.sd!==u.sd||q.gar||q.hp<=0||q.k==='vil'||UN[q.k].civ||Math.hypot(q.x-u.x,q.y-u.y)>CRY_R)return;n++;q.bf={t:G.time+CRY_T,at:D.at||1,df:D.df||1,sp:D.sp||1,rl:D.rl||1};if(D.heal)q.hp=Math.min(q.mhp,q.hp+q.mhp*D.heal);if(EPI)puff(q.x,q.y,.3,'heal',1.6)});if(u.sd===0)G.ct.cry=Math.max(G.ct.cry||0,n);evt('hcry',{u,n});return n||1}
 const bfv=(u,k)=>u.bf&&u.bf.t>G.time?u.bf[k]:1;
@@ -407,7 +409,7 @@ function ai(){if(G.ai.off)return;const A=G.ai,p=G.pl[1],D={...DIF[G.o.dif],...G.
  if(!saving||p.wood>320){const S=p.age===1?[['bar',1,7]]:[['bar',1,7],['smi',1,14],[p.f==='m'?'sta':'arc',1,13],[p.f==='m'?'arc':'sta',1,17],['tow',1,16],['tem',1,20],['mar',1,21],['cas',1,18],['unv',1,24],['sie',1,20],['bar',2,24],['tow',G.o.dif==='facil'?1:3,22]];
   for(const[k,n,v]of S)if(cnt(k)<n&&V.length>=v&&p.age>=BL[k].age&&!wip.some(b=>b.k!=='farm'&&b.k!=='house')){const m=k==='tow'||k==='cas'?.35:0;put(k,hx+(40-hx)*m*.5,hy+(40-hy)*m*.5,k==='tow'?3:6,18);break}}
  // héroe: en Fácil solo responde si tú llamaste al tuyo
- let ah=0;if(tc&&tc.pr>=1&&!saving&&p.age>=(G.o.dif==='dificil'?2:3)&&V.length>13&&!heroOf(1)&&!heroQ(1)&&(p.hcd||0)<T&&(G.o.dif!=='facil'||heroOf(0))&&PUH[p.pu]){if(can(p,UN.her.c)&&tc.q.length<2){const H_=PUH[p.pu];trainH(tc,H_[Math.random()*H_.length|0])}else if(M.length>9&&A.alert<T-20)ah=1}
+ let ah=0;if(tc&&tc.pr>=1&&!saving&&p.age>=(G.o.dif==='dificil'?2:3)&&V.length>13&&!heroOf(1)&&!heroQ(1)&&(p.hcd||0)<T&&(G.o.dif!=='facil'||heroOf(0))&&PUH[p.pu]){if(can(p,UN.her.c)&&tc.q.length<2){const H_=puhD(p.pu);trainH(tc,H_[Math.random()*H_.length|0])}else if(M.length>9&&A.alert<T-20)ah=1}
  // ejército
  const lim=D.army*(p.age===1?.35:p.age===2?.7:1);
  if(!(saving&&p.food<TX['age'+(p.age+1)].c.food*1.1)||A.alert>T-25){if(M.length<lim&&!ah){const W_=aiWant(),BB=my.filter(b=>b.pr>=1&&BL[b.k].tr&&b.k!=='tc'&&b.k!=='dock'&&b.k!=='mar'&&b.q.length<1).map(b=>{const L=trOf(b).filter(k=>UN[k].age<=p.age&&!UN[k].civ).map(k=>[k,(W_[k]??1)*(.6+Math.random()*.8)]).sort((a,c)=>c[1]-a[1]);return[b,L[0]]}).filter(q=>q[1]).sort((a,c)=>c[1][1]-a[1][1]);for(const[b,[k]]of BB){if(k==='mon'&&M.filter(u=>u.k==='mon').length>=3)continue;if(k==='sie'&&M.filter(u=>u.k==='sie').length>=4)continue;if(BB[0][0]!==b&&W_.hard&&!can(p,uv(BB[0][1][0],p.f,'c')))break;train(b,k)}}}

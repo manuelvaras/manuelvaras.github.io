@@ -104,3 +104,55 @@ let misA=0;function misTick(dt){if((misA-=dt)>0)return;misA=1;const m=MIS[G.o.mi
  if(!m.nr&&!alive(M.h)){const nom=m.nom;if(!M.rv){M.rv=G.time+50;mTxt(nom+' cayó herido. Volverá a tu centro en 50 segundos.')}else if(G.time>M.rv&&dn('tc')){const t=blds.find(b=>b.sd===0&&b.k==='tc');M.h=hero(0,t.x+4.5,t.y+4.5,nom).id;M.rv=0;recount();mTxt(nom+' ha vuelto al combate')}}
  m.tick&&m.tick()}
 function misJudge(){const m=MIS[G.o.mis],l=m.lose();G.ms.ok??=[];m.obj.forEach((o,i)=>{if(!G.ms.ok[i]&&o[1]()){G.ms.ok[i]=1;evt('obj',o[0])}});if(l){G.over='lose';G.why=l;evt('over','lose')}else if(m.obj.every((o,i)=>G.ms.ok[i])){G.over='win';evt('over','win')}}
+
+// ===== Las siete ciudades, 1599-1602 (los números 11 y 12 son de Mi pueblo) =====
+MIS[13]={n:'La noche de Valdivia',nr:1,ante:8,cd:480,ct:'Amanece en',y:'Noviembre de 1599',fac:'m',o:{fac:'m',map:'rio',dif:'facil',seed:1599,t0:DAY*.66},
+ brief:'Un año después de Curalaba, Pelantaro cruza en silencio hasta Valdivia, la ciudad del río. Los vecinos duermen confiados en sus casas. Entra de noche y quema la ciudad antes de que amanezca.',
+ fin:'Valdivia fue tomada e incendiada en una sola noche. Los que escaparon lo hicieron en los barcos anclados en el río. Era la segunda de las siete ciudades en caer.',
+ setup(){const[x,y]=hm(0),[a,b]=hm(1),M=G.ms;G.ai.off=1;G.pl[0].age=G.pl[1].age=3;G.pl[1].cap=150;for(let j=b-13;j<b+14;j++)for(let i=a-13;i<a+14;i++)if(inb(i,j))mClear(i,j);
+  M.h=hero(0,x,y,'Pelantaro').id;hero(0,x+2,y+1,'Anganamón');mWave(0,[['cav',8],['inf',9],['spe',5],['arc',7],['sie',2],['mon',1]],x+2,y+2);
+  M.tc=mTC(1,0,3,{}).id;M.c=[];for(let i=0;i<8;i++){const h=mPut('house',1,a,b,4,12);h&&M.c.push(h.id)}for(const k of['tem','mar','bar'])mPut(k,1,a,b,4,12);mPut('tow',1,a-8,b+7,0,5);mPut('tow',1,a+7,b-8,0,5);
+  M.g=hero(1,a+1,b+4,'Gómez Romero').id;mWave(1,[['inf',6],['spe',4]],a-7,b+6);mWave(1,[['arc',6],['uni',3]],a+6,b-6);mWave(1,[['inf',6],['cav',4]],a-6,b-7);mWave(1,[['uni',4],['spe',3],['mon',1]],a+4,b+7);for(const u of units)if(u.sd===1)u.slp=1},
+ obj:[['Quema seis casas',()=>G.ms.c.filter(alive).length<=Math.max(0,G.ms.c.length-6)],['Derriba la plaza mayor',()=>!alive(G.ms.tc)]],
+ lose:()=>!units.some(u=>u.sd===0)?'Tu ejército cayó.':G.time>480?'Amaneció y llegaron refuerzos por el río.':0,
+ tick(){const M=G.ms,[a,b]=hm(1);once('a1',4,()=>mTxt('La ciudad duerme. Entra por un costado y despertarán de a poco.'));once('a2',360,()=>mTxt('Quedan dos minutos para el amanecer'));
+  once('w1',110,()=>{mWave(1,[['inf',6],['arc',4]],a+4,b+9,a,b);mTxt('¡Tocan las campanas! Los marineros bajan de los barcos')});once('w2',230,()=>{mWave(1,[['inf',5],['uni',4],['cav',3]],a+4,b+9,a,b);evt('wave')})}};
+MIS[14]={n:'El hambre de La Imperial',nom:'Pelantaro',ante:13,y:'Abril de 1600',fac:'m',o:{fac:'m',map:'bosque',dif:'facil',seed:1600},
+ brief:'La Imperial tiene muros y mucha gente armada. De frente costaría demasiada sangre. Pelantaro prefiere el hambre: quema los trigales y los molinos que están fuera de la muralla, y la ciudad se irá debilitando.',
+ fin:'Tras meses de cerco y hambre, los españoles abandonaron La Imperial en abril de 1600. La ciudad quedó vacía por casi tres siglos.',
+ setup(){mTC(0,11,3,{wood:700,food:700,gold:500,stone:250});const[x,y]=hm(0),[a,b]=hm(1),M=G.ms;G.pl[1].age=3;G.pl[1].cap=150;G.ai.off=1;M.h=hero(0,x+3,y-3,'Pelantaro').id;for(const k of['bar','house','house','sta','smi'])mPut(k,0,x,y,5);mWave(0,[['cav',7],['inf',5],['spe',4],['arc',4]],x+4,y-4);
+  for(let j=b-17;j<b+18;j++)for(let i=a-19;i<a+18;i++)if(inb(i,j)&&Math.hypot(i-a,j-b)<18)mClear(i,j);
+  M.tc=mTC(1,0,3,{}).id;for(const k of['house','house','house','tem'])mPut(k,1,a,b,4,8);M.cas=(mPut('cas',1,a-5,b+4,0,4)||mPut('bar',1,a,b,3,8)).id;mPut('tow',1,a-7,b-5,0,3);mPut('tow',1,a+5,b+6,0,3);mRing(1,Math.max(1,a-10),Math.max(1,b-10),Math.min(78,a+10),Math.min(78,b+10),['x0','y1']);
+  M.f=[];for(const[k,dx,dy]of[['farm',-15,-6],['farm',-15,4],['farm',-3,14],['farm',5,14],['mill',-15,0],['mill',1,14]]){const p=mPut(k,1,Math.max(3,Math.min(74,a+dx)),Math.max(3,Math.min(74,b+dy)),0,4);if(p){M.f.push(p.id);mWave(1,[['inf',k==='mill'?3:1]],p.x+1,p.y+3)}}
+  mWave(1,[['inf',8],['arc',7],['uni',4],['spe',5]],a-3,b+3);hero(1,a+2,b+3,'Francisco Galdames');M.gn=[];for(const u of units)if(u.sd===1&&Math.hypot(u.x-a,u.y-b)<10){u.st='hold';M.gn.push(u.id)}},
+ obj:[['Quema los trigales y molinos de afuera',()=>!G.ms.f.some(alive)],['Derriba el fuerte',()=>!alive(G.ms.cas)],['Derriba la plaza mayor',()=>!alive(G.ms.tc)]],
+ lose:()=>!dn('tc')?'Perdiste la gran ruka.':0,
+ tick(){const M=G.ms,[x,y]=hm(0),[a,b]=hm(1),q=M.f.filter(i=>!alive(i)).length;once('a1',5,()=>mTxt('No ataques la muralla todavía. Los jinetes queman rápido los trigales de afuera.'));if(q>(M.q||0)){M.q=q;mTxt(q<M.f.length?`La Imperial pierde comida: quedan ${M.f.length-q} por quemar`:'Sin comida, la guarnición se debilita minuto a minuto')}
+  // hambre: cada diez segundos la guarnición pierde vida según lo quemado, hasta quedar en un 30 %
+  if(q&&(M.hb=(M.hb||0)+1)%10===0)for(const id of M.gn){const u=ents.get(id);if(u&&u.hp>u.mhp*.3)u.hp=Math.max(u.mhp*.3,u.hp-u.mhp*.018*q)}
+  once('w1',240,()=>{mWave(1,[['cav',5],['inf',3]],a-13,b+3,x,y);evt('wave')});once('w2',430,()=>{mWave(1,[['cav',4],['uni',3],['spe',3]],a-13,b+3,x,y);evt('wave')});
+  if(q>=M.f.length&&!M.ar){M.ar=1;mWave(0,[['sie',3]],x+5,y-4);mTxt('Llegan tres arietes para abrir la muralla')}else if(M.ar&&dn('tc')&&!units.some(u=>u.sd===0&&u.k==='sie')){if(!M.rt)M.rt=G.time+70;else if(G.time>M.rt){M.rt=0;mWave(0,[['sie',2]],x+5,y-4);mTxt('Tu gente terminó dos arietes más')}}}};
+MIS[15]={n:'El cerco de Villarrica',nom:'Pelantaro',ante:14,y:'1599 a febrero de 1602',fac:'m',o:{fac:'m',map:'lago',dif:'facil',seed:1602},
+ brief:'Villarrica resiste desde hace casi tres años, junto al lago y al volcán. Los españoles del norte intentan socorrerla. Corta el paso a las columnas de auxilio y, cuando nadie más venga, toma el último fuerte.',
+ fin:'Villarrica cayó el 7 de febrero de 1602, tras un cerco de casi tres años. Con las siete ciudades perdidas, el Biobío quedó como frontera.',
+ setup(){mTC(0,12,3,{wood:800,food:800,gold:600,stone:350});const[x,y]=hm(0),[a,b]=hm(1),M=G.ms;G.pl[1].age=3;G.pl[1].cap=170;G.ai.off=1;M.h=hero(0,x+3,y-3,'Pelantaro').id;for(const k of['bar','house','house','house','sta','arc','smi'])mPut(k,0,x,y,5);mWave(0,[['cav',7],['inf',7],['spe',5],['arc',6],['uni',2]],x+4,y-4);
+  for(let j=b-12;j<b+13;j++)for(let i=a-12;i<a+13;i++)if(inb(i,j))mClear(i,j);M.tc=mTC(1,0,3,{}).id;for(const k of['house','house','tem','bar'])mPut(k,1,a,b,4,8);M.cas=(mPut('cas',1,a-5,b+4,0,4)||mPut('cas',1,a,b,3,9)||mPut('bar',1,a,b,3,9)).id;mPut('tow',1,a-7,b-5,0,3);mPut('tow',1,a+5,b+6,0,3);mRing(1,Math.max(1,a-10),Math.max(1,b-10),Math.min(78,a+10),Math.min(78,b+10),['x0','y1']);
+  mWave(1,[['inf',8],['arc',7],['uni',5],['spe',5]],a-3,b+3);hero(1,a+2,b+3,'Rodrigo de Bastidas');for(const u of units)if(u.sd===1)u.st='hold';M.det=0;M.col=[];M.n=0},
+ obj:[['Detén tres columnas de auxilio',()=>G.ms.det>=3],['Derriba el fuerte',()=>!alive(G.ms.cas)],['Derriba la plaza mayor',()=>!alive(G.ms.tc)]],
+ lose:()=>!dn('tc')?'Perdiste la gran ruka.':0,
+ tick(){const M=G.ms,[x,y]=hm(0),[a,b]=hm(1);once('a1',5,()=>mTxt('La primera columna de auxilio saldrá en dos minutos y medio. Prepara a tu gente.'));
+  const P=M.ps||(M.ps=llega(a,b,a+(x-a)*.5,b+(y-b)*.5)),pg=(p)=>{if(typeof pings!=='undefined')pings.push({x:p[0],y:p[1],t:0})},go=u=>{const k=u.pas?[a,b]:P,f=freeNear(k[0]+Math.random()*4-2,k[1]+Math.random()*4-2);order(u,{t:'amove',x:f[0]+.5,y:f[1]+.5})};
+  once('a2',14,()=>{pg(P);mTxt('Todo auxilio cruza por el paso marcado en el mapa. Es el lugar para una emboscada.')});if(M.det<3&&(G.time|0)%9===0)pg(P);
+  if(M.det<3&&!M.col.length&&G.time>(M.nx||150)){const n=M.n++,E=[[6,6],[73,6],[6,73],[73,73],[40,5],[40,74],[5,40],[74,40]].filter(q=>Math.hypot(q[0]-x,q[1]-y)>28&&Math.hypot(q[0]-P[0],q[1]-P[1])>20),q=E.length?E[n%E.length]:[40,40],e=llega(a,b,q[0],q[1]);M.col=mWave(1,[['cav',2+Math.min(3,n)],['inf',4+Math.min(4,n)],['uni',1+Math.min(3,n>>1)],['arc',2]],e[0],e[1]);M.col0=M.col.length;M.sal=G.time+30;for(const i of M.col)ents.get(i).st='hold';pg(e);evt('wave');mTxt('Se junta una columna de auxilio. Cruzará por el paso en menos de un minuto')}
+  if(M.col.length){const L=M.col.map(i=>ents.get(i)).filter(Boolean);if(L.length<=M.col0*.25){M.det++;M.col=[];M.nx=G.time+90;for(const u of L){u.pas=1;u.st='agr';go(u)}mTxt(M.det<3?`Columna detenida. Van ${M.det} de 3`:'Nadie más vendrá a socorrerla. ¡Toma el fuerte!')}
+   else if(G.time>M.sal){for(const u of L){if(u.st==='hold'){u.st='agr';go(u)}else if(!u.pas&&Math.hypot(u.x-P[0],u.y-P[1])<6){u.pas=1;go(u)}else if(u.o.t==='idle')go(u)}
+    if(L.filter(u=>Math.hypot(u.x-a,u.y-b)<9).length>=L.length*.5){L.forEach((u,i)=>{if(i<4){u.st='hold';u.hp=u.mhp}else if(typeof rmU!=='undefined')rmU(u)});for(const q of blds)if(q.sd===1)q.hp=Math.min(q.mhp,q.hp+q.mhp*.2);M.col=[];M.nx=G.time+100;recount();mTxt('La columna entró a la ciudad con comida y refuerzos. Vendrá otra')}}}
+  once('w1',330,()=>{mWave(1,[['cav',4],['inf',4]],a-13,b+3,x,y);evt('wave');mTxt('Los sitiados salen a buscar comida')});once('w2',620,()=>{mWave(1,[['cav',5],['uni',3],['spe',3]],a-13,b+3,x,y);evt('wave')});
+  if(M.det>=3&&!M.ar){M.ar=1;mWave(0,[['sie',3],['uni',3]],x+5,y-4);mTxt('Llegan arietes y guerreros de élite')}else if(M.ar&&dn('tc')&&!units.some(u=>u.sd===0&&u.k==='sie')){if(!M.rt)M.rt=G.time+70;else if(G.time>M.rt){M.rt=0;mWave(0,[['sie',2]],x+5,y-4);mTxt('Tu gente terminó dos arietes más')}}}};
+
+// ---- estrellas: una por ganar y dos desafíos propios de cada misión
+const EB={per:n=>[`Pierde menos de ${n} unidades`,()=>G.pl[0].st.l<n],min:n=>[`Gana en menos de ${n} minutos`,()=>G.time<n*60],cen:()=>['Termina con tu centro casi intacto',()=>{const b=blds.find(b=>b.sd===0&&b.k==='tc');return!!b&&b.hp>=b.mhp*.75}],her:n=>[`Que ${n} siga en pie al final`,()=>alive(G.ms.h)]};
+const EST={0:[EB.per(25),EB.cen()],1:[EB.per(10),EB.min(7)],2:[EB.per(45),EB.cen()],3:[EB.per(60),EB.min(15)],4:[EB.per(45),EB.her('Lautaro')],5:[EB.per(60),EB.min(13)],6:[EB.per(35),EB.cen()],7:[EB.per(45),EB.cen()],8:[EB.per(9),EB.min(2)],9:[EB.per(20),EB.min(12)],10:[EB.per(28),EB.min(7)],13:[EB.per(24),EB.min(4)],14:[EB.per(80),EB.min(20)],15:[EB.per(85),EB.min(18)]};
+// ---- capítulos y lugares en el mapa (dibujo con el sur a la derecha)
+const CAPS=[{n:'Lautaro',a:'1550-1557',m:[0,1,2,3,4]},{n:'De Caupolicán a Pelantaro',a:'1557-1598',m:[5,6,7,8]},{n:'Las siete ciudades',a:'1599-1602',m:[13,14,15]},{n:'Otras voces',a:'1578-1587',m:[9,10],lib:1}];
+const LUG={0:['Penco',290,165],1:['Tucapel',622,288],2:['Marihueñu',485,148],3:['Concepción',352,300],4:['Mataquito',97,150],5:['Millarapue',400,172],6:['Cañete',602,292],7:['Quiapo',478,312],8:['Curalaba',668,150],9:['Isla Mocha',640,340],10:['Puchunqui',570,190],13:['Valdivia',868,292],14:['La Imperial',690,262],15:['Villarrica',786,158]};

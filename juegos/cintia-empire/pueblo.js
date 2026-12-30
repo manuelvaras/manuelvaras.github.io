@@ -77,7 +77,14 @@ MIS[ASA]={n:'Expedición',nr:1,y:'',fac:'m',o:{},obj:[['Destruye la mitad del pu
 // ---- qué conviene subir: estado, orden y mejoras solas
 const popMx=()=>G.capX?Math.min(260,200+G.capX):200;
 // rukas de más: con la población al máximo del juego ya no suman gente
+const espN=()=>Math.min(200,blds.reduce((n,b)=>n+(b.sd===0?(BL[b.k].pop||0)+popL(b):0),0))+(G.capX||0);
 const upSob=b=>b.k==='house'&&G.pl[0].cap>=popMx();
+// edificios que ya llegaron a su límite: otro igual no serviría (cuenta también los que están en obra)
+function limK(k){const n=blds.filter(b=>b.sd===0&&b.k===k),m=F()==='m',N_=nm(BL,k,F()),up=enP()?' Lo que sí puedes hacer es mejorar lo que ya tienes.':'';if(!n.length)return null;
+ if(k==='house'&&espN()>=popMx())return{t:m?'Ya no hacen falta más rukas':'Ya no hacen falta más casas',x:`Las que tienes, con las que están en obra, dan lugar a ${popMx()} habitantes: lo máximo que permite el juego. Otra no sumaría a nadie.${up} Si pierdes alguna, podrás reponerla.`};
+ if(k==='won')return{t:`Ya tienes tu ${N_.toLowerCase()}`,x:'Solo se puede levantar una.'};
+ if(enP()&&(k==='smi'||k==='unv'))return{t:`Con un edificio de estos basta`,x:`Ya tienes ${N_.toLowerCase()}. Sus mejoras valen para todo tu pueblo y no se suman con otro igual.${up}`};
+ return null}
 // obra: subiendo · ya: se puede ahora · cola: faltan obreros · falta: faltan recursos · tope: espera al centro · sin: no conviene
 function upSt(b){if(b.up)return'obra';if(b.k!=='tc'&&lvB(b)>=tcLv())return'tope';if(upSob(b))return'sin';if(!can(G.pl[0],upCost(b)))return'falta';return obrN()>=obrMax()?'cola':'ya'}
 const miasUp=()=>blds.filter(b=>b.sd===0&&b.pr>=1&&upOk(b.k));

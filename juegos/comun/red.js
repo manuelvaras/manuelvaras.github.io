@@ -8,11 +8,12 @@
 
 /* Puente: respaldo para cuando dos equipos no logran conectarse directo (pasa seguido con datos móviles).
    Envuelve a Peer sin cambiar su uso: primero intenta la conexión directa de siempre y, si en 2,5 s no abre,
-   pasa los mensajes por un servidor MQTT público y gratuito. Van cifrados con una clave que sale del código de la sala.
+   pasa los mensajes por un servidor MQTT público y gratuito
+   (se buscan varios a la vez y se usa el primero que responda; los dos primeros van por el puerto 443, que casi ninguna red bloquea). Van cifrados con una clave que sale del código de la sala.
    Hace falta porque los servidores TURN que trae PeerJS (*.turn.peerjs.com) ya no existen. */
 ;(()=>{'use strict';
 const Base=window.Peer;if(!Base||!window.crypto?.subtle)return;
-const URLS=window.PUENTE_URLS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const URLS=window.PUENTE_URLS||['wss://public:public@public.cloud.shiftr.io/mqtt','wss://iot.coreflux.cloud/mqtt','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
 const TE=new TextEncoder,TD=new TextDecoder,TROZO=30000,MUDO=15000;
 const azar=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const junta=(...p)=>{const o=new Uint8Array(p.reduce((n,x)=>n+x.length,0));let i=0;for(const x of p){o.set(x,i);i+=x.length}return o};
@@ -25,10 +26,10 @@ const abre=async(k,b)=>JSON.parse(TD.decode(await crypto.subtle.decrypt({name:'A
 
 /* Cliente MQTT 3.1.1 mínimo (calidad 0) sobre WebSocket */
 class Linea{
- constructor(url,alRecibir){this.url=url;this.al=alRecibir;this.subs=new Set();this.esp=800;this.va();this.iv=setInterval(()=>{const t=Date.now();if(this.ok&&t-this.rx>24000)this.corta();else if(this.ok)this.raw(Uint8Array.of(0xc0,0))},8000)}
+ constructor(url,alRecibir){const u=new URL(url);this.cl=u.username?[u.username,u.password]:[];u.username=u.password='';this.url=u.href;this.al=alRecibir;this.subs=new Set();this.esp=800;this.va();this.iv=setInterval(()=>{const t=Date.now();if(this.ok&&t-this.rx>24000)this.corta();else if(this.ok)this.raw(Uint8Array.of(0xc0,0))},8000)}
  va(){if(this.fin)return;let w;try{w=new WebSocket(this.url,'mqtt')}catch(e){return}this.w=w;w.binaryType='arraybuffer';this.buf=new Uint8Array(0);
   this.tc=setTimeout(()=>{if(!this.ok&&this.w===w)this.corta()},9000);
-  w.onopen=()=>{const id=this.txt('jw'+azar());this.raw(this.paq(0x10,junta(this.txt('MQTT'),Uint8Array.of(4,2,0,60),id)))};
+  w.onopen=()=>{const id=this.txt('jw'+azar());this.raw(this.paq(0x10,junta(this.txt('MQTT'),Uint8Array.of(4,this.cl.length?0xc2:2,0,60),id,...this.cl.map(x=>this.txt(x)))))};
   w.onmessage=e=>{if(this.w!==w)return;this.rx=Date.now();this.buf=junta(this.buf,new Uint8Array(e.data));this.lee()};
   w.onclose=()=>{if(this.w===w)this.corta()};w.onerror=()=>{}}
  corta(){const w=this.w;this.w=null;this.ok=false;clearTimeout(this.tc);if(w){w.onclose=null;try{w.close()}catch(e){}}if(!this.fin){clearTimeout(this.tr);this.tr=setTimeout(()=>this.va(),this.esp);this.esp=Math.min(this.esp*1.7,8000)}}
@@ -86,7 +87,8 @@ window.Peer=class extends Base{
   try{real=super.connect(id,o)}catch(e){}
   real?.on('open',()=>{P.lento=0;E.usa(real)});
   tm=setTimeout(async()=>{const{k,tema}=await clave(id);if(E.fin||E.c||this.destroyed)return;P.lento=1;
-   for(const l of this.lineas()){const cid=azar(),t=tema+'/'+cid,c=new Canal(k,l,tema+'/h',cid,o?.reliable!==false);c.late=1;P.inv.set(t+l.url,c);l.sus(t);
+   for(const l of this.lineas()){if(o?.reliable===false&&l.url.includes('shiftr'))continue;/* se satura con juegos de acción */
+    const cid=azar(),t=tema+'/'+cid,c=new Canal(k,l,tema+'/h',cid,o?.reliable!==false);c.late=1;P.inv.set(t+l.url,c);l.sus(t);
     const hola=()=>{if(l.ok)c.manda({t:'h',f:o?.reliable===false?0:1})},iv=setInterval(hola,900);hola();
     c.alCerrar=()=>{clearInterval(iv);P.inv.delete(t+l.url);l.des(t)};
     c.acepta=()=>{if(c.open||c.fin)return;clearInterval(iv);if(E.c||E.fin)return c.close();c.manda({t:'o'});c.abrir();E.usa(c)};ca.push(g=>{if(g!==c)c.close()})}},P.lento?0:2500);

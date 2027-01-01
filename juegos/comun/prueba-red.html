@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Prueba de conexión</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<style>body{margin:0;padding:28px 20px;background:#2a1f5c;color:#fff6e0;font:600 18px/1.45 system-ui,sans-serif;max-width:560px}h1{font-size:28px;margin:0 0 8px}li{margin:12px 0}a{color:#ffd45c}</style></head><body>
+<h1>Prueba de conexión</h1><p>Comprueba si este equipo puede usar los juegos en línea.</p><ul id="l"></ul><p id="f">Probando…</p><p><a href="../">Ir a los juegos</a></p>
+<script>const R=window.RTCPeerConnection;if(R){window.RTCPeerConnection=function(c){return new R({...c,iceTransportPolicy:'relay'})};window.RTCPeerConnection.prototype=R.prototype}</script>
+<script src="red.js?v=1"></script>
+<script>
+const pon=(t)=>{const li=document.createElement('li');li.textContent=t+': probando…';l.append(li);return v=>li.textContent=t+': '+v};
+const plazo=(p,ms)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n('sin respuesta'),ms))]);
+const abre=(...a)=>new Promise((ok,no)=>{const p=new Peer(...a);p.on('open',()=>ok(p));p.on('error',e=>no(e.type||'error'))});
+(async()=>{const a=pon('Servicio de salas'),b=pon('Conexión de respaldo');let bien=1,P=[];
+ try{const id='prueba-'+Math.random().toString(36).slice(2,12);P=await plazo(Promise.all([abre(id),abre()]),12000);a('bien');
+  P[0].on('connection',c=>c.on('data',d=>c.send(d)));const c=P[1].connect(id,{reliable:true});
+  const ms=await plazo(new Promise(ok=>{let t;c.on('open',()=>{t=performance.now();c.send({hola:1})});c.on('data',()=>ok(Math.round(performance.now()-t)))}),15000);b('bien, con '+new URL(c.c.linea.url).hostname+' ('+ms+' ms)')}
+ catch(e){bien=0;(P.length?b:a)('falla ('+e+')')}
+ f.textContent=bien?'Todo listo: este equipo puede jugar en línea.':'Este equipo o su red bloquea parte de la conexión. Prueba con otra red.';P.forEach(p=>p.destroy())})();
+</script></body></html>

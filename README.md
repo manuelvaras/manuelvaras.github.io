@@ -22,3 +22,5 @@ Pantalla de bienvenida: https://manuelvaras.github.io/juegos/
 | Ratón en el laberinto | https://manuelvaras.github.io/juegos/raton-en-el-laberinto/ |
 
 Cada juego vive en su propia carpeta dentro de `juegos/`, con su portada (`portada.jpg`) y su ícono. Comando Táctico, Ludo Loco y Minga incluyen [three.js](https://threejs.org) (licencia MIT). Mentira la Verdad, Basta, El Impostor, Ludo Loco y Minga comparten el motor de salas en línea de `juegos/comun/`, que incluye [PeerJS](https://peerjs.com) (licencia MIT). La batalla en línea de Bomber Laly usa `juegos/comun/directo.js`.
+
+**Conexión en línea:** los juegos cargan `juegos/comun/red.js`, que es `peerjs.min.js` seguido de `puente.js` (al cambiar `puente.js` hay que volver a unirlos: `cat peerjs.min.js puente.js > red.js`, y subir el `?v=` en cada juego). El puente entra solo cuando dos equipos no logran conectarse directo y pasa los mensajes, cifrados, por un servidor MQTT público. Para revisar una red: `juegos/comun/prueba-red.html`.
